@@ -18,6 +18,11 @@
 <h1 dir="auto">故障排除</h1>
 <h2 dir="auto">首次启动被阻止</h2>
 <p dir="auto">“无法打开‘MacroSIP’，因为无法验证开发者”：应用使用临时 (ad hoc) 签名，未经公证。在“应用程序”中右键点按 MacroSIP 并选择<strong>打开</strong> (Open)，或执行一次 <code class="notranslate">xattr -dr com.apple.quarantine /Applications/MacroSIP.app</code>。详见 <a href="installation.html">安装</a>。由应用自身安装的更新打开时不会出现此对话框。</p>
+<h2 dir="auto">在 macOS 27 上 MacroSIP 启动后立即退出</h2>
+<p dir="auto">26.3.1 及更早版本在 macOS 27 上，只要<strong>耳机按键</strong> (Headset buttons) 处于开启状态（默认开启），每次启动约半秒后就会在窗口出现之前退出；崩溃报告中写有“Device has already been activated/cancelled”。此问题已在 26.3.2 中修复（<a href="https://github.com/HSMM/MacroSIP/issues/14" data-hovercard-type="issue" data-hovercard-url="/HSMM/MacroSIP/issues/14/hovercard">#14</a>）。应用无法自行更新，因为它来不及启动：请通过 DMG 或 Homebrew 安装 26.3.2 或更新版本（<a href="installation.html">安装</a>）。</p>
+<p dir="auto">如果必须继续使用旧版本，请退出 MacroSIP，并在 <code class="notranslate">~/Library/Application Support/MacroSIP/settings.json</code> 中将 <code class="notranslate">audio.headsetButtons</code> 设为 <code class="notranslate">false</code>。全新安装时该文件尚不存在，请用以下内容创建：</p>
+<div class="highlight highlight-source-json" dir="auto"><pre class="notranslate">{ <span class="pl-ent">"audio"</span>: { <span class="pl-ent">"headsetButtons"</span>: <span class="pl-c1">false</span> } }</pre></div>
+<p dir="auto">之后应用可以启动，但耳机按键不可用。更新之前不要在设置 › 音频中重新开启<strong>耳机按键</strong>：应用会再次退出，直到修改该文件为止。</p>
 <h2 dir="auto">没人听到我：麦克风权限</h2>
 <p dir="auto">通话面板显示“麦克风访问已关闭”和<strong>打开系统设置</strong> (Open System Settings)。请在系统设置 › 隐私与安全性 › 麦克风中允许 MacroSIP。由于临时签名，macOS 在每次更新后都会再次询问；更新后第一次通话时再允许一次即可。然后在说话时检查设置 › 音频中的电平表。</p>
 <h2 dir="auto">账户显示“403”或“401”</h2>
