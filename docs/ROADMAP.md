@@ -79,6 +79,8 @@ App:
 
 `26.3.1` (2026-11-09): IPv6 ([#11](https://github.com/HSMM/MacroSIP/issues/11)). SIP over UDP, TCP and TLS and the audio over IPv6 next to IPv4, for a server given by an IPv6 address or by a host name with AAAA records; an account at `[2001:db8::1]` no longer retries forever. Account editor › Advanced › IP protocol: Auto (an IP address picks its own protocol, a host name follows the order macOS returns and falls back to the other protocol at once when the server does not answer; decided again after a network change; the move removes the old registration first and never happens during a call), IPv4 only, IPv6 only. IPv6 accounts use no STUN; ICE gathers IPv6 candidates with a PJSIP patch (pjsua bound its IPv6 ICE socket to "0", which macOS cannot bind; `scripts/pjsip-patches/`). Tested on loopback only; a real IPv6 PBX and network are not verified.
 
+`26.3.2` (2026-12-01): no crash at launch on macOS 27 ([#14](https://github.com/HSMM/MacroSIP/issues/14)). The headset buttons registered their HID callback on a device macOS 27 had already activated, which stopped the app on every start; input values now come through the HID manager.
+
 ## Later
 
 - Developer ID signing and notarization, so the first launch needs no workaround (when the signing identity is available).
