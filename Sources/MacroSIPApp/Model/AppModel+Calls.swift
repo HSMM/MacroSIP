@@ -6,6 +6,10 @@ import MacroSIPCore
 extension AppModel {
     // MARK: - Placing calls
 
+    func makeOutgoingCall(to dial: DialString, from account: AccountID) async throws -> CallID {
+        try await engine.makeCall(to: dial, from: account, callerName: callerName(for: account))
+    }
+
     /// Account used for a dial: explicit > contact preference > picker > default.
     func accountForDial(explicit: AccountID? = nil, contact: Contact? = nil) -> AccountConfig? {
         if let e = explicit, let a = account(e), a.enabled { return a }
@@ -35,7 +39,7 @@ extension AppModel {
             await self.ensureMicrophone()
             // A second call holds the active one first.
             for active in self.activeCalls { try await self.engine.setHold(active.id, true) }
-            _ = try await self.engine.makeCall(to: dial, from: acct.id)
+            _ = try await self.makeOutgoingCall(to: dial, from: acct.id)
             self.dialText = ""
             self.selectedAccountID = nil
             self.tab = .dialpad
@@ -201,7 +205,7 @@ extension AppModel {
         guard calls.count < 4 else { showBanner(L.bannerTooManyCalls); return }
         run {
             try await self.engine.setHold(call.id, true)
-            let id = try await self.engine.makeCall(to: dial, from: call.accountID)
+            let id = try await self.makeOutgoingCall(to: dial, from: call.accountID)
             self.transfer = TransferContext(original: call.id, consult: id)
             self.showKeypad = false
         }

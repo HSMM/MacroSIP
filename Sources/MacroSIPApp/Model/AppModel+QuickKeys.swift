@@ -139,7 +139,7 @@ extension AppModel {
         run {
             await self.ensureMicrophone()
             for active in self.activeCalls { try await self.engine.setHold(active.id, true) }
-            _ = try await self.engine.makeCall(to: dial, from: acct.id)
+            _ = try await self.makeOutgoingCall(to: dial, from: acct.id)
             self.tab = .dialpad
             self.showKeypad = false
         }
@@ -197,7 +197,7 @@ extension AppModel {
         run {
             defer { self.quickKeys.conferenceDialling = false }
             for active in self.activeCalls { try await self.engine.setHold(active.id, true) }
-            let id = try await self.engine.makeCall(to: dial, from: acct.id)
+            let id = try await self.makeOutgoingCall(to: dial, from: acct.id)
             self.quickKeys.pendingConferenceSeen = false
             self.quickKeys.pendingConference = id
             self.advanceQuickKeyConference()        // the answer may already be in

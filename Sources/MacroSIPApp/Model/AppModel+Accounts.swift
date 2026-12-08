@@ -3,7 +3,7 @@ import MacroSIPCore
 
 extension AppModel {
     // MARK: - Caller names
-    // AccountConfig has no separate caller-ID name yet (docs/ENGINE.md); kept app-side until Core grows one.
+    // Read the saved name at dial time so edits apply to the next outgoing INVITE.
 
     func callerName(for id: AccountID) -> String {
         (prefs.dictionary(forKey: "callerNames") as? [String: String])?[id.raw.uuidString] ?? ""

@@ -22,7 +22,7 @@ protocol SIPEngine: Actor {
     func registrationState(of id: AccountID) -> RegistrationState
 
     // calls
-    func makeCall(to dial: DialString, from account: AccountID) throws -> CallID
+    func makeCall(to dial: DialString, from account: AccountID, callerName: String) throws -> CallID
     func answer(_ id: CallID) throws
     func reject(_ id: CallID, code: Int) throws
     func hangup(_ id: CallID) throws
