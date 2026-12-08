@@ -279,7 +279,7 @@ final class NetworkStub: Sendable {
                 reply("200 OK", extra: listed + ["Expires: 300"], echo: echo)
             }
         case "INVITE":
-            stats.withLock {
+            stats.withLock { [fromLine] in
                 if inDialog {
                     $0.reinvites += 1
                 } else {
