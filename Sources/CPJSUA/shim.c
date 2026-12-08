@@ -372,10 +372,11 @@ pj_status_t cpjsua_call_answer(pjsua_call_id call_id, unsigned code)
     return pjsua_call_answer2(call_id, &opt, code, NULL, NULL);
 }
 
-pj_status_t cpjsua_call_make(pjsua_acc_id acc_id, const char *uri,
+pj_status_t cpjsua_call_make(pjsua_acc_id acc_id, const char *uri, const char *local_uri,
                              unsigned long long serial, pjsua_call_id *out_id)
 {
     pjsua_call_setting opt;
+    pjsua_msg_data msg;
     pj_str_t dst;
     pjsua_call_id cid = PJSUA_INVALID_ID;
     pj_status_t status;
@@ -384,7 +385,10 @@ pj_status_t cpjsua_call_make(pjsua_acc_id acc_id, const char *uri,
         return PJ_EINVAL;
     cpjsua_call_setting_defaults(&opt);
     dst = cpjsua_str(uri);
-    status = pjsua_call_make_call(acc_id, &dst, &opt, (void *)(pj_size_t)serial, NULL, &cid);
+    pjsua_msg_data_init(&msg);
+    msg.local_uri = cpjsua_str(local_uri);
+    status = pjsua_call_make_call(acc_id, &dst, &opt, (void *)(pj_size_t)serial,
+                                  msg.local_uri.slen ? &msg : NULL, &cid);
     if (out_id)
         *out_id = cid;
     return status;
