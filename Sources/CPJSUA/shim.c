@@ -839,6 +839,22 @@ int cpjsua_event_notify_body_contains(const pjsip_event *event, const char *need
     return 0;
 }
 
+static volatile int test_pjsua_lock_held;
+
+void cpjsua_test_hold_pjsua_lock(unsigned msec)
+{
+    PJSUA_LOCK();
+    __atomic_store_n(&test_pjsua_lock_held, 1, __ATOMIC_SEQ_CST);
+    pj_thread_sleep(msec);
+    __atomic_store_n(&test_pjsua_lock_held, 0, __ATOMIC_SEQ_CST);
+    PJSUA_UNLOCK();
+}
+
+int cpjsua_test_pjsua_lock_held(void)
+{
+    return __atomic_load_n(&test_pjsua_lock_held, __ATOMIC_SEQ_CST);
+}
+
 pj_status_t cpjsua_buddy_snapshot_get(pjsua_buddy_id id, cpjsua_buddy_snapshot *out)
 {
     pjsua_buddy_info info;
