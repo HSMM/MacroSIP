@@ -772,6 +772,9 @@ extension EngineTests {
     /// A NOTIFY that arrives while another thread holds the PJSUA mutex longer than
     /// pjsua_buddy_get_info's try-lock allows (about 100 ms; PJSIP holds it that long while it opens
     /// the sound device for a ringing call): the presence change must still be reported.
+    /// The NOTIFY is sent only once the mutex is held, and it is held for 2 s: pjsua's try-lock is
+    /// 50 tries with sleeps of 0 to 4 ms, which on a busy CI machine can take several times its
+    /// nominal 100 ms; a shorter hold would let it win the mutex after all and skip the re-read.
     @Test func presenceSurvivesAHeldPJSUAMutex() async throws {
         let stub = try PresenceStub()
         defer { stub.stop() }
@@ -792,8 +795,8 @@ extension EngineTests {
         #expect(await waitUntil(timeout: 3) { last() == .available })
 
         for (note, expected) in [("Ringing", PresenceStatus.ringing), ("On the phone", .dnd), ("Ready", .available)] {
-            let holder = Task { await engine.holdPJSUALockForTesting(milliseconds: 400) }
-            try await Task.sleep(for: .milliseconds(50))
+            let holder = Task { await engine.holdPJSUALockForTesting(milliseconds: 2000) }
+            #expect(await waitUntil(timeout: 3) { Engine.pjsuaLockHeldForTesting })
             stub.notify(activity: nil, note: note, open: true)
             await holder.value
             #expect(await waitUntil(timeout: 3) { last() == expected }, "\(note): got \(String(describing: last()))")

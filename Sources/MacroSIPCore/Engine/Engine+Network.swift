@@ -140,6 +140,9 @@ extension Engine {
         cpjsua_test_hold_pjsua_lock(milliseconds)
     }
 
+    /// Test hook: true while `holdPJSUALockForTesting` holds the mutex.
+    nonisolated static var pjsuaLockHeldForTesting: Bool { cpjsua_test_pjsua_lock_held() != 0 }
+
     // MARK: - path monitoring
 
     func startNetworkMonitoring() {
