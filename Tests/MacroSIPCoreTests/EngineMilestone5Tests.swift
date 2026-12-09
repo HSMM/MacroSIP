@@ -769,6 +769,40 @@ extension EngineTests {
         await engine.stop()
     }
 
+    /// A NOTIFY that arrives while another thread holds the PJSUA mutex longer than
+    /// pjsua_buddy_get_info's try-lock allows (about 100 ms; PJSIP holds it that long while it opens
+    /// the sound device for a ringing call): the presence change must still be reported.
+    @Test func presenceSurvivesAHeldPJSUAMutex() async throws {
+        let stub = try PresenceStub()
+        defer { stub.stop() }
+        let engine = await makeEngine()
+        let log = EventLog()
+        let consumer = log.consume(engine)
+        defer { consumer.cancel() }
+        try await engine.start(network: Self.network)
+        let account = AccountConfig(displayName: "W", username: "watcher", domain: "127.0.0.1", enabled: false)
+        try await engine.addAccount(account, password: "")
+        let uri = "buddy@127.0.0.1:\(stub.port)"
+        try await engine.subscribePresence(uri: uri)
+        #expect(await waitUntil { stub.subscribed })
+        func last() -> PresenceStatus? {
+            log.all.lazy.reversed().compactMap { if case let .buddyPresence(u, st, _) = $0, u == uri { return st }; return nil }.first
+        }
+        stub.notify(activity: nil, note: nil, open: true)
+        #expect(await waitUntil(timeout: 3) { last() == .available })
+
+        for (note, expected) in [("Ringing", PresenceStatus.ringing), ("On the phone", .dnd), ("Ready", .available)] {
+            let holder = Task { await engine.holdPJSUALockForTesting(milliseconds: 400) }
+            try await Task.sleep(for: .milliseconds(50))
+            stub.notify(activity: nil, note: note, open: true)
+            await holder.value
+            #expect(await waitUntil(timeout: 3) { last() == expected }, "\(note): got \(String(describing: last()))")
+        }
+        // The changes arrived through the re-read on the engine queue, not by luck of timing.
+        #expect(log.all.contains { if case let .log(_, t) = $0 { return t.contains("read again after a PJSUA mutex timeout") }; return false })
+        await engine.stop()
+    }
+
     /// A SUBSCRIBE the server refused is retried when the account is updated (pjsua alone
     /// would wait 300 s).
     @Test func failedSubscriptionIsRetriedAfterAccountUpdate() async throws {

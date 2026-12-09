@@ -839,6 +839,13 @@ int cpjsua_event_notify_body_contains(const pjsip_event *event, const char *need
     return 0;
 }
 
+void cpjsua_test_hold_pjsua_lock(unsigned msec)
+{
+    PJSUA_LOCK();
+    pj_thread_sleep(msec);
+    PJSUA_UNLOCK();
+}
+
 pj_status_t cpjsua_buddy_snapshot_get(pjsua_buddy_id id, cpjsua_buddy_snapshot *out)
 {
     pjsua_buddy_info info;

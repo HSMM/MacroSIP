@@ -132,6 +132,14 @@ extension Engine {
         requestIPChange(IPChangeRequest(reason: "simulated", registerFailed: false, primary: true))
     }
 
+    /// Test hook: holds the PJSUA mutex on the engine queue for `milliseconds`, as PJSIP does while
+    /// it opens the sound device for a ringing call.
+    func holdPJSUALockForTesting(milliseconds: UInt32) {
+        guard isStarted else { return }
+        PJ.registerThread()
+        cpjsua_test_hold_pjsua_lock(milliseconds)
+    }
+
     // MARK: - path monitoring
 
     func startNetworkMonitoring() {
