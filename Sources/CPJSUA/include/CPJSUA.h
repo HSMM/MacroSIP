@@ -311,6 +311,11 @@ int cpjsua_rdata_answer_after(const pjsip_rx_data *rdata);
  *  when the message has no such header. */
 int cpjsua_rdata_header(const pjsip_rx_data *rdata, const char *name, char *buf, unsigned size);
 
+/** For on_call_tsx_state: when `event` is a received CANCEL, writes the values of all its Reason
+ *  headers (RFC 3326), joined with ", ", to buf and returns the length (0: no Reason header).
+ *  Returns -1 for any other event. */
+int cpjsua_event_rx_cancel_reasons(const pjsip_event *event, char *buf, unsigned size);
+
 /* ------------------------------------------------------------------ dns --- */
 
 /** Points the SIP endpoint's DNS resolver (created by pjsua_init from

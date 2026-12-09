@@ -1086,6 +1086,56 @@ int cpjsua_rdata_header(const pjsip_rx_data *rdata, const char *name, char *buf,
     return (int)n;
 }
 
+int cpjsua_event_rx_cancel_reasons(const pjsip_event *event, char *buf, unsigned size)
+{
+    const pjsip_rx_data *rdata;
+    const pjsip_msg *msg;
+    const pjsip_hdr *hdr;
+    const pj_str_t hname = { "Reason", 6 };
+    char line[512];
+    const char *v, *colon;
+    size_t used = 0, n;
+    int len;
+
+    if (!buf || size == 0)
+        return -1;
+    buf[0] = '\0';
+    if (!event || event->type != PJSIP_EVENT_TSX_STATE || event->body.tsx_state.type != PJSIP_EVENT_RX_MSG)
+        return -1;
+    rdata = event->body.tsx_state.src.rdata;
+    if (!rdata || !(msg = rdata->msg_info.msg) || msg->type != PJSIP_REQUEST_MSG ||
+        msg->line.req.method.id != PJSIP_CANCEL_METHOD)
+        return -1;
+    for (hdr = (const pjsip_hdr *)pjsip_msg_find_hdr_by_name(msg, &hname, NULL); hdr;
+         hdr = (const pjsip_hdr *)pjsip_msg_find_hdr_by_name(msg, &hname, hdr->next)) {
+        len = pjsip_hdr_print_on((void *)hdr, line, sizeof(line) - 1);
+        if (len < 0)
+            continue;
+        line[len] = '\0';
+        colon = strchr(line, ':');
+        v = colon ? colon + 1 : line;
+        while (*v == ' ' || *v == '\t')
+            ++v;
+        n = strlen(v);
+        while (n > 0 && (v[n - 1] == ' ' || v[n - 1] == '\t' || v[n - 1] == '\r' || v[n - 1] == '\n'))
+            --n;
+        if (used > 0 && used + 2 < size) {
+            memcpy(buf + used, ", ", 2);
+            used += 2;
+        }
+        if (n > size - 1 - used)
+            n = size - 1 - used;
+        memcpy(buf + used, v, n);
+        used += n;
+        buf[used] = '\0';
+        if (used + 1 >= size)
+            break;
+        if (hdr->next == &msg->hdr)
+            break;
+    }
+    return (int)used;
+}
+
 /* ================================================================= dns === */
 
 pj_status_t cpjsua_set_nameservers(const char *const *hosts, const pj_uint16_t *ports, unsigned count)

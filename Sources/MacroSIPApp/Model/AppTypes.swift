@@ -141,4 +141,5 @@ enum CallLogNote {
     static let connectionLost = "connectionLost"
     static let busy = "busy"
     static let denied = "denied"            // turned away by Settings › Calls › Incoming calls
+    static let answeredElsewhere = "answeredElsewhere"  // rang here, answered on another device (RFC 3326 cause=200)
 }

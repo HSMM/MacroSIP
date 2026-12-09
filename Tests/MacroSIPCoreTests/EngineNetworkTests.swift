@@ -325,8 +325,9 @@ final class NetworkStub: Sendable {
     /// Sends an INVITE (PCMU offer) from the stub's socket to the engine on 127.0.0.1:`port`,
     /// From `sip:<fromUser>@127.0.0.1` (an empty `fromUser` gives `sip:127.0.0.1`) with
     /// `extraHeaders` ("Privacy: id"). Responses land in `snapshot.responses`; a final
-    /// non-2xx is ACKed, a 2xx is ACKed and the call hung up with BYE.
-    func sendInvite(toPort port: Int, user: String, fromUser: String, extraHeaders: [String] = []) {
+    /// non-2xx is ACKed, a 2xx is ACKed and the call hung up with BYE. Returns what `sendCancel` needs.
+    @discardableResult
+    func sendInvite(toPort port: Int, user: String, fromUser: String, extraHeaders: [String] = []) -> SentInvite {
         let callID = "stub-\(UInt32.random(in: 1...UInt32.max))@127.0.0.1"
         let branch = "z9hG4bK-stub-\(UInt32.random(in: 1...UInt32.max))"
         let from = fromUser.isEmpty ? "sip:127.0.0.1" : "sip:\(fromUser)@127.0.0.1"
@@ -341,12 +342,38 @@ final class NetworkStub: Sendable {
         msg += "Contact: <sip:\(fromUser.isEmpty ? "stub" : fromUser)@127.0.0.1:\(self.port)>\r\n"
         for h in extraHeaders { msg += h + "\r\n" }
         msg += "Content-Type: application/sdp\r\nContent-Length: \(sdp.utf8.count)\r\n\r\n" + sdp
+        send(msg, to: Self.loopback(port))
+        let lines = msg.components(separatedBy: "\r\n")
+        return SentInvite(port: port, requestLine: lines[0],
+                          headers: lines.filter { line in ["Via:", "From:", "To:", "Call-ID:"].contains { line.hasPrefix($0) } })
+    }
+
+    /// An INVITE sent by `sendInvite`: enough to CANCEL it.
+    struct SentInvite: Sendable {
+        var port: Int
+        var requestLine: String
+        /// Via, From, To and Call-ID exactly as sent.
+        var headers: [String]
+    }
+
+    /// CANCELs an INVITE from `sendInvite` (same Request-URI, Via branch, From, To, Call-ID; RFC 3261 9.1),
+    /// with `extraHeaders` ("Reason: SIP;cause=200"). The 487 to the INVITE is ACKed.
+    func sendCancel(_ invite: SentInvite, extraHeaders: [String] = []) {
+        var msg = invite.requestLine.replacingOccurrences(of: "INVITE ", with: "CANCEL ") + "\r\n"
+        for h in invite.headers { msg += h + "\r\n" }
+        msg += "Max-Forwards: 70\r\nCSeq: 1 CANCEL\r\n"
+        for h in extraHeaders { msg += h + "\r\n" }
+        msg += "Content-Length: 0\r\n\r\n"
+        send(msg, to: Self.loopback(invite.port))
+    }
+
+    private static func loopback(_ port: Int) -> sockaddr_in {
         var dest = sockaddr_in()
         dest.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
         dest.sin_family = sa_family_t(AF_INET)
         dest.sin_addr.s_addr = inet_addr("127.0.0.1")
         dest.sin_port = in_port_t(UInt16(port).bigEndian)
-        send(msg, to: dest)
+        return dest
     }
 
     private func handleResponse(_ statusLine: String, lines: [String], from: sockaddr_in) {

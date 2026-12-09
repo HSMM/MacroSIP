@@ -646,6 +646,20 @@ enum DemoState {
         check("declined call is missed", model.callLog.filter { $0.direction == .missed }.count == missedBefore + 1)
         check("missed badge grows", model.missedUnseen >= 3, "\(model.missedUnseen)")
 
+        // incoming: answered on another device -> not missed, logged as incoming with a note
+        let missedBeforeElsewhere = model.callLog.filter { $0.direction == .missed }.count
+        let unseenBeforeElsewhere = model.missedUnseen
+        await mock?.simulateIncoming(name: "Group Call", number: "557", account: officeID)
+        await wait(0.3)
+        if let c = model.incomingCall { try? await mock?.simulateAnsweredElsewhere(c.id) }
+        await wait(0.3)
+        let elsewhere = model.callLog.first { $0.remoteNumber == "557" }
+        check("answered elsewhere is not missed", model.callLog.filter { $0.direction == .missed }.count == missedBeforeElsewhere
+              && model.missedUnseen == unseenBeforeElsewhere)
+        check("answered elsewhere is logged", elsewhere?.direction == .incoming && elsewhere?.note == CallLogNote.answeredElsewhere
+              && elsewhere?.duration == 0, "\(String(describing: elsewhere))")
+        check("answered elsewhere stops ringing", model.incomingCall == nil && model.calls.isEmpty)
+
         // incoming: answer, hold-and-answer second
         await mock?.simulateIncoming(name: nil, number: "556", account: officeID)
         await wait(0.2)

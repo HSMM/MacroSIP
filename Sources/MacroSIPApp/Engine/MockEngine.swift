@@ -356,6 +356,9 @@ actor MockEngine: SIPEngine {
     /// The far end went silent for good: the call ends like the real engine's "connection lost".
     func simulateConnectionLost(_ id: CallID) throws { try end(id, code: 0, reason: Engine.connectionLostReason) }
 
+    /// A ringing call is answered on another device: the server's CANCEL says `Reason: SIP;cause=200`.
+    func simulateAnsweredElsewhere(_ id: CallID) throws { try end(id, code: 487, reason: Engine.answeredElsewhereReason) }
+
     func simulateCallReconnecting(_ id: CallID, _ on: Bool) throws {
         try change(id) { $0.isReconnecting = on }
     }
