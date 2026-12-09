@@ -8,6 +8,7 @@
 #   SELFTEST_ARCH=x86_64  build macrosip-cli universal (arm64 + x86_64) and run it and both pjsua
 #                         phones as x86_64 (on Apple Silicon through Rosetta 2; needs Rosetta).
 #   SELFTEST_CLI=<path>   use a prebuilt macrosip-cli instead of building one.
+#   SELFTEST_NC=<path>    netcat for the pjsua CLI (default /usr/bin/nc; GNU netcat hangs).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 WORK="${TMPDIR:-/tmp}/macrosip-selftest.$$"
@@ -24,7 +25,14 @@ PORT2=5081        # second phone: conference leg 2, transfer target
 CLI1=5088         # telnet CLI of the first phone (presence changes, outgoing calls, call list)
 CLI2=5089         # telnet CLI of the second phone (call list after the transfers)
 
-command -v nc >/dev/null || { echo "selftest needs nc (netcat) to drive the pjsua CLI"; exit 1; }
+# netcat drives the pjsua CLI. macOS's own /usr/bin/nc (BSD) comes first: with "-w 1" it ends one
+# second after stdin is done. GNU netcat (Homebrew "netcat", often first in PATH) does not quit on
+# stdin's EOF that way, and the pipeline below would hang for ever. SELFTEST_NC overrides.
+NC=${SELFTEST_NC:-}
+if [ -z "$NC" ]; then
+  if [ -x /usr/bin/nc ]; then NC=/usr/bin/nc; else NC=$(command -v nc || true); fi
+fi
+[ -n "$NC" ] && [ -x "$NC" ] || { echo "selftest needs nc (netcat) to drive the pjsua CLI (/usr/bin/nc, or set SELFTEST_NC)"; exit 1; }
 
 # 3 s 600 Hz 16 kHz mono WAV for pjsua to play.
 python3 -I - "$WORK/tone600.wav" <<'PY'
@@ -80,7 +88,7 @@ sleep 2
 for cli in $CLI1 $CLI2; do
   for _ in $(seq 1 12); do
     { sleep 0.3; printf 'acc show\r\n'; sleep 0.5; } \
-      | nc -w 1 127.0.0.1 $cli 2>/dev/null | LC_ALL=C tr -cd '[:print:]\n' > "$WORK/cli.txt" || true
+      | "$NC" -w 1 127.0.0.1 $cli 2>/dev/null | LC_ALL=C tr -cd '[:print:]\n' > "$WORK/cli.txt" || true
     grep -q "Online status: Online" "$WORK/cli.txt" && break
     sleep 0.5
   done
