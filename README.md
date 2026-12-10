@@ -113,7 +113,7 @@ Messages: the conversation list, and a conversation open:
 **Quick keys and global hotkeys**
 
 - Quick keys: up to 12 speed-dial keys with BLF in a panel beside or under the main window; types Call, DTMF, blind and attended transfer, add to conference; a click on a ringing key dials the pickup code; ⌘1 to ⌘9.
-- Global hotkeys (off by default): answer, hang up and mute from any app, ⌃⌥A, ⌃⌥H and ⌃⌥M to start with, each one yours to change or clear; no system permission needed.
+- Global hotkeys (off by default): answer, hang up and mute from any app, ⌃⌥A, ⌃⌥H and ⌃⌥M to start with, each one yours to change or clear; no system permission needed.[^input-monitoring]
 
 **Import from MicroSIP**
 
@@ -130,13 +130,15 @@ Messages: the conversation list, and a conversation open:
 - Input, output and ringtone devices chosen separately; the app switches to a headset when it is connected and back when it is removed.
 - Echo cancellation (with Apple's voice processing and noise suppression on the default devices, the built-in canceller for other devices).
 - Hold music for the caller: a built-in melody, your own file, or none.
-- USB headset buttons (answer, hang up, mute, redial) with indicator lights; sound events; an audio test with a microphone meter.
+- USB headset buttons (answer, hang up, mute, redial) with indicator lights[^input-monitoring]; sound events; an audio test with a microphone meter.
 
 **Languages, themes, updates**
 
 - Interface in English and Russian, light and dark themes.
 - Updates inside the app with Sparkle: a check at launch and once a day, release candidates optional.
 - A universal app for Apple Silicon and Intel.
+
+[^input-monitoring]: The hotkeys use Carbon's `RegisterEventHotKey` and need neither Accessibility nor Input Monitoring. macOS may still ask once for **Input Monitoring**: when MacroSIP opens a USB/HID device with call buttons (a headset, or a keyboard, dock or speakerphone with phone keys) that macOS counts as a keyboard-like input device. MacroSIP reads only the telephony buttons of such a device (hook switch, mute, flash …), never keystrokes. Denying the permission only turns off that device's call buttons; the hotkeys and everything else keep working.
 
 ## Installing
 
