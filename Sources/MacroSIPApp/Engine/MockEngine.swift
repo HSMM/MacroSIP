@@ -174,7 +174,7 @@ actor MockEngine: SIPEngine {
         emit(.callChanged(info))
     }
 
-    func makeCall(to dial: DialString, from account: AccountID) throws -> CallID {
+    func makeCall(to dial: DialString, from account: AccountID, callerName: String) throws -> CallID {
         guard started else { throw EngineError.notStarted }
         guard let cfg = accounts[account] else { throw EngineError.unknownAccount(account) }
         guard callTable.count < 4 else { throw EngineError.tooManyCalls(limit: 4) }

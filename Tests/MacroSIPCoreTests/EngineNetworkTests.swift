@@ -40,6 +40,7 @@ final class NetworkStub: Sendable {
 
     struct Stats: Sendable {
         var registers: [Register] = []
+        var inviteFrom = ""
         var invites = 0
         var reinvites = 0
         var cancels = 0
@@ -197,6 +198,7 @@ final class NetworkStub: Sendable {
         let method = String(requestLine.prefix { $0 != " " })
         guard method != "ACK" else { return }
         var echoed: [String] = []
+        var fromLine = ""
         var toLine = ""
         var cseq = ""
         var expiresZero = false
@@ -211,7 +213,10 @@ final class NetworkStub: Sendable {
             case "via", "v":
                 echoed.append(line)
                 if topVia.isEmpty { topVia = value }
-            case "from", "f", "call-id", "i": echoed.append(line)
+            case "from", "f":
+                fromLine = value
+                echoed.append(line)
+            case "call-id", "i": echoed.append(line)
             case "cseq": echoed.append(line); cseq = value
             case "to", "t": toLine = line
             case "expires": if value == "0" { expiresZero = true; expiresHeaderZero = true }
@@ -274,7 +279,14 @@ final class NetworkStub: Sendable {
                 reply("200 OK", extra: listed + ["Expires: 300"], echo: echo)
             }
         case "INVITE":
-            stats.withLock { if inDialog { $0.reinvites += 1 } else { $0.invites += 1 } }
+            stats.withLock { [fromLine] in
+                if inDialog {
+                    $0.reinvites += 1
+                } else {
+                    $0.invites += 1
+                    $0.inviteFrom = fromLine
+                }
+            }
             if let c = body.components(separatedBy: "\r\n").first(where: { $0.hasPrefix("c=") }) {
                 stats.withLock { $0.offerAddresses.append(String(c.dropFirst(2))) }
             }
@@ -628,6 +640,38 @@ extension EngineTests {
         #expect(stub.registers.count == 1)
         #expect(await engine.registrationState(of: cfg.id) == failed)
         #expect(!log.registrations(cfg.id).contains { if case .reconnecting = $0.1 { return true }; return false })
+        await engine.stop()
+    }
+
+    @Test func outgoingDisplayNameAppliesOnlyToTheCurrentCall() async throws {
+        let stub = try NetworkStub()
+        defer { stub.stop() }
+        let engine = await makeEngine()
+        try await engine.start(network: Self.network)
+        let account = AccountConfig(displayName: "Local label", username: "100", domain: "127.0.0.1", enabled: false)
+        try await engine.addAccount(account, password: "")
+        let dial = DialString(uri: "sip:200@127.0.0.1:\(stub.port)", display: "200")
+        let cases = [
+            (" 123456 ", "\"123456\" "),
+            ("A \"B\" \\ C", "\"A \\\"B\\\" \\\\ C\" "),
+            ("", "")
+        ]
+        for (name, expected) in cases {
+            let id = try await engine.makeCall(to: dial, from: account.id, callerName: name)
+            #expect(await waitUntil { await engine.calls().first { $0.id == id }?.state == .connected })
+            let from = stub.snapshot.inviteFrom.components(separatedBy: ";tag=").first
+            let uri = "sip:100@127.0.0.1"
+            if expected.isEmpty {
+                #expect(from == uri || from == "<\(uri)>")
+            } else {
+                #expect(from == "\(expected)<\(uri)>")
+            }
+            try await engine.hangup(id)
+            #expect(await waitUntil { await engine.calls().isEmpty })
+        }
+        await #expect(throws: EngineError.self) {
+            _ = try await engine.makeCall(to: dial, from: account.id, callerName: "A\r\nX-Test: B")
+        }
         await engine.stop()
     }
 

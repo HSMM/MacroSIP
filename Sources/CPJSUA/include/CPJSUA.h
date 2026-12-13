@@ -165,8 +165,8 @@ pj_status_t cpjsua_call_send_dtmf2(pjsua_call_id call_id, const char *digits, in
 /** Answer (code 200..699) with audio-only call settings. */
 pj_status_t cpjsua_call_answer(pjsua_call_id call_id, unsigned code);
 
-/** Outgoing call with audio-only settings; serial goes into user_data. */
-pj_status_t cpjsua_call_make(pjsua_acc_id acc_id, const char *uri,
+/** Optional local_uri overrides From for this call. The serial goes into user_data. */
+pj_status_t cpjsua_call_make(pjsua_acc_id acc_id, const char *uri, const char *local_uri,
                              unsigned long long serial, pjsua_call_id *out_id);
 
 /** Re-INVITE with PJSUA_CALL_UNHOLD (audio only). */

@@ -2,15 +2,22 @@ internal import CPJSUA
 import Foundation
 
 extension Engine {
-    public func makeCall(to dial: DialString, from account: AccountID) throws -> CallID {
+    public func makeCall(to dial: DialString, from account: AccountID, callerName: String = "") throws -> CallID {
         try requireStarted()
         guard let entry = accounts[account] else { throw EngineError.unknownAccount(account) }
         guard Int(cpjsua_active_call_count()) < Engine.maxConcurrentCalls else {
             throw EngineError.tooManyCalls(limit: Engine.maxConcurrentCalls)
         }
+        let name = callerName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard name.rangeOfCharacter(from: .controlCharacters.union(.newlines)) == nil else {
+            throw EngineError.invalidArgument("Invalid character in caller display name")
+        }
+        let escaped = name.replacingOccurrences(of: "\\", with: "\\\\")
+            .replacingOccurrences(of: "\"", with: "\\\"")
+        let localURI = name.isEmpty ? "" : "\"\(escaped)\" <\(entry.config.uri)>"
         let serial = bridge.allocateSerial()
         var slot = PJ.invalidID
-        try PJ.check(cpjsua_call_make(entry.index, dial.uri, serial, &slot), "call \(dial.uri)")
+        try PJ.check(cpjsua_call_make(entry.index, dial.uri, localURI, serial, &slot), "call \(dial.uri)")
         return CallID(raw: slot, serial: serial)
     }
 
