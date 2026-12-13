@@ -90,11 +90,12 @@ App:
 
 `26.4.1` (2026-12-14): calls answered on another device are not marked as missed (RFC 3326 `Reason: SIP;cause=200`, [#19](https://github.com/HSMM/MacroSIP/pull/19), [#26](https://github.com/HSMM/MacroSIP/issues/26)).
 
+`26.4.2` (2026-12-14): UI animations ([#13](https://github.com/HSMM/MacroSIP/issues/13)) — tactile press feedback, smooth state, panel and disclosure transitions, active-call and reconnecting pulse indicators, incoming-call animations, and full Reduce Motion support.
+
 ## Later
 
 - Developer ID signing and notarization, so the first launch needs no workaround (when the signing identity is available).
 - Video calls.
-- UI animations ([#13](https://github.com/HSMM/MacroSIP/issues/13)).
 - Unix port ([#10](https://github.com/HSMM/MacroSIP/issues/10)).
 
 Issues and feature requests: https://github.com/HSMM/MacroSIP/issues
