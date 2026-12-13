@@ -3,6 +3,17 @@
     <channel>
         <title>MacroSIP</title>
         <item>
+            <title>26.4.0</title>
+            <pubDate>Sun, 13 Dec 2026 22:21:03 +0000</pubDate>
+            <link>https://github.com/HSMM/MacroSIP</link>
+            <sparkle:version>91</sparkle:version>
+            <sparkle:shortVersionString>26.4.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<p dir="auto">With ad hoc signing macOS asks for microphone access again after each update; allow it once more.</p>
+<p dir="auto"><strong>Full Changelog</strong>: <a class="commit-link" href="https://github.com/HSMM/MacroSIP/compare/26.3.3...26.4.0"><tt>26.3.3...26.4.0</tt></a></p>]]></description>
+            <enclosure url="https://github.com/HSMM/MacroSIP/releases/download/26.4.0/MacroSIP-26.4.0.dmg" length="19350568" type="application/octet-stream" sparkle:edSignature="XEr8SSw1N3XI3d3pbjMhjwgxDRHWWU0dXKgjjYO8YXYSBYRFVg+HRTFSnXULEt/Pp2S9CZmnLE57UDC9rhKACQ=="/>
+        </item>
+        <item>
             <title>26.3.3</title>
             <pubDate>Sun, 13 Dec 2026 21:52:41 +0000</pubDate>
             <link>https://github.com/HSMM/MacroSIP</link>
