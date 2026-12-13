@@ -88,9 +88,7 @@ App:
 - SIP-TLS 1.3 and post-quantum key exchange (`X25519MLKEM768`, [#16](https://github.com/HSMM/MacroSIP/issues/16), [#25](https://github.com/HSMM/MacroSIP/issues/25)).
 - Guard busy `REGISTER` sessions against `PJSIP_EBUSY` on retry and network changes, and report HID LED report status cleanly ([#27](https://github.com/HSMM/MacroSIP/issues/27)).
 
-## Planned
-
-- Calls answered on another device not marked as missed (RFC 3326 `Reason: SIP;cause=200`, [#19](https://github.com/HSMM/MacroSIP/pull/19), [#26](https://github.com/HSMM/MacroSIP/issues/26)).
+`26.4.1` (2026-12-14): calls answered on another device are not marked as missed (RFC 3326 `Reason: SIP;cause=200`, [#19](https://github.com/HSMM/MacroSIP/pull/19), [#26](https://github.com/HSMM/MacroSIP/issues/26)).
 
 ## Later
 
