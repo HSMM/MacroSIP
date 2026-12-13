@@ -250,6 +250,7 @@ extension Engine {
     /// in the meantime is invalid (nothing reported); a reused slot carries the new buddy's token.
     func rereadBuddy(_ id: pjsua_buddy_id) async {
         for attempt in 1...Self.buddyRereadAttempts {
+            guard isStarted else { return }
             PJ.registerThread()             // the queue may resume on another thread after the sleep
             if let buddy = BuddySnapshot.read(id) {
                 bridge.emit(.log(level: 4, "engine: presence: buddy \(id) read again after a PJSUA mutex timeout (attempt \(attempt))"))
