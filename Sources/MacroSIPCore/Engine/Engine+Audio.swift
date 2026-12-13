@@ -241,19 +241,26 @@ extension Engine {
 
     /// Resolves the remembered names to current indices and selects them in PJSIP when
     /// they changed. A remembered device that is gone falls back to the system default.
-    func applySoundDevices(throwing: Bool = false) throws {
+    /// `devices` exists for tests to supply a synthetic device list without touching CoreAudio.
+    func applySoundDevices(throwing: Bool = false, devices overrideDevices: [AudioDevice]? = nil) throws {
         guard isStarted, PJ.registerThread() else { return }
-        let devices = audioDevices()
-        let capture = AudioDeviceResolver.index(of: inputDeviceName, in: devices, input: true)
-            .map(Int32.init) ?? PJMEDIA_AUD_DEFAULT_CAPTURE_DEV
-        let playback = AudioDeviceResolver.index(of: outputDeviceName, in: devices, input: false)
-            .map(Int32.init) ?? PJMEDIA_AUD_DEFAULT_PLAYBACK_DEV
-        for (name, input) in [(inputDeviceName, true), (outputDeviceName, false)] {
-            if let name, AudioDeviceResolver.index(of: name, in: devices, input: input) == nil {
+        let devices = overrideDevices ?? audioDevices()
+        let captureIndex = AudioDeviceResolver.index(of: inputDeviceName, in: devices, input: true)
+        let playbackIndex = AudioDeviceResolver.index(of: outputDeviceName, in: devices, input: false)
+        let capture = captureIndex.map(Int32.init) ?? PJMEDIA_AUD_DEFAULT_CAPTURE_DEV
+        let playback = playbackIndex.map(Int32.init) ?? PJMEDIA_AUD_DEFAULT_PLAYBACK_DEV
+        func warnIfMissing(_ name: String?, index: Int?, input: Bool, warned: inout String?) {
+            if let name, !name.isEmpty, index == nil {
+                guard warned != name else { return }
+                warned = name
                 PJ.warn(EngineError.invalidArgument("audio device \"\(name)\" not present"),
                         "using the system default \(input ? "input" : "output")")
+            } else {
+                warned = nil
             }
         }
+        warnIfMissing(inputDeviceName, index: captureIndex, input: true, warned: &warnedMissingDevices.input)
+        warnIfMissing(outputDeviceName, index: playbackIndex, input: false, warned: &warnedMissingDevices.output)
         let mode = AudioProcessingPolicy.mode(
             echoCancellation: network.echoCancellation, inputName: inputDeviceName, outputName: outputDeviceName,
             devices: devices,

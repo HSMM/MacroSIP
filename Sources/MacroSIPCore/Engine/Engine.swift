@@ -124,6 +124,8 @@ public actor Engine {
     var outputDeviceName: String?
     var ringtoneDeviceName: String?
     var appliedSoundDevices: (capture: Int32, playback: Int32)?
+    /// Missing configured device names already warned about (cleared when present, changed, or stopped).
+    var warnedMissingDevices: (input: String?, output: String?) = (nil, nil)
     /// Audio processing for the selected devices (`audioProcessingMode()`), and whether the
     /// software echo canceller (`PJMEDIA_ECHO_USE_SW_ECHO`) is what pjsua opens the sound
     /// device with now (nil = not applied yet).
@@ -326,6 +328,7 @@ public actor Engine {
         }
         isStarted = true
         appliedSoundDevices = nil
+        warnedMissingDevices = (nil, nil)
         // initPJSUA opened nothing and set ec_options without USE_SW_ECHO (VoiceProcessingIO).
         appliedSoftwareEC = network.echoCancellation ? false : nil
         processingModeAnnounced = false
@@ -384,6 +387,7 @@ public actor Engine {
         isStarted = false
         transports = TransportIDs()
         appliedSoundDevices = nil
+        warnedMissingDevices = (nil, nil)
         appliedSoftwareEC = nil
         let ids = Array(accounts.keys)
         accounts = [:]

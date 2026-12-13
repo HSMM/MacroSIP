@@ -489,5 +489,64 @@ extension EngineTests {
         #expect(changes() == 1)
         await engine.stop()
     }
+
+    /// A missing configured device warns once rather than on every device-change notification,
+    /// and warns again if the device reappears and leaves, the configured name changes, or the
+    /// engine restarts.
+    @Test func missingAudioDeviceWarningIsDeduplicated() async throws {
+        let engine = await makeEngine()
+        let log = EventLog()
+        let consumer = log.consume(engine)
+        defer { consumer.cancel() }
+        try await engine.start(network: Self.network)
+
+        func warnings(for name: String, input: Bool) -> Int {
+            let role = input ? "input" : "output"
+            return log.all.filter {
+                guard case let .log(2, text) = $0 else { return false }
+                return text.contains("using the system default \(role)")
+                    && text.contains("audio device \"\(name)\" not present")
+            }.count
+        }
+        func changes() -> Int {
+            log.all.filter { if case .audioDevicesChanged = $0 { return true }; return false }.count
+        }
+
+        try await engine.setAudioDevices(inputName: "Missing Mic", outputName: "Missing Speakers")
+        for _ in 0..<3 {
+            await engine.handleAudioDevicesChanged()
+        }
+        #expect(await waitUntil(timeout: 2) { changes() == 3 })
+        #expect(warnings(for: "Missing Mic", input: true) == 1)
+        #expect(warnings(for: "Missing Speakers", input: false) == 1)
+
+        // Input device reappears and then disappears again: warns once more for input only.
+        try await engine.applySoundDevices(devices: [
+            AudioDevice(id: 1, name: "Missing Mic", inputChannels: 1, outputChannels: 0),
+        ])
+        try await engine.applySoundDevices(devices: [])
+        try await engine.applySoundDevices(devices: [])
+        await engine.handleAudioDevicesChanged()
+        #expect(await waitUntil(timeout: 2) { changes() == 4 })
+        #expect(warnings(for: "Missing Mic", input: true) == 2)
+        #expect(warnings(for: "Missing Speakers", input: false) == 1)
+
+        // Changing the configured input name warns for the new name without re-warning output.
+        try await engine.setAudioDevices(inputName: "Other Missing Mic", outputName: "Missing Speakers")
+        await engine.handleAudioDevicesChanged()
+        #expect(await waitUntil(timeout: 2) { changes() == 5 })
+        #expect(warnings(for: "Other Missing Mic", input: true) == 1)
+        #expect(warnings(for: "Missing Speakers", input: false) == 1)
+
+        // Restarting the engine clears the warned state and warns once for each missing device.
+        await engine.stop()
+        try await engine.start(network: Self.network)
+        await engine.handleAudioDevicesChanged()
+        #expect(await waitUntil(timeout: 2) { changes() == 6 })
+        #expect(warnings(for: "Other Missing Mic", input: true) == 2)
+        #expect(warnings(for: "Missing Speakers", input: false) == 2)
+
+        await engine.stop()
+    }
 }
 
