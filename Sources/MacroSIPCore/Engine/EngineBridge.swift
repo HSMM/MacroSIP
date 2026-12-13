@@ -50,6 +50,9 @@ struct CallRecord: Sendable {
     /// The engine ends the call because its media is gone: `.callEnded` says
     /// `.disconnected(code: 0, reason: Engine.connectionLostReason)`.
     var connectionLost = false
+    /// The CANCEL of this ringing incoming call said it was answered on another device
+    /// (`Reason: SIP;cause=200`): `.callEnded` says `.disconnected(reason: Engine.answeredElsewhereReason)`.
+    var answeredElsewhere = false
     /// pjsua's INVITE session state at the last snapshot (single-call mode checks it in
     /// `on_incoming_call` without calling into pjsua for the other calls).
     var inviteState: InviteState = .null
@@ -483,6 +486,8 @@ final class EngineBridge: Sendable {
             // dialog (PJSIP ends the call itself on 481).
             if r.connectionLost || ((r.reinvitePending || r.probing) && [408, 481].contains(s.lastStatus)) {
                 state = .disconnected(code: 0, reason: Engine.connectionLostReason)
+            } else if r.answeredElsewhere {
+                state = .disconnected(code: s.lastStatus, reason: Engine.answeredElsewhereReason)
             } else {
                 state = .disconnected(code: s.lastStatus, reason: s.lastStatusText)
             }
@@ -1094,6 +1099,19 @@ private func pjOnRegState2(_ accID: pjsua_acc_id, _ info: UnsafeMutablePointer<p
 /// the media watchdog's OPTIONS probe.
 private func pjOnCallTsxState(_ callID: pjsua_call_id, _ tsx: UnsafeMutablePointer<pjsip_transaction>?,
                               _ event: UnsafeMutablePointer<pjsip_event>?) {
+    // A CANCEL of a ringing incoming call arrives here before the call is disconnected; its
+    // Reason header tells whether the call was answered on another device (RFC 3326).
+    var reasons = [CChar](repeating: 0, count: 512)
+    let n = cpjsua_event_rx_cancel_reasons(event, &reasons, UInt32(reasons.count))
+    if n >= 0 {
+        PJ.registerThread()
+        let header = String(decoding: reasons.prefix(Int(n)).map { UInt8(bitPattern: $0) }, as: UTF8.self)
+        if SIPReason.answeredElsewhere(header), let snap = CallSnapshot.read(callID) {
+            EngineBridge.shared.updateCall(snap, mode: .updateOnly, mutate: { $0.answeredElsewhere = true })
+            EngineBridge.shared.emit(.log(level: 4, "engine: call \(callID): CANCEL with Reason \(header): answered elsewhere"))
+        }
+        return
+    }
     var code: Int32 = 0
     let kind = cpjsua_tsx_final(tsx, &code)
     guard kind != 0 else { return }

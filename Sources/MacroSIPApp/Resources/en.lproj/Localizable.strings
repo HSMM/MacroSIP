@@ -762,3 +762,4 @@
 "contacts.menu.message" = "Send Message";
 "calllog.menu.message" = "Send Message";
 "settings.audio.soundEvents.message" = "New message";
+"calllog.note.answeredElsewhere" = "Answered on another device";

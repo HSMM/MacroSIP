@@ -470,6 +470,7 @@ enum L {
         case CallLogNote.connectionLost: return logNoteConnectionLost
         case CallLogNote.busy: return logNoteBusy
         case CallLogNote.denied: return logNoteDenied
+        case CallLogNote.answeredElsewhere: return logNoteAnsweredElsewhere
         default: return code
         }
     }
@@ -751,6 +752,7 @@ enum L {
     static var denyNotInContacts: String { loc("settings.general.deny.notInContacts", "Numbers not in Contacts") }
     static var denyAnonymous: String { loc("settings.general.deny.anonymous", "Anonymous callers") }
     static var logNoteDenied: String { loc("calllog.note.denied", "Rejected: rule") }
+    static var logNoteAnsweredElsewhere: String { loc("calllog.note.answeredElsewhere", "Answered on another device") }
     // MARK: directory (screen 13)
     static var directoryTitle: String { loc("directory.title", "Directory") }
     static var directorySectionContacts: String { loc("directory.section.contacts", "Contacts") }

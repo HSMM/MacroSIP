@@ -647,6 +647,34 @@ extension EngineTests {
     /// Deny rules: "everyone" and "not in contacts" answer 603 Decline, "anonymous" 433
     /// Anonymity Disallowed, before anything rings (no `.incomingCall`, a log line);
     /// the caller sees the same code. A known number and a non-anonymous caller ring.
+    /// A ringing call CANCELled with `Reason: SIP;cause=200` (answered on another device, RFC 3326)
+    /// ends with `Engine.answeredElsewhereReason`; a CANCEL without it, or with another cause, stays a 487.
+    @Test func cancelAnsweredElsewhere() async throws {
+        let (lb, consumer) = try await startLoopback(network: Self.network)
+        defer { consumer.cancel() }
+        let stub = try NetworkStub()
+        defer { stub.stop() }
+        let cases: [(String?, String)] = [
+            (#"Reason: SIP;cause=200;text="Call completed elsewhere""#, Engine.answeredElsewhereReason),
+            (nil, "Request Terminated"),
+            (#"Reason: Q.850;cause=16;text="Normal call clearing""#, "Request Terminated"),
+            (#"Reason: Q.850;cause=16, SIP;cause=200"#, Engine.answeredElsewhereReason),
+        ]
+        for (i, (reason, expected)) in cases.enumerated() {
+            let mark = lb.log.all.count
+            let invite = stub.sendInvite(toPort: lb.port, user: "loop", fromUser: "30\(i)")
+            #expect(await waitUntil { lb.incoming(after: mark)?.remote.number == "30\(i)" })
+            let ringing = try #require(lb.incoming(after: mark))
+            stub.sendCancel(invite, extraHeaders: reason.map { [$0] } ?? [])
+            #expect(await waitUntil { lb.ended { $0.id == ringing.id } != nil }, "\(reason ?? "no Reason")")
+            let ended = lb.ended { $0.id == ringing.id }
+            #expect(ended?.direction == .incoming && ended?.startedAt == nil)
+            #expect(ended?.state == .disconnected(code: 487, reason: expected), "\(reason ?? "no Reason")")
+        }
+        #expect(await waitUntil { await lb.engine.calls().isEmpty })
+        await lb.engine.stop()
+    }
+
     @Test func denyIncomingRules() async throws {
         let (lb, consumer) = try await startLoopback(network: Self.network, options: CallOptions(denyIncoming: .everyone))
         defer { consumer.cancel() }
