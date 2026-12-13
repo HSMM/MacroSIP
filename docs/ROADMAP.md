@@ -83,13 +83,14 @@ App:
 
 `26.3.3` (2026-12-14): USB headset buttons deliver presses again by giving each matched device its own `IOHIDDevice` and deduplicating devices ([#18](https://github.com/HSMM/MacroSIP/pull/18)); presence and BLF reread buddy state after a PJSUA mutex timeout instead of dropping updates ([#20](https://github.com/HSMM/MacroSIP/pull/20)); outgoing SIP `From` headers include the account's Display Name ([#17](https://github.com/HSMM/MacroSIP/pull/17)); READMEs note the Input Monitoring prompt for Consumer Control headsets ([#22](https://github.com/HSMM/MacroSIP/issues/22), [#23](https://github.com/HSMM/MacroSIP/pull/23)); `selftest-call.sh` uses `/usr/bin/nc` when GNU netcat is first in `PATH` ([#21](https://github.com/HSMM/MacroSIP/pull/21)); repeated missing-audio-device warnings are deduplicated in the log ([#24](https://github.com/HSMM/MacroSIP/issues/24)).
 
-## Planned
-
-### 26.4
+## 26.4 (released 2026-12-14)
 
 - SIP-TLS 1.3 and post-quantum key exchange (`X25519MLKEM768`, [#16](https://github.com/HSMM/MacroSIP/issues/16), [#25](https://github.com/HSMM/MacroSIP/issues/25)).
+- Guard busy `REGISTER` sessions against `PJSIP_EBUSY` on retry and network changes, and report HID LED report status cleanly ([#27](https://github.com/HSMM/MacroSIP/issues/27)).
+
+## Planned
+
 - Calls answered on another device not marked as missed (RFC 3326 `Reason: SIP;cause=200`, [#19](https://github.com/HSMM/MacroSIP/pull/19), [#26](https://github.com/HSMM/MacroSIP/issues/26)).
-- Investigate occasional `PJSIP_EBUSY` errors on REGISTER and HID LED report refusals ([#27](https://github.com/HSMM/MacroSIP/issues/27)).
 
 ## Later
 
