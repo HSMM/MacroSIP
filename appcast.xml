@@ -3,6 +3,30 @@
     <channel>
         <title>MacroSIP</title>
         <item>
+            <title>26.3.3</title>
+            <pubDate>Sun, 13 Dec 2026 21:52:41 +0000</pubDate>
+            <link>https://github.com/HSMM/MacroSIP</link>
+            <sparkle:version>88</sparkle:version>
+            <sparkle:shortVersionString>26.3.3</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<p dir="auto">With ad hoc signing macOS asks for microphone access again after each update; allow it once more.</p>
+<h2 dir="auto">What's Changed</h2>
+<ul dir="auto">
+<li>README: note on Input Monitoring next to "no system permission needed" by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/ktnbch/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/ktnbch">@ktnbch</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="6919128538" data-permission-text="Title is private" data-url="https://github.com/HSMM/MacroSIP/issues/23" data-hovercard-type="pull_request" data-hovercard-url="/HSMM/MacroSIP/pull/23/hovercard" href="https://github.com/HSMM/MacroSIP/pull/23">#23</a></li>
+<li>selftest-call.sh hangs with GNU netcat first in PATH by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/ktnbch/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/ktnbch">@ktnbch</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="6895820651" data-permission-text="Title is private" data-url="https://github.com/HSMM/MacroSIP/issues/21" data-hovercard-type="pull_request" data-hovercard-url="/HSMM/MacroSIP/pull/21/hovercard" href="https://github.com/HSMM/MacroSIP/pull/21">#21</a></li>
+<li>Headset buttons: each device gets its own IOHIDDevice, so button presses arrive again by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/ktnbch/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/ktnbch">@ktnbch</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="6879351323" data-permission-text="Title is private" data-url="https://github.com/HSMM/MacroSIP/issues/18" data-hovercard-type="pull_request" data-hovercard-url="/HSMM/MacroSIP/pull/18/hovercard" href="https://github.com/HSMM/MacroSIP/pull/18">#18</a></li>
+<li>Fix outgoing SIP Display Name in From header by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/johnceena0/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/johnceena0">@johnceena0</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="6878780495" data-permission-text="Title is private" data-url="https://github.com/HSMM/MacroSIP/issues/17" data-hovercard-type="pull_request" data-hovercard-url="/HSMM/MacroSIP/pull/17/hovercard" href="https://github.com/HSMM/MacroSIP/pull/17">#17</a></li>
+<li>Presence updates lost while PJSIP holds the PJSUA mutex by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/ktnbch/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/ktnbch">@ktnbch</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="6895699673" data-permission-text="Title is private" data-url="https://github.com/HSMM/MacroSIP/issues/20" data-hovercard-type="pull_request" data-hovercard-url="/HSMM/MacroSIP/pull/20/hovercard" href="https://github.com/HSMM/MacroSIP/pull/20">#20</a></li>
+</ul>
+<h2 dir="auto">New Contributors</h2>
+<ul dir="auto">
+<li><a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/ktnbch/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/ktnbch">@ktnbch</a> made their first contribution in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="6919128538" data-permission-text="Title is private" data-url="https://github.com/HSMM/MacroSIP/issues/23" data-hovercard-type="pull_request" data-hovercard-url="/HSMM/MacroSIP/pull/23/hovercard" href="https://github.com/HSMM/MacroSIP/pull/23">#23</a></li>
+<li><a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/johnceena0/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/johnceena0">@johnceena0</a> made their first contribution in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="6878780495" data-permission-text="Title is private" data-url="https://github.com/HSMM/MacroSIP/issues/17" data-hovercard-type="pull_request" data-hovercard-url="/HSMM/MacroSIP/pull/17/hovercard" href="https://github.com/HSMM/MacroSIP/pull/17">#17</a></li>
+</ul>
+<p dir="auto"><strong>Full Changelog</strong>: <a class="commit-link" href="https://github.com/HSMM/MacroSIP/compare/26.3.2...26.3.3"><tt>26.3.2...26.3.3</tt></a></p>]]></description>
+            <enclosure url="https://github.com/HSMM/MacroSIP/releases/download/26.3.3/MacroSIP-26.3.3.dmg" length="19342826" type="application/octet-stream" sparkle:edSignature="9WeEzGXO3jBUpLbSoLplYJ4ozhFgSQCIq8xLNP+dfbkbKBDYefLustF2v2e7jihGkJyVjRZ1hQ528/85BOwGDA=="/>
+        </item>
+        <item>
             <title>26.3.2</title>
             <pubDate>Mon, 30 Nov 2026 23:12:01 +0000</pubDate>
             <link>https://github.com/HSMM/MacroSIP</link>
