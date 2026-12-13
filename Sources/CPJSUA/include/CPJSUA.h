@@ -76,6 +76,7 @@ pj_status_t cpjsua_transport_create2(pjsip_transport_type_e type,
 
 /** TLS listener (also used for outgoing TLS connections of accounts bound to it).
  *  `type` is PJSIP_TRANSPORT_TLS or PJSIP_TRANSPORT_TLS6.
+ *  Allows TLS 1.2 and TLS 1.3 (TLS 1.0/1.1 disabled; OpenSSL 3.5 offers X25519MLKEM768).
  *  verify_server != 0: the server certificate must chain to a CA in `ca_file` (PEM) and
  *  match the destination host name (PJSIP sets SNI and checks CN/SAN per connection).
  *  verify_client is always off; no client certificate is presented. */

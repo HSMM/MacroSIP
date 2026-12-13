@@ -145,6 +145,9 @@ pj_status_t cpjsua_tls_transport_create(pjsip_transport_type_e type,
         cfg.bound_addr = cpjsua_str(address);
         cfg.public_addr = cpjsua_str(address);
     }
+    /* PJSIP's default proto (PJSIP_SSL_DEFAULT_PROTO) is TLS 1.0..1.2 without 1.3.
+     * Restrict to TLS 1.2 and TLS 1.3; OpenSSL 3.5 then also offers X25519MLKEM768. */
+    cfg.tls_setting.proto = PJ_SSL_SOCK_PROTO_TLS1_2 | PJ_SSL_SOCK_PROTO_TLS1_3;
     cfg.tls_setting.verify_server = verify_server ? PJ_TRUE : PJ_FALSE;
     cfg.tls_setting.verify_client = PJ_FALSE;
     cfg.tls_setting.require_client_cert = PJ_FALSE;
