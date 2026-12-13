@@ -407,6 +407,7 @@ extension Engine {
             if case .failed = state, !request.registerFailed { again = false }
             if again { pending.insert(entry.index) }
             cpjsua_acc_prepare_ip_change(entry.index, again ? 1 : 0)
+            if again { dropPendingIfSessionGone(entry) }
         }
         ipChange = IPChange(round: round, calls: calls, accountsPending: pending)
         emit(.log(level: 3, "engine: network change (\(request.reason)), round \(round): re-REGISTER "

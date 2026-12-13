@@ -1677,6 +1677,16 @@ void cpjsua_acc_prepare_ip_change(pjsua_acc_id acc_id, int register_it)
         return;
     PJSUA_LOCK();
     acc = &pjsua_var.acc[acc_id];
+    /* A REGISTER still in flight on the old network makes pjsua_handle_ip_change hit
+     * PJSIP_EBUSY when re-registering; force-destroying the busy session drops any late
+     * callback and lets pjsua open a fresh session on the new network cleanly. */
+    if (acc->valid && register_it && acc->regc != NULL) {
+        pjsip_regc_info info;
+        if (pjsip_regc_get_info(acc->regc, &info) == PJ_SUCCESS && info.is_busy) {
+            pjsip_regc_destroy2(acc->regc, PJ_TRUE);
+            acc->regc = NULL;
+        }
+    }
     /* handle_ip_change_on_acc() (pjsua_core.c): an account without a registration
      * session is re-registered when its last REGISTER status was 200 or a temporary
      * failure (408, 500, 502, 503, 504, 480), and skipped otherwise. */

@@ -593,6 +593,41 @@ extension EngineTests {
         await engine.stop()
     }
 
+    /// Calling `setRegistered`, `updateAccount`, or triggering a network change while a REGISTER
+    /// transaction is already in flight must not invoke `pjsua_acc_set_registration` on the busy
+    /// session (which logs `PJSIP_EBUSY`); registration still completes once the server responds.
+    @Test func registerAndIPChangeWhileBusyAvoidEBUSY() async throws {
+        let stub = try NetworkStub()
+        defer { stub.stop() }
+        stub.registerMode = .silent
+        let engine = await makeEngine()
+        await engine.setTestTimings(transactionTimeoutMs: 2000)
+        let log = TimedEventLog()
+        let consumer = log.consume(engine)
+        defer { consumer.cancel() }
+        try await engine.start(network: Self.network)
+        var cfg = AccountConfig(displayName: "B", username: "1001", domain: "127.0.0.1",
+                                registrar: "127.0.0.1:\(stub.port)", enabled: true)
+        try await engine.addAccount(cfg, password: "pw")
+        #expect(await waitUntil { !stub.registers.isEmpty })
+
+        // Repeated explicit registration and non-session-dropping update while the first REGISTER is in flight.
+        try await engine.setRegistered(cfg.id, true)
+        cfg.displayName = "B2"
+        try await engine.updateAccount(cfg, password: nil)
+
+        // Network change while the REGISTER is still in flight: destroys the busy session cleanly and re-registers.
+        stub.registerMode = .ok
+        let countBeforeChange = stub.registers.count
+        await engine.simulateNetworkChange()
+        #expect(await waitUntil(timeout: 5) {
+            guard stub.registers.count > countBeforeChange else { return false }
+            return await engine.registrationState(of: cfg.id).isRegistered
+        })
+        #expect(!log.logged("PJSIP_EBUSY"), "unexpected PJSIP_EBUSY in engine/PJSIP log")
+        await engine.stop()
+    }
+
     /// A REGISTER that cannot even be sent (here: sendto to the broadcast address fails at
     /// once, as DNS and sendto do without a network) does not make `addAccount` fail: the
     /// account stays and is retried with backoff.

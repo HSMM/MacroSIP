@@ -217,6 +217,17 @@ extension Engine {
         guard let entry = accounts[id] else { throw EngineError.unknownAccount(id) }
         cancelRegistrationRetry(id)          // this request supersedes a scheduled retry
         if !on { bridge.resetRetryAttempts(id) }
+        // Avoid calling pjsua_acc_set_registration while a REGISTER transaction is already in
+        // flight (which logs PJSIP_EBUSY). Double-check after recording pendingRegistration so a
+        // transaction finishing on a PJSIP thread cannot leave the request stranded or duplicated.
+        if cpjsua_acc_reg_busy(entry.index) != 0 {
+            bridge.setPendingRegistration(id, on)
+            if cpjsua_acc_reg_busy(entry.index) != 0 {
+                showPendingRegistration(id, on)
+                return
+            }
+            if bridge.takePendingRegistration(id) == nil { return }
+        }
         let before = bridge.registration(of: id)
         let status = pjsua_acc_set_registration(entry.index, on ? 1 : 0)
         if on, status != PJ.success, case .reconnecting = bridge.registration(of: id),
@@ -233,14 +244,10 @@ extension Engine {
             return
         }
         if status == cpjsua_err_sip_busy() || status == cpjsua_err_pj_busy() {
-            // A REGISTER transaction is in flight; repeat the request when it completes
-            // (pjOnRegState2). Show the intent now.
+            // A REGISTER transaction started between the busy check and the call; repeat the
+            // request when it completes (pjOnRegState2). Show the intent now.
             bridge.setPendingRegistration(id, on)
-            if on {
-                bridge.showRegistering(id)
-            } else {
-                bridge.setRegistration(id, .unregistered)
-            }
+            showPendingRegistration(id, on)
             return
         }
         if !on && status == cpjsua_err_invalid_op() {
@@ -254,6 +261,14 @@ extension Engine {
             bridge.setRegistration(id, .failed(code: 0, reason: PJ.errorText(status)))
         }
         throw PJ.error(status, on ? "register" : "unregister")
+    }
+
+    private func showPendingRegistration(_ id: AccountID, _ on: Bool) {
+        if on {
+            bridge.showRegistering(id)
+        } else {
+            bridge.setRegistration(id, .unregistered)
+        }
     }
 
     /// Called (asynchronously) when the transaction that made PJSIP answer EBUSY completed.

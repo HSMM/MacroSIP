@@ -127,9 +127,9 @@ final class HeadsetButtons: @unchecked Sendable {
         let ref: IOHIDDevice                    // our own object for the service (not the manager's)
         let name: String
         var decoder: HeadsetReportDecoder
-        let leds: [UInt32: IOHIDElement]        // LED usage -> output element
+        var leds: [UInt32: IOHIDElement]        // LED usage -> output element
         var written: HeadsetIndicators?
-        var writeFailed = false
+        var loggedFailedLEDs: Set<UInt32> = []
     }
 
     private let queue = DispatchQueue(label: "com.hsmm.macrosip.headset-buttons")
@@ -338,17 +338,18 @@ final class HeadsetButtons: @unchecked Sendable {
     private func write(_ indicators: HeadsetIndicators, to key: UInt64) {
         guard var d = devices[key], !d.leds.isEmpty, d.written != indicators else { return }
         let pairs: [(UInt32, Bool)] = [(Self.ledOffHook, indicators.offHook), (Self.ledRing, indicators.ring), (Self.ledMute, indicators.mute)]
-        var failed = false
         for (usage, on) in pairs {
             guard let element = d.leds[usage] else { continue }
             if d.written.map({ ledState($0, usage) == on }) == true { continue }
             let value = IOHIDValueCreateWithIntegerValue(kCFAllocatorDefault, element, mach_absolute_time(), on ? 1 : 0)
             let status = IOHIDDeviceSetValue(d.ref, element, value)
-            if status != kIOReturnSuccess { failed = true }
-        }
-        if failed, !d.writeFailed {
-            d.writeFailed = true
-            AppLog.app.error("headset buttons: \(d.name) refused an LED report")
+            guard status != kIOReturnSuccess else { continue }
+            if status == kIOReturnUnsupported || status == kIOReturnBadArgument {
+                d.leds.removeValue(forKey: usage)
+            }
+            if d.loggedFailedLEDs.insert(usage).inserted {
+                AppLog.app.error("headset buttons: \(d.name) refused LED 0x\(String(usage, radix: 16)) report (0x\(String(UInt32(bitPattern: status), radix: 16)))")
+            }
         }
         d.written = indicators
         devices[key] = d
