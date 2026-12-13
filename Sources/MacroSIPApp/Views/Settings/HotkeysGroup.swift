@@ -5,13 +5,14 @@ import MacroSIPCore
 /// Settings › Calls › Global hotkeys (SCREENS.md 8.7): a master switch and a recorder for Answer, Hang up, Mute.
 struct HotkeysGroup: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         FormGroup(header: L.hotkeysHeader, footer: model.settings.hotkeys.enabled ? L.hotkeysFooter : nil) {
             FormRow(label: L.hotkeysEnable, help: L.hotkeysEnableHelp) {
                 Toggle("", isOn: Binding(
                     get: { MainActor.assumeIsolated { model.settings.hotkeys.enabled } },
-                    set: { v in MainActor.assumeIsolated { model.setHotkeysEnabled(v) } }))
+                    set: { v in MainActor.assumeIsolated { withAnimation(Motion.standard(reduceMotion)) { model.setHotkeysEnabled(v) } } }))
                     .labelsHidden().toggleStyle(.switch)
             }
             if model.settings.hotkeys.enabled {
@@ -19,8 +20,10 @@ struct HotkeysGroup: View {
                     FormDivider()
                     HotkeyRow(action: action)
                 }
+                .transition(.opacity)
             }
         }
+        .animation(Motion.standard(reduceMotion), value: model.settings.hotkeys.enabled)
     }
 }
 

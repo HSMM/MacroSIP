@@ -4,6 +4,7 @@ import MacroSIPCore
 /// Shared layout of SCREENS.md 6.1 (floating panel), 6.4 (in the main window) and 6.6 (while on a call).
 struct IncomingCallContent: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let call: CallInfo
     let inPanel: Bool
 
@@ -11,17 +12,20 @@ struct IncomingCallContent: View {
 
     var body: some View {
         let name = model.name(for: call.remote)
+        let silenced = model.ringtoneSilenced.contains(call.id)
         VStack(spacing: inPanel ? 12 : 10) {
             if !inPanel { Spacer(minLength: 0) }
             HStack(spacing: 12) {
                 AvatarView(name: name, size: 48, contact: model.contact(for: call.remote))
+                    .ringPulse(active: true, color: Theme.green)
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(spacing: 5) {
                         Button { model.silenceRingtone(call.id) } label: {
-                            Image(systemName: model.ringtoneSilenced.contains(call.id) ? "bell.slash.fill" : "bell.fill")
+                            Image(systemName: silenced ? "bell.slash.fill" : "bell.fill")
                                 .font(.system(size: 10))
+                                .breathingPulse(active: !silenced, minOpacity: 0.35, period: 1.2)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(PressableButtonStyle())
                         .help(L.audioRingtoneHeader)
                         .accessibilityLabel(L.audioRingtoneHeader)
                         Text(L.incomingEyebrow(model.accountName(call.accountID)))
@@ -33,12 +37,14 @@ struct IncomingCallContent: View {
                     Text(call.remote.number).font(.system(size: 12.5)).foregroundStyle(Theme.label2).lineLimit(1)
                     if !inPanel {
                         Text(L.incomingStateRinging).font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.orange)
+                            .breathingPulse(active: true)
                     }
                 }
                 Spacer(minLength: 0)
             }
             if let countdown = model.autoAnswer[call.id] {
                 AutoAnswerStrip(countdown: countdown) { model.cancelAutoAnswer(call.id) }
+                    .transition(Motion.bannerTransition(edge: .top, reduceMotion: reduceMotion))
             }
             if let other = otherCall {
                 TickingText { L.incomingOnCall(model.name(for: other.remote), elapsedText(other, at: $0)) }
@@ -56,7 +62,7 @@ struct IncomingCallContent: View {
                         .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Theme.controlBorder, lineWidth: 0.5))
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressableButtonStyle())
             } else {
                 HStack(spacing: 10) {
                     declineButton
@@ -67,6 +73,8 @@ struct IncomingCallContent: View {
         }
         .padding(inPanel ? EdgeInsets(top: 14, leading: 16, bottom: 16, trailing: 16) : EdgeInsets(top: 14, leading: 16, bottom: 14, trailing: 16))
         .frame(maxWidth: .infinity, maxHeight: inPanel ? nil : .infinity)
+        .animation(Motion.standard(reduceMotion), value: model.autoAnswer[call.id] != nil)
+        .animation(Motion.quick(reduceMotion), value: silenced)
         .onKeyPress(.escape) {
             model.silenceRingtone(call.id)
             return .handled
@@ -77,7 +85,7 @@ struct IncomingCallContent: View {
         Button { model.decline(call.id) } label: {
             actionLabel(symbol: "phone.down.fill", title: L.incomingDecline, color: Theme.red, font: 13)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle(emphasis: .prominent))
         .keyboardShortcut(".", modifiers: .command)
     }
 
@@ -85,7 +93,7 @@ struct IncomingCallContent: View {
         Button { model.answer(call.id) } label: {
             actionLabel(symbol: "phone.fill", title: title, color: Theme.green, font: font)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle(emphasis: .prominent))
         .modifier(AnswerShortcut(command: inPanel, enabled: inPanel || !model.incomingKeyGuard))
     }
 

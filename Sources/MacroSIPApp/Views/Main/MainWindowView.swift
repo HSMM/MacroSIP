@@ -5,17 +5,25 @@ import MacroSIPCore
 struct MainWindowView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openSettings) private var openSettings
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         @Bindable var model = model
         HStack(spacing: 0) {
             VStack(spacing: 0) {
                 mainColumn
-                if model.quickKeyPanel == .bottom { QuickKeysPanel(placement: .dock) }
+                if model.quickKeyPanel == .bottom {
+                    QuickKeysPanel(placement: .dock)
+                        .transition(Motion.drawerTransition(edge: .bottom, reduceMotion: reduceMotion))
+                }
             }
             .frame(width: 340)
-            if model.quickKeyPanel == .right { QuickKeysPanel(placement: .side).frame(height: 520) }
+            if model.quickKeyPanel == .right {
+                QuickKeysPanel(placement: .side).frame(height: 520)
+                    .transition(Motion.drawerTransition(edge: .trailing, reduceMotion: reduceMotion))
+            }
         }
+        .animation(Motion.standard(reduceMotion), value: model.quickKeyPanel)
         .sheet(item: $model.mainEditor) { request in
             AccountEditorSheet(accountID: request.accountID, compact: true)
         }
@@ -66,24 +74,36 @@ struct MainWindowView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Theme.content)
                 .zIndex(0)
+                .animation(Motion.quick(reduceMotion), value: model.tab)
             Divider()
             StatusBar()
         }
         .frame(width: 340, height: 520)
-        .overlay(alignment: .bottom) { BannerView().padding(.bottom, 32) }
+        .overlay(alignment: .bottom) {
+            BannerView()
+                .padding(.bottom, 32)
+                .animation(Motion.standard(reduceMotion), value: model.banner?.id)
+        }
     }
 
     @ViewBuilder
     private var tabBody: some View {
         switch model.messagesEnabled || model.tab != .messages ? model.tab : .dialpad {      // Messages off: the dial pad
         case .dialpad:
-            if !model.hasAccounts {
-                FirstLaunchView()
-            } else if model.hasCallActivity {
-                CallPanelView()
-            } else {
-                DialpadView()
+            ZStack {
+                if !model.hasAccounts {
+                    FirstLaunchView()
+                        .transition(.opacity)
+                } else if model.hasCallActivity {
+                    CallPanelView()
+                        .transition(Motion.panelTransition(reduceMotion))
+                } else {
+                    DialpadView()
+                        .transition(Motion.panelTransition(reduceMotion))
+                }
             }
+            .animation(Motion.standard(reduceMotion), value: model.hasCallActivity)
+            .animation(Motion.standard(reduceMotion), value: model.hasAccounts)
         case .contacts:
             VStack(spacing: 0) {
                 CallSummaryBar()
@@ -105,6 +125,7 @@ struct MainWindowView: View {
 
 struct BannerView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         if let banner = model.banner {
@@ -114,7 +135,7 @@ struct BannerView: View {
                 Text(banner.text).font(.system(size: 11.5)).lineLimit(3).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 Button { model.banner = nil } label: { Image(systemName: "xmark").font(.system(size: 9, weight: .bold)) }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressableButtonStyle())
                     .accessibilityLabel(L.commonDone)
             }
             .padding(.horizontal, 10).padding(.vertical, 7)
@@ -122,7 +143,7 @@ struct BannerView: View {
             .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Theme.separator))
             .shadow(color: .black.opacity(0.15), radius: 6, y: 2)
             .padding(.horizontal, 10)
-            .transition(.move(edge: .bottom).combined(with: .opacity))
+            .transition(Motion.bannerTransition(edge: .bottom, reduceMotion: reduceMotion))
             .accessibilityElement(children: .combine)
         }
     }
@@ -205,7 +226,7 @@ struct StatusBar: View {
                     .foregroundStyle(Theme.blue)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressableButtonStyle())
                 .disabled(model.voicemailAccounts.isEmpty)
                 .help("\(L.menuVoicemail): \(L.voicemailNewCount(count))")
                 .accessibilityLabel("\(L.menuVoicemail): \(L.voicemailNewCount(count))")
@@ -215,7 +236,7 @@ struct StatusBar: View {
                     .foregroundStyle(model.quickKeyPanel == .off ? Theme.label2 : Theme.blue)
                     .frame(width: 20, height: 20).contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressableButtonStyle())
             .help(model.quickKeyPanel == .off ? L.quickKeysShow : L.quickKeysHide)
             .accessibilityLabel(model.quickKeyPanel == .off ? L.quickKeysShow : L.quickKeysHide)
             // Settings, always one click away (same as MacroSIP › Settings…, ⌘,).
@@ -224,7 +245,7 @@ struct StatusBar: View {
                     .foregroundStyle(Theme.label2)
                     .frame(width: 20, height: 20).contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressableButtonStyle())
             .help(L.menuSettings)
             .accessibilityLabel(L.menuSettings)
         }

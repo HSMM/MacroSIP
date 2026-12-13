@@ -5,6 +5,7 @@ import MacroSIPCore
 struct AccountEditorSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let accountID: AccountID?
     var compact = false          // the main window is only 520 pt tall
 
@@ -115,6 +116,10 @@ struct AccountEditorSheet: View {
         }
         .frame(width: 500, height: advancedOpen ? (compact ? 470 : 700) : 430)
         .background(Theme.groupBackground)
+        .animation(Motion.standard(reduceMotion), value: advancedOpen)
+        .animation(Motion.quick(reduceMotion), value: transport == .tls)
+        .animation(Motion.quick(reduceMotion), value: testing)
+        .animation(Motion.quick(reduceMotion), value: testResult)
         .onAppear(perform: load)
         .onChange(of: expiryValid) { _, valid in
             if !valid { advancedOpen = true }       // Save is off because of a field in the Advanced section: show it
@@ -217,7 +222,14 @@ struct AccountEditorSheet: View {
     private var advancedBinding: Binding<Bool> {
         Binding(
             get: { advancedOpen },
-            set: { v in MainActor.assumeIsolated { advancedOpen = v; model.accountAdvancedOpen = v } })
+            set: { v in
+                MainActor.assumeIsolated {
+                    withAnimation(Motion.standard(reduceMotion)) {
+                        advancedOpen = v
+                        model.accountAdvancedOpen = v
+                    }
+                }
+            })
     }
 
     /// True when a field of the Advanced section is not at its default, so the user can see why the account behaves as it does.

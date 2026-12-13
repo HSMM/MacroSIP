@@ -6,6 +6,7 @@ import MacroSIPCore
 /// (screen 13).
 struct NumberRow: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var focused: Bool
     @Local private var highlighted: SuggestionRow.ID?
 
@@ -67,8 +68,10 @@ struct NumberRow: View {
                 }
                 .padding(.horizontal, 10)
                 .offset(y: 32)
+                .transition(Motion.popoverTransition(reduceMotion))
             }
         }
+        .animation(Motion.quick(reduceMotion), value: visible || !pending.isEmpty)
         .onAppear { focused = true }
         .onChange(of: model.dialText) { _, text in
             highlighted = nil

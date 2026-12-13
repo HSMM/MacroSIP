@@ -3,10 +3,13 @@ import SwiftUI
 /// Screen 1: keypad, Call button and Delete.
 struct DialpadView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let keys: [[Character]] = [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"], ["*", "0", "#"]]
 
     var body: some View {
+        let canCall = !(model.dialText.trimmingCharacters(in: .whitespaces).isEmpty && model.lastDialedNumber == nil)
+        let canDelete = !model.dialText.isEmpty
         VStack(spacing: 12) {
             Spacer(minLength: 0)
             VStack(spacing: 9) {
@@ -30,9 +33,10 @@ struct DialpadView: View {
                         .background(Circle().fill(Theme.green))
                         .shadow(color: Theme.green.opacity(0.35), radius: 4, y: 2)
                 }
-                .buttonStyle(.plain)
-                .disabled(model.dialText.trimmingCharacters(in: .whitespaces).isEmpty && model.lastDialedNumber == nil)
-                .opacity(model.dialText.trimmingCharacters(in: .whitespaces).isEmpty && model.lastDialedNumber == nil ? 0.4 : 1)
+                .buttonStyle(PressableButtonStyle(emphasis: .prominent))
+                .disabled(!canCall)
+                .opacity(canCall ? 1 : 0.4)
+                .animation(Motion.quick(reduceMotion), value: canCall)
                 .help(L.dialpadCallHelp)
                 .accessibilityLabel(L.dialpadCallHelp)
                 Button { if !model.dialText.isEmpty { model.dialText.removeLast() } } label: {
@@ -42,9 +46,10 @@ struct DialpadView: View {
                         .frame(width: 36, height: 36)
                         .contentShape(Circle())
                 }
-                .buttonStyle(.plain)
-                .disabled(model.dialText.isEmpty)
-                .opacity(model.dialText.isEmpty ? 0.4 : 1)
+                .buttonStyle(PressableButtonStyle())
+                .disabled(!canDelete)
+                .opacity(canDelete ? 1 : 0.4)
+                .animation(Motion.quick(reduceMotion), value: canDelete)
                 .frame(maxWidth: .infinity)
                 .help(L.dialpadDeleteHelp)
                 .accessibilityLabel(L.dialpadDeleteHelp)
@@ -89,9 +94,14 @@ struct DialKey: View {
 
 struct KeyStyle: ButtonStyle {
     var cornerRadius: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     func makeBody(configuration: Configuration) -> some View {
+        let policy = Motion.policy(reduceMotion: reduceMotion)
         configuration.label
             .background(RoundedRectangle(cornerRadius: cornerRadius).fill(configuration.isPressed ? Theme.fill3 : Theme.fill))
             .foregroundStyle(.primary)
+            .scaleEffect(policy.pressScale(pressed: configuration.isPressed, emphasis: .key))
+            .animation(Motion.press(reduceMotion), value: configuration.isPressed)
     }
 }

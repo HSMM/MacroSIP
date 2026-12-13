@@ -5,6 +5,7 @@ import MacroSIPCore
 /// (port range, DNS...) waits for "Restart now" (the engine stops and starts again, accounts register again).
 struct NetworkPane: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Local private var stun = ""
     @Local private var nameserver = ""
     @FocusState private var stunFocused: Bool
@@ -13,7 +14,10 @@ struct NetworkPane: View {
     var body: some View {
         let net = model.settings.network
         PaneContainer {
-            if model.networkRestartNeeded { restartBanner }
+            if model.networkRestartNeeded {
+                restartBanner
+                    .transition(Motion.bannerTransition(edge: .top, reduceMotion: reduceMotion))
+            }
             FormGroup(header: L.netConnectionHeader) {
                 FormRow(label: L.netSTUN, help: L.netSTUNHelp) {
                     TextField("stun.example.org:3478", text: $stun)
@@ -92,6 +96,7 @@ struct NetworkPane: View {
                 }
                 .disabled(!net.dnsSRV)
                 .opacity(net.dnsSRV ? 1 : 0.5)
+                .animation(Motion.quick(reduceMotion), value: net.dnsSRV)
             }
             VStack(alignment: .leading, spacing: 6) {
                 note(L.netFooter)
@@ -99,6 +104,7 @@ struct NetworkPane: View {
             }
             .padding(.horizontal, 10)
         }
+        .animation(Motion.standard(reduceMotion), value: model.networkRestartNeeded)
         .onAppear { stun = net.stunServer ?? ""; nameserver = net.nameserver ?? "" }
     }
 

@@ -38,7 +38,7 @@ struct QuickKeysPanel: View {
                 Image(systemName: "gearshape").font(.system(size: 12, weight: .medium))
                     .frame(width: 22, height: 20).contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressableButtonStyle())
             .foregroundStyle(Theme.label2)
             .help(L.menuSettings)
             .accessibilityLabel(L.menuSettings)
@@ -99,7 +99,7 @@ struct EmptyQuickKeySlot: View {
             .background(RoundedRectangle(cornerRadius: 7).strokeBorder(Theme.label3, style: StrokeStyle(lineWidth: 1, dash: [3, 3])))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle())
         .accessibilityLabel(title)
     }
 }
@@ -116,10 +116,11 @@ struct QuickKeyButton: View {
         let state = model.quickKeyState(key)
         let enabled = model.quickKeyEnabled(key)
         let ringing = state == .ringing
+        let pulseAllowed = Motion.policy(reduceMotion: reduceMotion).allowsContinuousAnimation
         Button { model.pressQuickKey(key) } label: {
             HStack(spacing: compact ? 5 : 7) {
                 if let state {
-                    BLFDot(state: state, size: compact ? 7 : 9, animated: !reduceMotion)
+                    BLFDot(state: state, size: compact ? 7 : 9, animated: pulseAllowed)
                 } else if !compact {
                     Color.clear.frame(width: 8, height: 8)
                 }
@@ -149,9 +150,11 @@ struct QuickKeyButton: View {
             .contentShape(Rectangle())
             .opacity(enabled ? 1 : 0.45)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle())
         .disabled(!enabled)
         .onHover { hovering = $0 }
+        .animation(Motion.quick(reduceMotion), value: hovering)
+        .animation(Motion.quick(reduceMotion), value: ringing)
         .help(tooltip(state: state))
         .accessibilityLabel(accessibilityText(state: state))
         .contextMenu {
@@ -200,13 +203,8 @@ struct BLFDot: View {
     var animated = true
 
     var body: some View {
-        if state == .ringing && animated {
-            TimelineView(.periodic(from: .now, by: 0.5)) { ctx in
-                dot.opacity(Int(ctx.date.timeIntervalSinceReferenceDate * 2) % 2 == 0 ? 1 : 0.15)
-            }
-        } else {
-            dot
-        }
+        dot
+            .breathingPulse(active: state == .ringing && animated, minOpacity: 0.2, period: 1.0)
     }
 
     private var dot: some View {

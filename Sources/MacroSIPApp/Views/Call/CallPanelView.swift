@@ -4,24 +4,51 @@ import MacroSIPCore
 /// Screens 4 and 5: the Dialpad tab body while any call exists.
 struct CallPanelView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private enum Mode: Equatable { case incoming, keypad, multi, single, empty }
+
+    private var mode: Mode {
+        if model.incomingCall != nil { return .incoming }
+        if model.showKeypad, model.currentCall != nil { return .keypad }
+        if model.liveCalls.count >= 2 { return .multi }
+        if !model.liveCalls.isEmpty { return .single }
+        return .empty
+    }
 
     var body: some View {
-        if let incoming = model.incomingCall {
-            IncomingCallContent(call: incoming, inPanel: false)
-        } else if model.showKeypad, let call = model.currentCall {
-            DTMFKeypadView(call: call)
-        } else if model.liveCalls.count >= 2 {
-            MultiCallView()
-        } else if let call = model.liveCalls.first {
-            SingleCallView(call: call)
+        ZStack {
+            if let incoming = model.incomingCall {
+                IncomingCallContent(call: incoming, inPanel: false)
+                    .transition(Motion.panelTransition(reduceMotion))
+            } else if model.showKeypad, let call = model.currentCall {
+                DTMFKeypadView(call: call)
+                    .transition(Motion.panelTransition(reduceMotion))
+            } else if model.liveCalls.count >= 2 {
+                MultiCallView()
+                    .transition(Motion.panelTransition(reduceMotion))
+            } else if let call = model.liveCalls.first {
+                SingleCallView(call: call)
+                    .transition(Motion.panelTransition(reduceMotion))
+            }
         }
+        .animation(Motion.standard(reduceMotion), value: mode)
     }
 }
 
 /// 4.1 Connected call (and the calling / ringing / held variants).
 struct SingleCallView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let call: CallInfo
+
+    private var isWaiting: Bool {
+        call.state == .calling || call.state == .connecting || call.state == .early
+    }
+
+    private var stateKey: String {
+        "\(call.state)-\(call.isOnHold)-\(call.isReconnecting)"
+    }
 
     var body: some View {
         // The panel never grows past its 392 pt: if a long account name makes the chip row wrap, the
@@ -35,22 +62,34 @@ struct SingleCallView: View {
 
     private func content(compact: Bool) -> some View {
         let name = model.name(for: call.remote)
+        let hasPoorWarning = model.poorWarning[call.id] != nil
         return VStack(spacing: compact ? 5 : 6) {
             // The warning takes the avatar's place so that the panel keeps fitting its 392 pt.
-            if model.poorWarning[call.id] == nil { AvatarView(name: name, size: compact ? 36 : 48, contact: model.contact(for: call.remote)) }
+            if !hasPoorWarning {
+                AvatarView(name: name, size: compact ? 36 : 48, contact: model.contact(for: call.remote))
+                    .ringPulse(active: isWaiting, color: Theme.blue)
+                    .transition(.opacity)
+            }
             Text(name).font(.system(size: 17, weight: .semibold)).lineLimit(1)
             Text(call.remote.number).font(.system(size: 12)).foregroundStyle(Theme.label2).lineLimit(1)
             LiveElapsed(call: call).font(.system(size: 22, weight: .light))
             HStack(spacing: 6) {
                 stateLabel
+                    .contentTransition(.opacity)
+                    .animation(Motion.quick(reduceMotion), value: stateKey)
                 if call.isRecording {
                     Text("·").font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.label2)
                     RecChip(since: model.recordingSince[call.id])
+                        .transition(.opacity)
                 }
             }
+            .animation(Motion.quick(reduceMotion), value: call.isRecording)
             chips
             PoorConnectionBanner(call: call)
-            if model.micDenied { micDenied }
+            if model.micDenied {
+                micDenied
+                    .transition(Motion.bannerTransition(edge: .top, reduceMotion: reduceMotion))
+            }
             Spacer(minLength: 0)
             CallControlGrid(call: call)
             EndCallButton(title: L.callEnd) { model.hangup(call.id) }
@@ -61,6 +100,8 @@ struct SingleCallView: View {
         .padding(.top, 14)
         .padding(.bottom, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .animation(Motion.standard(reduceMotion), value: hasPoorWarning)
+        .animation(Motion.standard(reduceMotion), value: model.micDenied)
     }
 
     @ViewBuilder
@@ -73,9 +114,14 @@ struct SingleCallView: View {
     @ViewBuilder
     private var stateText: some View {
         switch call.state {
-        case .calling, .connecting: Text(L.callCalling).foregroundStyle(Theme.label2).font(.system(size: 11, weight: .medium))
-        case .early: Text(L.callRinging).foregroundStyle(Theme.label2).font(.system(size: 11, weight: .medium))
-        case .held: Text(L.callHeld).foregroundStyle(Theme.orange).font(.system(size: 11, weight: .medium))
+        case .calling, .connecting:
+            Text(L.callCalling).foregroundStyle(Theme.label2).font(.system(size: 11, weight: .medium))
+                .breathingPulse(active: true)
+        case .early:
+            Text(L.callRinging).foregroundStyle(Theme.label2).font(.system(size: 11, weight: .medium))
+                .breathingPulse(active: true)
+        case .held:
+            Text(L.callHeld).foregroundStyle(Theme.orange).font(.system(size: 11, weight: .medium))
         default:
             if call.isOnHold { Text(L.callHeld).foregroundStyle(Theme.orange).font(.system(size: 11, weight: .medium)) }
             else { Text(L.callConnected).foregroundStyle(Theme.green).font(.system(size: 11, weight: .medium)) }
@@ -116,12 +162,14 @@ struct SingleCallView: View {
 /// (End Conference while a conference runs).
 struct MultiCallView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let calls = model.liveCalls
         let conference = model.conferenceCalls
         let others = calls.filter { !$0.inConference }
         let target = model.activeCall ?? calls.first
+        let hasTransferBanner = model.transfer?.consult != nil
         VStack(spacing: 8) {
             if conference.count >= 2 {
                 conferenceHeader(conference)
@@ -158,6 +206,7 @@ struct MultiCallView: View {
                let original = calls.first(where: { $0.id == t.original }),
                let consultCall = calls.first(where: { $0.id == consult }) {
                 TransferBanner(original: original, consult: consultCall)
+                    .transition(Motion.bannerTransition(edge: .bottom, reduceMotion: reduceMotion))
             }
 
             Spacer(minLength: 0)
@@ -178,6 +227,8 @@ struct MultiCallView: View {
         .padding(.top, 10)
         .padding(.bottom, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .animation(Motion.standard(reduceMotion), value: calls.map(\.id))
+        .animation(Motion.standard(reduceMotion), value: hasTransferBanner)
     }
 
     /// "CONFERENCE · 3 PARTICIPANTS" and the conference timer.
@@ -197,6 +248,7 @@ struct MultiCallView: View {
 
 struct CallRow: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let call: CallInfo
 
     private var isConsulting: Bool { model.transfer?.consult == call.id }
@@ -226,6 +278,7 @@ struct CallRow: View {
         .padding(.horizontal, 8).padding(.vertical, 7)
         .frame(minHeight: 44)
         .background(RoundedRectangle(cornerRadius: 8).fill(isActive ? Theme.blueTint : Color.clear))
+        .animation(Motion.quick(reduceMotion), value: isActive)
         .contentShape(Rectangle())
         .onTapGesture { model.switchTo(call) }
         .accessibilityElement(children: .combine)
@@ -239,7 +292,7 @@ struct CallRow: View {
                 .background(RoundedRectangle(cornerRadius: 6).fill(Theme.control))
                 .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Theme.controlBorder, lineWidth: 0.5))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle())
     }
 
     @ViewBuilder
@@ -259,6 +312,7 @@ struct CallRow: View {
             TickingText { L.callsActive(elapsedText(call, at: $0)) }.foregroundStyle(Theme.blue).fontWeight(.medium)
         } else {
             Text(call.state == .early ? L.callRinging : L.callCalling).foregroundStyle(Theme.label2)
+                .breathingPulse(active: true)
         }
     }
 }
@@ -360,53 +414,63 @@ struct DTMFKeypadView: View {
 /// 4.3 and 13: summary bar on the Contacts / Call Log tabs while any call exists.
 struct CallSummaryBar: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        if model.liveCalls.isEmpty, let incoming = model.incomingCall {
-            HStack(spacing: 8) {
-                Circle().fill(Theme.orange).frame(width: 7, height: 7)
-                Text("\(L.callbarIncoming): \(model.name(for: incoming.remote))")
-                    .font(.system(size: 12, weight: .semibold)).lineLimit(1)
-                Spacer(minLength: 4)
-                Button { model.decline(incoming.id) } label: {
-                    Image(systemName: "phone.down.fill").font(.system(size: 10)).foregroundStyle(.white)
-                        .frame(width: 22, height: 22).background(Circle().fill(Theme.red))
+        let transition = Motion.bannerTransition(edge: .top, reduceMotion: reduceMotion)
+        Group {
+            if model.liveCalls.isEmpty, let incoming = model.incomingCall {
+                HStack(spacing: 8) {
+                    Circle().fill(Theme.orange).frame(width: 7, height: 7)
+                        .breathingPulse(active: true, minOpacity: 0.3)
+                    Text("\(L.callbarIncoming): \(model.name(for: incoming.remote))")
+                        .font(.system(size: 12, weight: .semibold)).lineLimit(1)
+                    Spacer(minLength: 4)
+                    Button { model.decline(incoming.id) } label: {
+                        Image(systemName: "phone.down.fill").font(.system(size: 10)).foregroundStyle(.white)
+                            .frame(width: 22, height: 22).background(Circle().fill(Theme.red))
+                    }
+                    .buttonStyle(PressableButtonStyle(emphasis: .prominent)).help(L.incomingDecline)
+                    Button { model.answer(incoming.id) } label: {
+                        Image(systemName: "phone.fill").font(.system(size: 10)).foregroundStyle(.white)
+                            .frame(width: 22, height: 22).background(Circle().fill(Theme.green))
+                    }
+                    .buttonStyle(PressableButtonStyle(emphasis: .prominent)).help(L.incomingAnswer)
                 }
-                .buttonStyle(.plain).help(L.incomingDecline)
-                Button { model.answer(incoming.id) } label: {
-                    Image(systemName: "phone.fill").font(.system(size: 10)).foregroundStyle(.white)
-                        .frame(width: 22, height: 22).background(Circle().fill(Theme.green))
+                .padding(.horizontal, 10).frame(height: 28)
+                .background(Theme.blueTint)
+                .overlay(alignment: .bottom) { Divider() }
+                .transition(transition)
+            } else if let call = model.currentCall {
+                HStack(spacing: 8) {
+                    Circle().fill(call.isHeldCall ? Theme.orange : Theme.green).frame(width: 7, height: 7)
+                        .overlay(Circle().stroke((call.isHeldCall ? Theme.orange : Theme.green).opacity(0.25), lineWidth: 3))
+                        .breathingPulse(active: call.state == .calling || call.state == .connecting || call.state == .early || call.isReconnecting)
+                    Text(model.name(for: call.remote)).font(.system(size: 12, weight: .semibold)).lineLimit(1)
+                    LiveElapsed(call: call).font(.system(size: 12)).foregroundStyle(Theme.label2)
+                    if call.isMuted {
+                        Image(systemName: "mic.slash.fill").font(.system(size: 10)).foregroundStyle(Theme.red).help(L.callbarMuted)
+                    }
+                    if model.isRecording(call) { RecChip(since: nil) }
+                    if model.heldCount > (call.isHeldCall ? 1 : 0) {
+                        Text(L.callbarMoreHeld(model.heldCount - (call.isHeldCall ? 1 : 0)))
+                            .font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.orange).lineLimit(1)
+                    }
+                    Spacer(minLength: 4)
+                    MiniEndButton(help: L.callEnd) { model.hangup(call.id) }
                 }
-                .buttonStyle(.plain).help(L.incomingAnswer)
+                .padding(.horizontal, 10).frame(height: 28)
+                .background(Theme.blueTint)
+                .overlay(alignment: .bottom) { Divider() }
+                .contentShape(Rectangle())
+                .onTapGesture { model.tab = .dialpad }
+                .help(L.callbarHelp)
+                .accessibilityElement(children: .combine)
+                .accessibilityHint(L.callbarHelp)
+                .transition(transition)
             }
-            .padding(.horizontal, 10).frame(height: 28)
-            .background(Theme.blueTint)
-            .overlay(alignment: .bottom) { Divider() }
-        } else if let call = model.currentCall {
-            HStack(spacing: 8) {
-                Circle().fill(call.isHeldCall ? Theme.orange : Theme.green).frame(width: 7, height: 7)
-                    .overlay(Circle().stroke((call.isHeldCall ? Theme.orange : Theme.green).opacity(0.25), lineWidth: 3))
-                Text(model.name(for: call.remote)).font(.system(size: 12, weight: .semibold)).lineLimit(1)
-                LiveElapsed(call: call).font(.system(size: 12)).foregroundStyle(Theme.label2)
-                if call.isMuted {
-                    Image(systemName: "mic.slash.fill").font(.system(size: 10)).foregroundStyle(Theme.red).help(L.callbarMuted)
-                }
-                if model.isRecording(call) { RecChip(since: nil) }
-                if model.heldCount > (call.isHeldCall ? 1 : 0) {
-                    Text(L.callbarMoreHeld(model.heldCount - (call.isHeldCall ? 1 : 0)))
-                        .font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.orange).lineLimit(1)
-                }
-                Spacer(minLength: 4)
-                MiniEndButton(help: L.callEnd) { model.hangup(call.id) }
-            }
-            .padding(.horizontal, 10).frame(height: 28)
-            .background(Theme.blueTint)
-            .overlay(alignment: .bottom) { Divider() }
-            .contentShape(Rectangle())
-            .onTapGesture { model.tab = .dialpad }
-            .help(L.callbarHelp)
-            .accessibilityElement(children: .combine)
-            .accessibilityHint(L.callbarHelp)
         }
+        .animation(Motion.standard(reduceMotion), value: model.hasCallActivity)
+        .animation(Motion.quick(reduceMotion), value: model.incomingCall?.id)
     }
 }

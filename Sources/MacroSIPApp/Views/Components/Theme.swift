@@ -132,6 +132,7 @@ enum RegistrationDot {
 struct StatusDot: View {
     let kind: RegistrationDot
     var size: CGFloat = 8
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Group {
@@ -143,6 +144,8 @@ struct StatusDot: View {
             }
         }
         .frame(width: size, height: size)
+        .breathingPulse(active: kind == .registering, minOpacity: 0.35)
+        .animation(Motion.quick(reduceMotion), value: kind)
     }
 }
 
@@ -164,6 +167,8 @@ struct SegmentedTabs<Value: Hashable>: View {
     var height: CGFloat = 24
     var fontSize: CGFloat = 12.5
     var widths: Widths = .equal
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Namespace private var pillNamespace
 
     var body: some View {
         Group {
@@ -174,12 +179,16 @@ struct SegmentedTabs<Value: Hashable>: View {
         }
         .padding(2)
         .background(RoundedRectangle(cornerRadius: 7).fill(Color.primary.opacity(0.07)))
+        .animation(Motion.quick(reduceMotion), value: selection)
     }
 
     private var segments: some View {
-        ForEach(items, id: \.value) { item in
+        let slide = Motion.policy(reduceMotion: reduceMotion).allowsTransformTransitions
+        return ForEach(items, id: \.value) { item in
             let selected = item.value == selection
-            Button { selection = item.value } label: {
+            Button {
+                withAnimation(Motion.quick(reduceMotion)) { selection = item.value }
+            } label: {
                 HStack(spacing: 5) {
                     Text(item.title).font(.system(size: fontSize)).lineLimit(1).minimumScaleFactor(0.85)
                     if item.badge > 0 { CountPill(count: item.badge, limit: item.badgeLimit) }
@@ -187,8 +196,14 @@ struct SegmentedTabs<Value: Hashable>: View {
                 .frame(maxWidth: .infinity, minHeight: height - 4)
                 .background {
                     if selected {
-                        RoundedRectangle(cornerRadius: 5).fill(Theme.segSelected)
-                            .shadow(color: .black.opacity(0.18), radius: 1, y: 1)
+                        if slide {
+                            RoundedRectangle(cornerRadius: 5).fill(Theme.segSelected)
+                                .shadow(color: .black.opacity(0.18), radius: 1, y: 1)
+                                .matchedGeometryEffect(id: "segmentPill", in: pillNamespace)
+                        } else {
+                            RoundedRectangle(cornerRadius: 5).fill(Theme.segSelected)
+                                .shadow(color: .black.opacity(0.18), radius: 1, y: 1)
+                        }
                     }
                 }
                 .contentShape(Rectangle())
@@ -241,6 +256,7 @@ struct FieldBackground: ViewModifier {
     var focused: Bool
     var invalid = false
     var cornerRadius: CGFloat = 6
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
         content
@@ -255,6 +271,8 @@ struct FieldBackground: ViewModifier {
                     .strokeBorder(Theme.blue.opacity(focused ? 0.28 : 0), lineWidth: 3)
                     .padding(-1.5)
             )
+            .animation(Motion.quick(reduceMotion), value: focused)
+            .animation(Motion.quick(reduceMotion), value: invalid)
     }
 }
 
@@ -275,7 +293,7 @@ struct IconButton: View {
             Image(systemName: systemName).font(.system(size: size, weight: .medium))
                 .frame(width: 26, height: 22).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle())
         .foregroundStyle(Theme.label2)
         .help(help)
         .accessibilityLabel(help)
@@ -292,7 +310,7 @@ struct MiniEndButton: View {
             Image(systemName: "phone.down.fill").font(.system(size: size * 0.5)).foregroundStyle(.white)
                 .frame(width: size, height: size).background(Circle().fill(Theme.red))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle(emphasis: .prominent))
         .help(help)
         .accessibilityLabel(help)
     }

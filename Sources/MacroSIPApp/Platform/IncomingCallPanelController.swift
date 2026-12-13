@@ -1,5 +1,7 @@
 import SwiftUI
 import AppKit
+import QuartzCore
+import MacroSIPCore
 
 /// Non-activating, always-on-top panel for incoming calls (SCREENS.md 6.1). It never becomes key,
 /// so it cannot steal keyboard focus from the app the user is typing in.
@@ -15,21 +17,74 @@ final class IncomingCallPanelController: NSObject {
     private var panel: FloatingCallPanel?
     private var hosting: NSHostingView<AnyView>?
     private var movingProgrammatically = false
+    private var visibilityToken = 0
     private let originKey = "incomingPanelOrigin"
 
     var isVisible: Bool { panel?.isVisible ?? false }
 
+    private var motionPolicy: MotionPolicy {
+        MotionPolicy(reduceMotion: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion,
+                     isSnapshot: LaunchOptions.current.snapshotPrefix != nil)
+    }
+
     func show(model: AppModel) {
         let panel = self.panel ?? makePanel(model: model)
+        visibilityToken += 1
+        let policy = motionPolicy
         resize(panel)
         if !panel.isVisible {
             place(panel, model: model)
-            panel.orderFrontRegardless()
+            if policy.allowsWindowAnimation {
+                let targetOrigin = panel.frame.origin
+                movingProgrammatically = true
+                panel.setFrameOrigin(NSPoint(x: targetOrigin.x, y: targetOrigin.y + 10))
+                movingProgrammatically = false
+                panel.alphaValue = 0
+                panel.orderFrontRegardless()
+                NSAnimationContext.runAnimationGroup { ctx in
+                    ctx.duration = policy.duration(for: .panelEnter)
+                    ctx.timingFunction = CAMediaTimingFunction(name: .easeOut)
+                    panel.animator().alphaValue = 1
+                    panel.animator().setFrameOrigin(targetOrigin)
+                }
+            } else {
+                panel.alphaValue = 1
+                panel.orderFrontRegardless()
+            }
+        } else if panel.alphaValue < 1 {
+            if policy.allowsWindowAnimation {
+                NSAnimationContext.runAnimationGroup { ctx in
+                    ctx.duration = policy.duration(for: .panelEnter)
+                    ctx.timingFunction = CAMediaTimingFunction(name: .easeOut)
+                    panel.animator().alphaValue = 1
+                }
+            } else {
+                panel.alphaValue = 1
+            }
         }
     }
 
     func hide() {
-        panel?.orderOut(nil)
+        guard let panel, panel.isVisible else { return }
+        visibilityToken += 1
+        let token = visibilityToken
+        let policy = motionPolicy
+        if policy.allowsWindowAnimation {
+            NSAnimationContext.runAnimationGroup({ ctx in
+                ctx.duration = policy.duration(for: .panelExit)
+                ctx.timingFunction = CAMediaTimingFunction(name: .easeIn)
+                panel.animator().alphaValue = 0
+            }, completionHandler: {
+                MainActor.assumeIsolated { [weak self, weak panel] in
+                    guard let self, let panel, self.visibilityToken == token else { return }
+                    panel.orderOut(nil)
+                    panel.alphaValue = 1
+                }
+            })
+        } else {
+            panel.orderOut(nil)
+            panel.alphaValue = 1
+        }
     }
 
     private func makePanel(model: AppModel) -> FloatingCallPanel {

@@ -4,6 +4,7 @@ import MacroSIPCore
 /// Screen 3: All / Missed, Clear…, date-sectioned rows, context menu.
 struct CallLogView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Local private var filter: Filter = .all
     @Local private var selection: UUID?
     @Local private var confirmClear = false
@@ -64,11 +65,15 @@ struct CallLogView: View {
                                 .padding(.horizontal, 15).padding(.top, 8).padding(.bottom, 3)
                             ForEach(items) { entry in
                                 row(entry)
-                                if model.playerEntry == entry.id, model.recordingLinks[entry.id] != nil { InlinePlayer(player: model.recordingPlayer) { closePlayer() } }
+                                if model.playerEntry == entry.id, model.recordingLinks[entry.id] != nil {
+                                    InlinePlayer(player: model.recordingPlayer) { closePlayer() }
+                                        .transition(Motion.bannerTransition(edge: .top, reduceMotion: reduceMotion))
+                                }
                             }
                         }
                     }
                     .padding(.vertical, 2)
+                    .animation(Motion.standard(reduceMotion), value: model.playerEntry)
                 }
                 .focusable()
                 .focused($listFocused)

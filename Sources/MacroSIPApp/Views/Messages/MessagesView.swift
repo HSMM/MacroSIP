@@ -5,13 +5,23 @@ import MacroSIPCore
 /// shown lives in the model, so it is still there after another tab was used.
 struct MessagesTab: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        switch model.messagesPage {
-        case .list: MessagesView()
-        case let .conversation(id): ConversationView(id: id).id(id)
-        case .new: NewMessageView()
+        ZStack {
+            switch model.messagesPage {
+            case .list:
+                MessagesView()
+                    .transition(.opacity)
+            case let .conversation(id):
+                ConversationView(id: id).id(id)
+                    .transition(.opacity)
+            case .new:
+                NewMessageView()
+                    .transition(.opacity)
+            }
         }
+        .animation(Motion.quick(reduceMotion), value: model.messagesPage)
     }
 }
 

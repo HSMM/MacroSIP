@@ -5,6 +5,7 @@ import MacroSIPCore
 /// 8.6 Recording: folder, record all calls, channels, file-name example, notice tone, Open in Finder.
 struct RecordingPane: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var folder: URL { model.recordingFolderURL }
     /// The default folder is created on first use, so only a chosen folder can be "missing".
@@ -67,6 +68,7 @@ struct RecordingPane: View {
                     }
                     .disabled(!model.settings.recording.noticeTone)
                     .opacity(model.settings.recording.noticeTone ? 1 : 0.5)
+                    .animation(Motion.quick(reduceMotion), value: model.settings.recording.noticeTone)
                 }
             }
             FormGroup {

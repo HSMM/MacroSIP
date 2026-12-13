@@ -40,6 +40,7 @@ struct LiveElapsed: View {
 /// Without a sample yet the bars stay dim. Hover shows loss, jitter, round trip and MOS.
 struct QualityBars: View {
     let quality: CallQuality?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let lit = quality?.bars ?? 0
@@ -57,6 +58,7 @@ struct QualityBars: View {
             }
         }
         .frame(height: 10)
+        .animation(Motion.quick(reduceMotion), value: lit)
         .accessibilityElement()
         .accessibilityLabel(quality?.levelText ?? "")
         .accessibilityValue(quality?.detailsText ?? "")
@@ -71,6 +73,7 @@ struct ReconnectingLabel: View {
         let since = model.reconnectingSince[call.id] ?? Date()
         TickingText { L.callReconnecting(max(0, Int($0.timeIntervalSince(since)))) }
             .foregroundStyle(Theme.orange)
+            .breathingPulse(active: true)
     }
 }
 
@@ -90,6 +93,7 @@ struct CodecChip: View {
 /// Yellow strip "Poor connection: 12 % packet loss", shown after the call stayed poor for a few seconds.
 struct PoorConnectionBanner: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let call: CallInfo
 
     var body: some View {
@@ -99,10 +103,11 @@ struct PoorConnectionBanner: View {
                 Text(reason.text).font(.system(size: 11.5, weight: .medium)).lineLimit(2).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
             }
-                        .padding(.horizontal, 10).padding(.vertical, 5)
+            .padding(.horizontal, 10).padding(.vertical, 5)
             .frame(maxWidth: .infinity)
             .background(RoundedRectangle(cornerRadius: 8).fill(Theme.yellow.opacity(0.22)))
             .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Theme.yellow.opacity(0.5), lineWidth: 0.5))
+            .transition(Motion.bannerTransition(edge: .top, reduceMotion: reduceMotion))
             .accessibilityElement(children: .combine)
         }
     }
@@ -124,7 +129,7 @@ struct CallVolumeButton: View {
                 .background(RoundedRectangle(cornerRadius: 5).fill(shown ? Theme.fill2 : Color.clear))
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle())
         .help(L.callVolume)
         .accessibilityLabel(L.callVolume)
         .popover(isPresented: $model.callVolumeShown, arrowEdge: .bottom) { CallVolumePopover() }
@@ -193,7 +198,7 @@ struct EndCallButton: View {
             .background(RoundedRectangle(cornerRadius: 8).fill(Theme.red))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle(emphasis: .prominent))
         .accessibilityLabel(title)
     }
 }
@@ -246,6 +251,7 @@ struct RecChip: View {
     var body: some View {
         HStack(spacing: 4) {
             Circle().fill(.white).frame(width: 5, height: 5)
+                .breathingPulse(active: true, minOpacity: 0.25, period: 1.4)
             if let since { TickingText { L.callRecChip(formatDuration($0.timeIntervalSince(since))) } }
             else { Text(L.callRecShort) }
         }
@@ -265,6 +271,7 @@ struct CallControlButton: View {
     var onColor: Color?             // filled circle colour when on; default inverse of the label colour
     var enabled = true
     let action: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Button(action: action) {
@@ -274,14 +281,16 @@ struct CallControlButton: View {
                     .foregroundStyle(isOn ? (onColor != nil ? Color.white : Theme.content) : Color.primary)
                     .frame(width: 38, height: 38)
                     .background(Circle().fill(isOn ? (onColor ?? Color.primary) : Theme.fill2))
+                    .animation(Motion.quick(reduceMotion), value: isOn)
                 Text(title).font(.system(size: 10.5)).foregroundStyle(.primary).lineLimit(1)
             }
             .frame(maxWidth: .infinity)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle())
         .disabled(!enabled)
         .opacity(enabled ? 1 : 0.4)
+        .animation(Motion.quick(reduceMotion), value: enabled)
         .accessibilityLabel(title)
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }

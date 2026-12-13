@@ -4,6 +4,7 @@ import MacroSIPCore
 
 struct GeneralPane: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Local private var otherHandler = false
     @Local private var showRestart = false
 
@@ -66,7 +67,10 @@ struct GeneralPane: View {
 
     /// Links handling and Troubleshooting: rarely needed, so closed until asked for (remembered for the session).
     private var advanced: some View {
-        DisclosureGroup(isExpanded: Binding(get: { model.generalAdvancedOpen }, set: { model.generalAdvancedOpen = $0 })) {
+        DisclosureGroup(isExpanded: Binding(
+            get: { model.generalAdvancedOpen },
+            set: { open in withAnimation(Motion.standard(reduceMotion)) { model.generalAdvancedOpen = open } }
+        )) {
             VStack(alignment: .leading, spacing: 18) {
                 FormGroup(header: L.linksHeader) {
                     FormRow(label: L.linksTitle, help: otherHandler ? L.linksOtherHandler : L.linksIsDefault) {
@@ -110,6 +114,7 @@ struct GeneralPane: View {
             Text(L.advancedHeader).font(.system(size: 13, weight: .semibold))
         }
         .padding(.horizontal, 10)
+        .animation(Motion.standard(reduceMotion), value: model.generalAdvancedOpen)
     }
 
     private var loginItemHelp: String? {
