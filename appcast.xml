@@ -3,6 +3,21 @@
     <channel>
         <title>MacroSIP</title>
         <item>
+            <title>26.4.1</title>
+            <pubDate>Sun, 13 Dec 2026 22:49:06 +0000</pubDate>
+            <link>https://github.com/HSMM/MacroSIP</link>
+            <sparkle:version>94</sparkle:version>
+            <sparkle:shortVersionString>26.4.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<p dir="auto">With ad hoc signing macOS asks for microphone access again after each update; allow it once more.</p>
+<h2 dir="auto">What's Changed</h2>
+<ul dir="auto">
+<li>Calls answered on another device are not missed by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/ktnbch/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/ktnbch">@ktnbch</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="6894814839" data-permission-text="Title is private" data-url="https://github.com/HSMM/MacroSIP/issues/19" data-hovercard-type="pull_request" data-hovercard-url="/HSMM/MacroSIP/pull/19/hovercard" href="https://github.com/HSMM/MacroSIP/pull/19">#19</a></li>
+</ul>
+<p dir="auto"><strong>Full Changelog</strong>: <a class="commit-link" href="https://github.com/HSMM/MacroSIP/compare/26.4.0...26.4.1"><tt>26.4.0...26.4.1</tt></a></p>]]></description>
+            <enclosure url="https://github.com/HSMM/MacroSIP/releases/download/26.4.1/MacroSIP-26.4.1.dmg" length="19355559" type="application/octet-stream" sparkle:edSignature="by+qhBAw9sy3JKp7ZYYdimgKYaoNTZLN6fmI+PG9fLz+Bf16CzR1PWd9f0hlskK2QD617biUvpErXZ5Sdp3vBw=="/>
+        </item>
+        <item>
             <title>26.4.0</title>
             <pubDate>Sun, 13 Dec 2026 22:21:03 +0000</pubDate>
             <link>https://github.com/HSMM/MacroSIP</link>
