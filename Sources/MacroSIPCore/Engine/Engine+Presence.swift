@@ -239,3 +239,26 @@ extension Engine {
         accounts[id]?.presence
     }
 }
+
+// MARK: - Re-reading a buddy after a lock timeout
+
+extension Engine {
+    static let buddyRereadAttempts = 5
+
+    /// `on_buddy_state` could not read the buddy (pjsua_buddy_get_info timed out on the PJSUA
+    /// mutex): reads it here, retrying a few times, and reports its current state. A buddy removed
+    /// in the meantime is invalid (nothing reported); a reused slot carries the new buddy's token.
+    func rereadBuddy(_ id: pjsua_buddy_id) async {
+        for attempt in 1...Self.buddyRereadAttempts {
+            PJ.registerThread()             // the queue may resume on another thread after the sleep
+            if let buddy = BuddySnapshot.read(id) {
+                bridge.emit(.log(level: 4, "engine: presence: buddy \(id) read again after a PJSUA mutex timeout (attempt \(attempt))"))
+                bridge.reportPresence(buddy)
+                return
+            }
+            guard pjsua_buddy_is_valid(id) != 0 else { return }
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+        bridge.warn("presence: buddy \(id) could not be read after \(Self.buddyRereadAttempts) attempts; update dropped")
+    }
+}

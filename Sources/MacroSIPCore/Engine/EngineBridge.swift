@@ -1271,7 +1271,13 @@ private func pjOnPagerStatus2(_ callID: pjsua_call_id, _ to: UnsafePointer<pj_st
 
 private func pjOnBuddyState(_ buddyID: pjsua_buddy_id) {
     PJ.registerThread()
-    guard let buddy = BuddySnapshot.read(buddyID) else { return }
+    guard let buddy = BuddySnapshot.read(buddyID) else {
+        // pjsua_buddy_get_info gives up after about 100 ms when another thread holds the PJSUA
+        // mutex (PJSIP holds it while it opens the sound device for a ringing call): read the
+        // buddy again on the engine queue, or this change would be lost.
+        EngineBridge.shared.hop { await $0.rereadBuddy(buddyID) }
+        return
+    }
     EngineBridge.shared.reportPresence(buddy)
 }
 

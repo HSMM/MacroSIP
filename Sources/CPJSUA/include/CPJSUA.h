@@ -256,6 +256,12 @@ typedef struct cpjsua_buddy_snapshot {
     unsigned           term_code;
 } cpjsua_buddy_snapshot;
 
+/** Test hook: holds the PJSUA mutex for `msec` ms on the calling (pj-registered) thread, as PJSIP
+ *  does while it opens the sound device. */
+void cpjsua_test_hold_pjsua_lock(unsigned msec);
+/** Test hook: 1 while cpjsua_test_hold_pjsua_lock holds the mutex, else 0. */
+int cpjsua_test_pjsua_lock_held(void);
+
 pj_status_t cpjsua_buddy_snapshot_get(pjsua_buddy_id id, cpjsua_buddy_snapshot *out);
 
 /** pjsua_acc_set_online_status2 with a PERSON RPID element (`note` may be NULL). */
