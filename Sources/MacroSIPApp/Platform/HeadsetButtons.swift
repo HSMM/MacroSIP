@@ -103,7 +103,11 @@ struct HeadsetReportDecoder: Equatable {
 /// Devices: every HID device whose top-level collection is on the Telephony page (Headset 0x05,
 /// Telephony 0x01, Handset 0x04, ...) and Consumer Control devices (0x0C/0x01) that carry Telephony
 /// elements; a Consumer Control collection without them (a keyboard's media keys, the 3.5 mm jack's
-/// "Headset") is ignored. The manager only enumerates; each telephony device is opened on its own.
+/// "Headset") is ignored. The manager only enumerates (never `IOHIDManagerOpen`, which would open
+/// keyboards too and ask for Input Monitoring); each telephony device gets its own `IOHIDDevice`
+/// created from the service, whose input value callback and queue are set before it is activated.
+/// A device that matches both the Telephony and the Consumer Control criteria arrives twice from the
+/// manager (two objects for one service), so devices are keyed by their registry entry ID.
 /// A Telephony-page collection opens without a prompt; a device that exposes its telephony controls
 /// only inside a Consumer Control collection may be refused by macOS (Input Monitoring): the failure
 /// is logged and the device ignored. The latter has not been tested on real hardware.
@@ -120,7 +124,7 @@ final class HeadsetButtons: @unchecked Sendable {
     static let consumerPage: UInt32 = 0x0C
 
     private struct Device {
-        let ref: IOHIDDevice
+        let ref: IOHIDDevice                    // our own object for the service (not the manager's)
         let name: String
         var decoder: HeadsetReportDecoder
         let leds: [UInt32: IOHIDElement]        // LED usage -> output element
@@ -133,8 +137,8 @@ final class HeadsetButtons: @unchecked Sendable {
     private let deviceHandler: DeviceHandler
     // Queue-confined state.
     private var manager: IOHIDManager?
-    private var devices: [UInt: Device] = [:]
-    private var order: [UInt] = []
+    private var devices: [UInt64: Device] = [:]     // registry entry ID of the service -> device
+    private var order: [UInt64] = []
     private var desired = HeadsetIndicators()
 
     init(handler: @escaping Handler, deviceChanged: @escaping DeviceHandler) {
@@ -163,14 +167,8 @@ final class HeadsetButtons: @unchecked Sendable {
                 guard let context else { return }
                 Unmanaged<HeadsetButtons>.fromOpaque(context).takeUnretainedValue().deviceRemoved(device)
             }, context)
-            // Input values come through the manager, registered before activation: on macOS 27 a device
-            // handed to the matching callback is already activated, and registering a callback on it
-            // trips an IOKit assertion ("Device has already been activated/cancelled", SIGTRAP at launch).
-            IOHIDManagerSetInputValueMatching(m, [kIOHIDElementUsagePageKey: Int(HeadsetReportDecoder.telephonyPage)] as CFDictionary)
-            IOHIDManagerRegisterInputValueCallback(m, { context, _, _, value in
-                guard let context else { return }
-                Unmanaged<HeadsetButtons>.fromOpaque(context).takeUnretainedValue().inputValue(value)
-            }, context)
+            // No input value callback on the manager: it only delivers values of devices the manager itself
+            // opened (IOHIDManagerOpen), and the devices here are opened one by one (see `deviceMatched`).
             IOHIDManagerSetDispatchQueue(m, queue)          // devices it finds are scheduled on the same queue
             // After stop(): the manager and this controller live until the last queued callback is done.
             IOHIDManagerSetCancelHandler(m) { _ = m; _ = self }
@@ -232,16 +230,19 @@ final class HeadsetButtons: @unchecked Sendable {
 
     // MARK: - Devices (queue)
 
-    private func key(of device: IOHIDDevice) -> UInt {
-        UInt(bitPattern: Unmanaged.passUnretained(device).toOpaque())
+    /// The registry entry ID of the device's service: the same for every `IOHIDDevice` object of one device.
+    private func key(of device: IOHIDDevice) -> UInt64 {
+        var id: UInt64 = 0
+        IORegistryEntryGetRegistryEntryID(IOHIDDeviceGetService(device), &id)
+        return id
     }
 
-    private func deviceMatched(_ device: IOHIDDevice) {
-        let k = key(of: device)
-        guard devices[k] == nil else { return }
-        let name = (IOHIDDeviceGetProperty(device, kIOHIDProductKey as CFString) as? String)?
+    private func deviceMatched(_ matched: IOHIDDevice) {
+        let k = key(of: matched)
+        guard manager != nil, devices[k] == nil else { return }
+        let name = (IOHIDDeviceGetProperty(matched, kIOHIDProductKey as CFString) as? String)?
             .trimmingCharacters(in: .whitespacesAndNewlines)
-        let telephony = elements(of: device, page: HeadsetReportDecoder.telephonyPage)
+        let telephony = elements(of: matched, page: HeadsetReportDecoder.telephonyPage)
         let inputs = telephony.filter { IOHIDElementGetType($0) == kIOHIDElementTypeInput_Button || IOHIDElementGetType($0) == kIOHIDElementTypeInput_Misc }
         guard !inputs.isEmpty else {
             AppLog.app.debug("headset buttons: \(name ?? "HID device") has no telephony controls, ignored")
@@ -249,18 +250,35 @@ final class HeadsetButtons: @unchecked Sendable {
         }
         let hook = inputs.first { IOHIDElementGetUsage($0) == HeadsetReportDecoder.hookSwitch }
         let momentary = hook.map { IOHIDElementHasPreferredState($0) } ?? true
+        let usages = inputs.map { "0x" + String(IOHIDElementGetUsage($0), radix: 16) }.joined(separator: " ")
+        let shown = name?.isEmpty == false ? name! : "HID telephony device"
+        // Our own object for the service: the manager's is already activated (macOS 26/27), and registering
+        // a callback on it trips an IOKit assertion ("Device has already been activated/cancelled", SIGTRAP).
+        guard let device = IOHIDDeviceCreate(kCFAllocatorDefault, IOHIDDeviceGetService(matched)) else {
+            AppLog.app.error("headset buttons: cannot create a device for \(shown)")
+            return
+        }
         var leds: [UInt32: IOHIDElement] = [:]
         for e in elements(of: device, page: Self.ledPage) where IOHIDElementGetType(e) == kIOHIDElementTypeOutput {
             let usage = IOHIDElementGetUsage(e)
             if [Self.ledOffHook, Self.ledRing, Self.ledMute].contains(usage), leds[usage] == nil { leds[usage] = e }
         }
-        let usages = inputs.map { "0x" + String(IOHIDElementGetUsage($0), radix: 16) }.joined(separator: " ")
-        let shown = name?.isEmpty == false ? name! : "HID telephony device"
+        IOHIDDeviceSetInputValueMatching(device, [kIOHIDElementUsagePageKey: Int(HeadsetReportDecoder.telephonyPage)] as CFDictionary)
+        let context = Unmanaged.passUnretained(self).toOpaque()
+        IOHIDDeviceRegisterInputValueCallback(device, { context, _, _, value in
+            guard let context else { return }
+            Unmanaged<HeadsetButtons>.fromOpaque(context).takeUnretainedValue().inputValue(value)
+        }, context)
+        IOHIDDeviceSetDispatchQueue(device, queue)
         let status = IOHIDDeviceOpen(device, IOOptionBits(kIOHIDOptionsTypeNone))
         guard status == kIOReturnSuccess else {
+            // Never activated: dropping the object is enough.
             AppLog.app.error("headset buttons: cannot open \(shown) (0x\(String(UInt32(bitPattern: status), radix: 16)))")
             return
         }
+        // After release(): the device and this controller live until the last queued callback is done.
+        IOHIDDeviceSetCancelHandler(device) { _ = device; _ = self }
+        IOHIDDeviceActivate(device)
         devices[k] = Device(ref: device, name: shown, decoder: HeadsetReportDecoder(hookHasPreferredState: momentary), leds: leds)
         order.append(k)
         AppLog.app.info("headset buttons: \(shown) connected, hook \(momentary ? "button" : "switch"), controls \(usages), LEDs \(leds.keys.sorted().map { "0x" + String($0, radix: 16) }.joined(separator: " "))")
@@ -278,10 +296,12 @@ final class HeadsetButtons: @unchecked Sendable {
         publishDevice()
     }
 
-    /// Closes a device (removal, stop). Its values stop with it; `inputValue` ignores unknown devices.
-    private func release(_ key: UInt) {
+    /// Closes and cancels our device object (removal, stop). Values still queued find no entry in `devices`
+    /// once the caller has removed it, and `inputValue` ignores them.
+    private func release(_ key: UInt64) {
         guard let d = devices[key] else { return }
         IOHIDDeviceClose(d.ref, IOOptionBits(kIOHIDOptionsTypeNone))
+        IOHIDDeviceCancel(d.ref)
     }
 
     private func elements(of device: IOHIDDevice, page: UInt32) -> [IOHIDElement] {
@@ -315,7 +335,7 @@ final class HeadsetButtons: @unchecked Sendable {
         DispatchQueue.main.async { MainActor.assumeIsolated { handler(event) } }
     }
 
-    private func write(_ indicators: HeadsetIndicators, to key: UInt) {
+    private func write(_ indicators: HeadsetIndicators, to key: UInt64) {
         guard var d = devices[key], !d.leds.isEmpty, d.written != indicators else { return }
         let pairs: [(UInt32, Bool)] = [(Self.ledOffHook, indicators.offHook), (Self.ledRing, indicators.ring), (Self.ledMute, indicators.mute)]
         var failed = false
