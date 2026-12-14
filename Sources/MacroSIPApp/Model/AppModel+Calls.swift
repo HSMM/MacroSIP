@@ -61,7 +61,9 @@ extension AppModel {
         placeCall(to: entry.remoteNumber, account: account ?? (self.account(entry.accountID) != nil ? entry.accountID : nil))
     }
 
-    /// Microphone permission is requested on the first real call, not at launch.
+    /// Microphone permission is requested on the first real call (placing or answering one), not at
+    /// launch. Asking here, before the engine opens the sound device, keeps the prompt from blocking
+    /// the engine: until it is answered, the sound device would wait with the PJSUA lock held.
     func ensureMicrophone() async {
         guard !isMockEngine else { return }
         switch AVCaptureDevice.authorizationStatus(for: .audio) {
@@ -130,6 +132,7 @@ extension AppModel {
     func answer(_ id: CallID) {
         clearAutoAnswer(id)
         run {
+            await self.ensureMicrophone()
             for active in self.activeCalls { try await self.engine.setHold(active.id, true) }
             try await self.engine.answer(id)
             self.tab = .dialpad
@@ -141,6 +144,7 @@ extension AppModel {
     func endCurrentAndAnswer(_ id: CallID) {
         clearAutoAnswer(id)
         run {
+            await self.ensureMicrophone()
             if let current = self.currentCall { try await self.engine.hangup(current.id) }
             try await self.engine.answer(id)
             self.tab = .dialpad

@@ -1,5 +1,30 @@
 internal import CPJSUA
+import AVFoundation
 import Foundation
+
+/// Where a tone goes that would otherwise play on the call output through the conference bridge.
+/// Connecting a port to the bridge opens the sound device with its microphone. While macOS has not
+/// been asked for the microphone yet, that open waits for the permission prompt, on the engine
+/// queue and under the PJSUA lock: a CANCEL cannot end a ringing call until someone answers the
+/// prompt. So until then a tone plays on the output device alone (as a separate ringtone device does).
+enum ToneOutput {
+    /// PJSIP's default playback device.
+    static let defaultPlayback = Int(PJMEDIA_AUD_DEFAULT_PLAYBACK_DEV)
+
+    /// The device to play on, or nil for the bridge. `separate`: a ringtone device other than the
+    /// call output; `playback`: the selected call output (nil or negative = system default).
+    static func device(separate: Int?, playback: Int32?, soundDeviceOpen: Bool, microphonePending: Bool) -> Int? {
+        if let separate { return separate }
+        guard microphonePending, !soundDeviceOpen else { return nil }
+        if let playback, playback >= 0 { return Int(playback) }
+        return defaultPlayback
+    }
+
+    /// True while macOS has not been asked for microphone access.
+    static func microphonePermissionPending() -> Bool {
+        AVCaptureDevice.authorizationStatus(for: .audio) == .notDetermined
+    }
+}
 
 /// Resolves remembered device names to the current PJSIP device indices.
 enum AudioDeviceResolver {
@@ -98,14 +123,14 @@ extension Engine {
 
     private func startRingtone() {
         guard ringtone == nil else { return }
-        ringtoneDevice = separateRingtoneDevice()
+        ringtoneDevice = toneDevice(separate: separateRingtoneDevice())
         do {
             ringtone = try TonePlayer(name: "ringtone", source: ringtoneSource.playerSource,
                                       deviceID: ringtoneDevice, volume: ringtoneVolume)
         } catch {
             PJ.warn(error, "ringtone")
             // A missing/broken WAV or device must not leave the call silent.
-            ringtone = try? TonePlayer(name: "ringtone", source: .tone(ringtoneSource.fallbackTone), deviceID: nil,
+            ringtone = try? TonePlayer(name: "ringtone", source: .tone(ringtoneSource.fallbackTone), deviceID: toneDevice(),
                                        volume: ringtoneVolume)
         }
     }
@@ -136,6 +161,16 @@ extension Engine {
         else { return nil }
         if let playback = appliedSoundDevices?.playback, playback >= 0, Int(playback) == dev { return nil }
         return dev
+    }
+
+    /// The device for a tone that would play on the call output: `separate` if set, the output
+    /// device alone while the microphone permission is pending and the sound device is closed
+    /// (`ToneOutput`), else nil (the bridge).
+    func toneDevice(separate: Int? = nil) -> Int? {
+        guard !nullAudio else { return separate }
+        return ToneOutput.device(separate: separate, playback: appliedSoundDevices?.playback,
+                                 soundDeviceOpen: pjsua_snd_is_active() != 0,
+                                 microphonePending: microphonePermissionPending())
     }
 
     func restartRingtoneIfPlaying() {
@@ -394,7 +429,7 @@ extension Engine {
         guard isStarted, PJ.registerThread() else { return }
         PJ.warn(pjmedia_aud_dev_refresh(), "audio device refresh")
         applySoundDevices()                  // no-op while the resolved indices are the same
-        if ringtone != nil, separateRingtoneDevice() != ringtoneDevice {
+        if ringtone != nil, toneDevice(separate: separateRingtoneDevice()) != ringtoneDevice {
             restartRingtoneIfPlaying()
         }
         emit(.audioDevicesChanged)
