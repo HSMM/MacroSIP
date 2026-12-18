@@ -130,7 +130,8 @@ extension Engine {
         } catch {
             PJ.warn(error, "ringtone")
             // A missing/broken WAV or device must not leave the call silent.
-            ringtone = try? TonePlayer(name: "ringtone", source: .tone(ringtoneSource.fallbackTone), deviceID: toneDevice(),
+            ringtoneDevice = toneDevice()
+            ringtone = try? TonePlayer(name: "ringtone", source: .tone(ringtoneSource.fallbackTone), deviceID: ringtoneDevice,
                                        volume: ringtoneVolume)
         }
     }
@@ -170,7 +171,7 @@ extension Engine {
         guard !nullAudio else { return separate }
         return ToneOutput.device(separate: separate, playback: appliedSoundDevices?.playback,
                                  soundDeviceOpen: pjsua_snd_is_active() != 0,
-                                 microphonePending: microphonePermissionPending())
+                                 microphonePending: ToneOutput.microphonePermissionPending())
     }
 
     func restartRingtoneIfPlaying() {

@@ -145,8 +145,6 @@ public actor Engine {
     var ringtone: TonePlayer?
     /// Separate device the ringtone was opened on (nil = conference bridge).
     var ringtoneDevice: Int?
-    /// Whether macOS has yet to ask for the microphone (`ToneOutput`); tests replace it.
-    var microphonePermissionPending: @Sendable () -> Bool = { ToneOutput.microphonePermissionPending() }
     var ringback: TonePlayer?
     /// Ringing calls the user silenced; a new incoming call rings again.
     var silencedCalls: Set<CallID> = []

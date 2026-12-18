@@ -134,7 +134,7 @@ extension Engine {
         stopTestTone()
         let gain = volume.isNaN ? 1 : min(1, max(0, volume))
         let player = try TonePlayer(name: "ringtone preview", source: source.playerSource,
-                                    deviceID: separateRingtoneDevice(), volume: gain)
+                                    deviceID: toneDevice(separate: separateRingtoneDevice()), volume: gain)
         keepTestTone(player, seconds: source.previewSeconds)
     }
 
