@@ -228,7 +228,9 @@ private final class OpenSSLServer: Sendable {
 
         outPipe.fileHandleForReading.readabilityHandler = { [weak self] handle in
             let chunk = handle.availableData
-            guard !chunk.isEmpty, let text = String(data: chunk, encoding: .utf8) else { return }
+            // At EOF availableData is empty on every call; unregister, or the handler spins.
+            guard !chunk.isEmpty else { handle.readabilityHandler = nil; return }
+            guard let text = String(data: chunk, encoding: .utf8) else { return }
             self?.outputLock.withLock { $0.append(text) }
         }
         try proc.run()
