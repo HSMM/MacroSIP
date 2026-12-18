@@ -51,7 +51,7 @@ extension Engine {
             guard EventSounds.digits.contains(d) else { throw EngineError.invalidArgument("sound for key \"\(d)\"") }
             digit = String(d).lowercased()          // the generator's digit map is lower case
         }
-        let player = try TonePlayer(name: "sound", deviceID: nil, sink: 0) { pool in
+        let player = try TonePlayer(name: "sound", deviceID: toneDevice(), sink: 0) { pool in
             var src: UnsafeMutablePointer<pjmedia_port>?
             try PJ.check(cpjsua_dtmf_generator_create(pool, &src), "sound generator")
             guard let src else { throw EngineError.pjsip(status: -1, message: "sound: no port") }
@@ -109,7 +109,7 @@ extension Engine {
             if let playback = appliedSoundDevices?.playback, playback >= 0, Int(playback) == index { device = nil }
         }
         let tones = EventSounds.testTone()
-        let player = try TonePlayer(name: "test tone", deviceID: device, sink: 0) { pool in
+        let player = try TonePlayer(name: "test tone", deviceID: toneDevice(separate: device), sink: 0) { pool in
             var src: UnsafeMutablePointer<pjmedia_port>?
             try tones.withUnsafeBufferPointer { buf in
                 try PJ.check(cpjsua_tone_sequence_create(pool, buf.baseAddress, UInt32(buf.count), &src), "test tone")
@@ -134,7 +134,7 @@ extension Engine {
         stopTestTone()
         let gain = volume.isNaN ? 1 : min(1, max(0, volume))
         let player = try TonePlayer(name: "ringtone preview", source: source.playerSource,
-                                    deviceID: separateRingtoneDevice(), volume: gain)
+                                    deviceID: toneDevice(separate: separateRingtoneDevice()), volume: gain)
         keepTestTone(player, seconds: source.previewSeconds)
     }
 

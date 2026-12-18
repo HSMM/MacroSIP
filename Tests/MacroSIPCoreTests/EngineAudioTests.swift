@@ -550,3 +550,30 @@ extension EngineTests {
     }
 }
 
+
+/// A tone that would play on the call output must not open the microphone while macOS has not been asked for it
+/// yet: the permission prompt holds the device open on the engine queue (under the PJSUA lock), so a CANCEL could
+/// not end a ringing call until someone answers the prompt.
+@Suite("Tone output without the microphone")
+struct ToneOutputTests {
+    @Test func separateRingtoneDeviceWins() {
+        #expect(ToneOutput.device(separate: 3, playback: 1, soundDeviceOpen: false, microphonePending: true) == 3)
+        #expect(ToneOutput.device(separate: 3, playback: 1, soundDeviceOpen: true, microphonePending: false) == 3)
+    }
+
+    @Test func bridgeWhenTheMicrophoneMayOpen() {
+        #expect(ToneOutput.device(separate: nil, playback: 1, soundDeviceOpen: false, microphonePending: false) == nil)
+    }
+
+    @Test func bridgeWhenTheSoundDeviceIsOpenAlready() {
+        #expect(ToneOutput.device(separate: nil, playback: 1, soundDeviceOpen: true, microphonePending: true) == nil)
+    }
+
+    @Test func outputOnlyWhileThePermissionIsPending() {
+        #expect(ToneOutput.device(separate: nil, playback: 2, soundDeviceOpen: false, microphonePending: true) == 2)
+        #expect(ToneOutput.device(separate: nil, playback: nil, soundDeviceOpen: false, microphonePending: true)
+                == ToneOutput.defaultPlayback)
+        #expect(ToneOutput.device(separate: nil, playback: Int32(ToneOutput.defaultPlayback), soundDeviceOpen: false,
+                                  microphonePending: true) == ToneOutput.defaultPlayback)
+    }
+}
