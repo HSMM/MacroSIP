@@ -11,9 +11,8 @@
 ![PJSIP 2.17](https://img.shields.io/badge/PJSIP-2.17-green)
 ![Release 26.4.3](https://img.shields.io/badge/release-26.4.3-brightgreen)
 
-A MicroSIP-style SIP softphone for macOS on Apple Silicon and Intel. Native Swift and
-SwiftUI interface, [PJSIP](https://github.com/pjsip/pjproject) 2.17 engine,
-no Electron, no Qt. One small window, a menu bar icon, and everything a desk
+A MicroSIP-style SIP softphone for macOS on Apple Silicon and Intel, built with native
+Swift, SwiftUI, and [PJSIP](https://github.com/pjsip/pjproject) 2.17. One small window, a menu bar icon, and everything a desk
 phone does: several accounts, calls with transfer and conference, recording, contacts with
 presence, quick keys, global hotkeys, English and Russian interface.
 
@@ -192,8 +191,8 @@ Bugs and feature requests: https://github.com/HSMM/MacroSIP/issues
 ## Building
 
 Requirements: macOS 14 or newer on an Apple Silicon Mac and the Xcode Command Line Tools.
-A full Xcode and Homebrew packages are not needed: OpenSSL and Opus are built from pinned
-sources together with PJSIP. The Intel (x86_64) half of the universal build is
+Builds with SwiftPM and Xcode Command Line Tools alone; OpenSSL and Opus are compiled
+from pinned sources together with PJSIP. The Intel (x86_64) half of the universal build is
 cross-compiled on the same Mac.
 
 ```sh

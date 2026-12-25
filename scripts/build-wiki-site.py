@@ -60,11 +60,14 @@ def link_target(match):
 
 
 def render(markdown):
-    with tempfile.NamedTemporaryFile("w", suffix=".md", encoding="utf-8") as f:
+    with tempfile.NamedTemporaryFile("w", suffix=".md", encoding="utf-8", delete=False) as f:
         f.write(markdown)
-        f.flush()
-        out = subprocess.run(["gh", "api", "markdown", "-f", "mode=gfm", "-f", f"context={REPO}", "-F", f"text=@{f.name}"],
-                             check=True, capture_output=True, text=True)
+        tmp_path = Path(f.name)
+    try:
+        out = subprocess.run(["gh", "api", "markdown", "-f", "mode=gfm", "-f", f"context={REPO}", "-F", f"text=@{tmp_path}"],
+                             check=True, capture_output=True, text=True, encoding="utf-8")
+    finally:
+        tmp_path.unlink(missing_ok=True)
     return out.stdout
 
 
