@@ -3,6 +3,22 @@
     <channel>
         <title>MacroSIP</title>
         <item>
+            <title>26.4.3</title>
+            <pubDate>Fri, 25 Dec 2026 12:53:42 +0000</pubDate>
+            <link>https://github.com/HSMM/MacroSIP</link>
+            <sparkle:version>102</sparkle:version>
+            <sparkle:shortVersionString>26.4.3</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<p dir="auto">With ad hoc signing macOS asks for microphone access again after each update; allow it once more.</p>
+<h2 dir="auto">What's Changed</h2>
+<ul dir="auto">
+<li>Test: stop the s_server output handler at EOF by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/ktnbch/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/ktnbch">@ktnbch</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="7075429951" data-permission-text="Title is private" data-url="https://github.com/HSMM/MacroSIP/issues/29" data-hovercard-type="pull_request" data-hovercard-url="/HSMM/MacroSIP/pull/29/hovercard" href="https://github.com/HSMM/MacroSIP/pull/29">#29</a></li>
+<li>Ringing never waits for the microphone prompt by <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/ktnbch/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/ktnbch">@ktnbch</a> in <a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="7004601196" data-permission-text="Title is private" data-url="https://github.com/HSMM/MacroSIP/issues/28" data-hovercard-type="pull_request" data-hovercard-url="/HSMM/MacroSIP/pull/28/hovercard" href="https://github.com/HSMM/MacroSIP/pull/28">#28</a></li>
+</ul>
+<p dir="auto"><strong>Full Changelog</strong>: <a class="commit-link" href="https://github.com/HSMM/MacroSIP/compare/26.4.2...26.4.3"><tt>26.4.2...26.4.3</tt></a></p>]]></description>
+            <enclosure url="https://github.com/HSMM/MacroSIP/releases/download/26.4.3/MacroSIP-26.4.3.dmg" length="19547590" type="application/octet-stream" sparkle:edSignature="+MeNEIp8BZXkkfu5g5zkejU4Q2iIq1SHS3ebqYJpJ5DM0n0/lqeE3Neu0sutrPgtnL2UDLt8Sb/Cyeb8/OeOBw=="/>
+        </item>
+        <item>
             <title>26.4.2</title>
             <pubDate>Sun, 13 Dec 2026 23:11:45 +0000</pubDate>
             <link>https://github.com/HSMM/MacroSIP</link>
