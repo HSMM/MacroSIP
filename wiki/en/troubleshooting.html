@@ -16,173 +16,115 @@
 <nav aria-label="Contents"><details><summary>Contents</summary><div class="links"><ul><li><a href="index.html">Home</a></li></ul><h2>User guide</h2><ul><li><a href="installation.html">Installation</a></li><li><a href="accounts.html">Accounts</a></li><li><a href="calls.html">Calls</a></li><li><a href="incoming-calls.html">Incoming calls</a></li><li><a href="contacts-and-call-log.html">Contacts and call log</a></li><li><a href="messages.html">Messages</a></li><li><a href="asterisk-and-freepbx-sms.html">Asterisk and FreePBX SMS</a></li><li><a href="directory.html">Directory</a></li><li><a href="quick-keys.html">Quick keys</a></li><li><a href="audio.html">Audio</a></li><li><a href="settings.html">Settings</a></li><li><a href="menu-bar.html">Menu bar</a></li><li><a href="troubleshooting.html" aria-current=page>Troubleshooting</a></li></ul><h2>For developers</h2><ul><li><a href="architecture.html">Architecture</a></li><li><a href="building.html">Building</a></li><li><a href="testing.html">Testing</a></li><li><a href="releasing.html">Releasing</a></li><li><a href="contributing.html">Contributing</a></li></ul></div></details></nav>
 <main>
 <h1 dir="auto">Troubleshooting</h1>
-<h2 dir="auto">The first launch is blocked</h2>
-<p dir="auto">"MacroSIP cannot be opened because the developer cannot be verified": the app is signed ad hoc, not notarized. Right-click MacroSIP in Applications and choose <strong>Open</strong>, or run <code class="notranslate">xattr -dr com.apple.quarantine /Applications/MacroSIP.app</code> once. Details in <a href="installation.html">Installation</a>. Updates installed by the app itself open without this dialog.</p>
-<h2 dir="auto">MacroSIP quits right after launch on macOS 27</h2>
-<p dir="auto">Version 26.3.1 and older stop about half a second after every start on macOS 27, before the window appears, when <strong>Headset buttons</strong> is on (the default); the crash report says "Device has already been activated/cancelled". Fixed in 26.3.2 (<a href="https://github.com/HSMM/MacroSIP/issues/14" data-hovercard-type="issue" data-hovercard-url="/HSMM/MacroSIP/issues/14/hovercard">#14</a>). The app cannot update itself because it never gets that far: install 26.3.2 or newer from the DMG or with Homebrew (<a href="installation.html">Installation</a>).</p>
-<p dir="auto">If you have to stay on the old version, quit MacroSIP and set <code class="notranslate">audio.headsetButtons</code> to <code class="notranslate">false</code> in <code class="notranslate">~/Library/Application Support/MacroSIP/settings.json</code>. On a fresh install the file does not exist yet; create it with:</p>
-<div class="highlight highlight-source-json" dir="auto"><pre class="notranslate">{ <span class="pl-ent">"audio"</span>: { <span class="pl-ent">"headsetButtons"</span>: <span class="pl-c1">false</span> } }</pre></div>
-<p dir="auto">The app then starts, without the headset buttons. Do not switch <strong>Headset buttons</strong> back on in Settings › Audio before updating: the app quits again and keeps doing so until the file is edited.</p>
-<h2 dir="auto">Nobody hears me: microphone permission</h2>
-<p dir="auto">The call panel shows "Microphone access is off" with <strong>Open System Settings</strong>. Allow MacroSIP under System Settings › Privacy &amp; Security › Microphone. Because of the ad hoc signature macOS asks again after every update; allow it once more on the first call after updating. Then check the level meter in Settings › Audio while speaking.</p>
-<h2 dir="auto">The account shows "403" or "401"</h2>
+<h2 dir="auto">First launch and macOS 27 crash</h2>
+<ul dir="auto">
+<li><strong>Gatekeeper blocks launch.</strong> Builds use ad-hoc signing without Apple notarization. Control-click <code class="notranslate">MacroSIP.app</code> in Applications and choose <strong>Open</strong>, or run <code class="notranslate">xattr -dr com.apple.quarantine /Applications/MacroSIP.app</code> (<a href="installation.html">Installation</a>). In-app updates launch without prompting.</li>
+<li><strong>Crash on launch on macOS 27 (<code class="notranslate">≤ 26.3.1</code>).</strong> With <strong>Headset buttons</strong> on by default, builds <code class="notranslate">26.3.1</code> and older crashed ~0.5 s after startup (<code class="notranslate">Device has already been activated/cancelled</code>). Fixed in <code class="notranslate">26.3.2</code> (<a href="https://github.com/HSMM/MacroSIP/issues/14" data-hovercard-type="issue" data-hovercard-url="/HSMM/MacroSIP/issues/14/hovercard">#14</a>) — update via DMG or Homebrew (<a href="installation.html">Installation</a>). On older builds, disable headset buttons in <code class="notranslate">~/Library/Application Support/MacroSIP/settings.json</code>:</li>
+</ul>
+<div class="highlight highlight-source-json" dir="auto"><pre class="notranslate">{<span class="pl-ent">"audio"</span>:{<span class="pl-ent">"headsetButtons"</span>:<span class="pl-c1">false</span>}}</pre></div>
+<h2 dir="auto">Microphone permission</h2>
+<p dir="auto">Starting in <code class="notranslate">26.4.3</code>, MacroSIP requests microphone access only when placing or answering a call (incoming ringing never prompts). If callers cannot hear you and the call panel shows <strong>Microphone access is off</strong>, enable MacroSIP in <strong>System Settings › Privacy &amp; Security › Microphone</strong> and check the meter in <strong>Settings › Audio</strong> (<a href="audio.html">Audio</a>). Ad-hoc signing causes macOS to prompt again on the first call after each update.</p>
+<h2 dir="auto">Registration errors and TLS</h2>
 <markdown-accessiblity-table><div class="tablewrap"><table role="table">
 <thead>
 <tr>
 <th>Status</th>
-<th>Meaning</th>
-<th>What to do</th>
+<th>Cause and fix</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>401 Unauthorized, 403 Forbidden</td>
-<td>The server rejected the credentials. Settings › Accounts shows "REGISTER rejected at 14:52. Check the username and password."</td>
-<td>Check <strong>Username</strong>, <strong>Password</strong> and, if your PBX uses a separate authentication name, <strong>Auth username</strong> in the Advanced group. Press <strong>Test</strong> in the editor: "Registered successfully (120 ms)" confirms the fix.</td>
+<td><code class="notranslate">401 Unauthorized</code>, <code class="notranslate">403 Forbidden</code></td>
+<td>Credentials rejected. Verify <strong>Username</strong>, <strong>Password</strong>, and <strong>Auth username</strong> (<strong>Advanced</strong>), then click <strong>Test</strong>.</td>
 </tr>
 <tr>
-<td>"No response" (Test) or "Office · retry in 8 s"</td>
-<td>No answer from the server.</td>
-<td>Check the server name and port, the <strong>Transport</strong> (UDP, TCP or TLS; the PBX must listen on the one you chose) and firewalls. The engine retries with backoff.</td>
-</tr>
-<tr>
-<td>"Registering…" that never ends</td>
-<td>Packets leave but no answer comes back.</td>
-<td>Same as above; try another transport, or set a <strong>STUN server</strong>.</td>
+<td><code class="notranslate">No response</code>, <code class="notranslate">retry in … s</code>, stuck <code class="notranslate">Registering…</code></td>
+<td>Server unreachable. Check host, port, <strong>Transport</strong> (UDP/TCP/TLS), firewall rules, and <strong>STUN server</strong>. MacroSIP retries with exponential backoff (<a href="accounts.html">Accounts</a>).</td>
 </tr>
 </tbody>
 </table></div></markdown-accessiblity-table>
-<p dir="auto">See <a href="accounts.html">Accounts</a> for every status.</p>
-<h2 dir="auto">TLS certificate errors</h2>
-<p dir="auto">With <strong>Transport: TLS</strong> the engine verifies the server certificate against the system root certificates. A certificate that does not match the host, is expired or is self-signed fails the registration permanently (no retry) with a TLS reason in the status and the log. Fix the certificate on the server, or, for a self-signed one you trust, turn off <strong>Verify server certificate</strong> in the Advanced group of the editor ("Turn off only for a server with a self-signed certificate.").</p>
-<h2 dir="auto">No audio or one-way audio</h2>
-<p dir="auto">Usually NAT or a firewall between you and the PBX. Set a <strong>STUN server</strong>, keep <strong>Use ICE</strong> and <strong>Use rport</strong> on, allow UDP on the local SIP port and the RTP port range, and check the devices in Settings › Audio. The full checklist is in <a href="audio.html">Audio</a>.</p>
-<h2 dir="auto">Calls drop when the network changes</h2>
-<p dir="auto">The engine re-registers at once on a network change or wake and sends a re-INVITE so calls survive an IP change; the call panel shows "Reconnecting… 12 s" meanwhile and the status bar "Office · retry in 8 s". If the media does not return within 60 s the call ends with "Connection lost" in the call log. If drops persist, lower <strong>Keep-alive interval</strong> in Settings › Network.</p>
-<h2 dir="auto">Headset buttons do nothing</h2>
-<p dir="auto">MacroSIP reads the HID telephony controls of USB headsets (hook, flash, hold, mute, redial). Check that <strong>Headset buttons</strong> in Settings › Audio is on and that the row names your device ("Connected: Jabra Evolve2 65"); "No headset with call controls" means no connected device exposes telephony controls. The log file has the line "headset buttons:  connected, …" when a device is picked up, and "headset buttons: cannot open …" when macOS refused to open it; that can be a matter of the Input Monitoring permission (System Settings › Privacy &amp; Security). Bluetooth headsets whose buttons work through the hands-free profile are handled by macOS and are not supported. The headset auto-switch in the same pane is a separate feature and does not need the buttons.</p>
-<h2 dir="auto">The caller hears no hold music</h2>
-<p dir="auto">Check <strong>Source</strong> in Settings › Audio › Hold music: <strong>Off</strong> sends silence. Many PBXs replace what a phone sends on hold with their own music, so the caller hears the server's music instead of MacroSIP's; that is a server setting. A file the engine could not read keeps the previous source and the group footer names the reason ("The file could not be used: …"). You never hear the hold music yourself.</p>
-<h2 dir="auto">The ringtone is not the one I chose</h2>
-<ol dir="auto">
-<li>Open Settings › Audio › Ringtone and press <strong>Play</strong>. The preview plays the real choice at the chosen volume, so what you hear is what an incoming call will ring with. <strong>Classic</strong>, <strong>Digital</strong> and <strong>Soft</strong> are three different melodies.</li>
-<li>If the popup shows your own file ("Custom: office-bell.m4a") but the old sound plays, look under the group for "The ringtone file could not be used: …". A file that cannot be read (damaged, protected, or a format macOS cannot open) keeps the previous choice. Use a WAV, AIFF, M4A or MP3 file.</li>
-<li>No sound at all: check <strong>Volume</strong> (0 is silent) and <strong>Ringtone device</strong>; it is the output for the ring only and may point at a headset or another speaker.</li>
-<li>Before 26.3 the chosen melody was used by the preview only and calls always rang with the default one. Update to 26.3.0 or newer (<a href="installation.html">Installation</a>).</li>
-</ol>
-<p dir="auto">See <a href="audio.html">Audio</a>.</p>
-<h2 dir="auto">A message shows Sent but the phone did not get it</h2>
-<p dir="auto"><strong>Sent</strong> only means that the SIP server (or the other party) accepted the message. It does not say that a phone received it: delivery to a mobile depends on the server and what is behind it (for SMS through Asterisk <code class="notranslate">chan_dongle</code>: the modem, the SIM and the carrier). Check the server's log. A message that was not accepted shows <strong>Not sent</strong> with the reason and <strong>Retry</strong> instead. See <a href="messages.html">Messages</a>.</p>
-<p dir="auto">If there is no Messages tab at all, messages are off: switch on <strong>Text messages (SIP MESSAGE)</strong> in Settings › General.</p>
-<h2 dir="auto">Caller names are wrong or missing</h2>
-<p dir="auto">The name comes from the SIP display name, then from a contact matching any of its numbers, then from a directory source asked for at most one second. Add the number to a contact, or add a directory source (<a href="directory.html">Directory</a>).</p>
-<h2 dir="auto">Directory and LDAP errors</h2>
-<markdown-accessiblity-table><div class="tablewrap"><table role="table">
-<thead>
-<tr>
-<th>Text</th>
-<th>Meaning</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>"Cannot connect to ldap.example.com"</td>
-<td>Host unreachable or wrong port;</td>
-</tr>
-<tr>
-<td>"Timed out"</td>
-<td>No answer in 3 s (30 s for an import).</td>
-</tr>
-<tr>
-<td>"Invalid bind DN or password"</td>
-<td>The simple bind was refused. Leave <strong>Bind DN</strong> empty for anonymous search.</td>
-</tr>
-<tr>
-<td>"The server must be ldap://host or ldaps://host"</td>
-<td>The Server field has no scheme.</td>
-</tr>
-<tr>
-<td>"Enter an http, https or file URL", "HTTP 404"</td>
-<td>URL source unreachable or wrong.</td>
-</tr>
-<tr>
-<td>"No number column in the header", "The file is not text"</td>
-<td>CSV without a recognised number column, or not a text file.</td>
-</tr>
-<tr>
-<td>"The file is not valid JSON", "No array of contacts in the JSON"</td>
-<td>JSON source malformed.</td>
-</tr>
-<tr>
-<td>"Access denied", "Contacts access has not been requested"</td>
-<td>macOS Contacts permission; allow MacroSIP in System Settings › Privacy &amp; Security › Contacts.</td>
-</tr>
-<tr>
-<td>"Sign in required"</td>
-<td>Google Contacts without a valid token (not signed in yet, or access revoked). Select the source in Settings › Directory and press <strong>Sign In…</strong>; the browser opens Google's consent page.</td>
-</tr>
-<tr>
-<td>"Google sign-in is not configured in this build"</td>
-<td>The build has no Google client id, so Google Contacts cannot be signed in; the other source types work. Install a build that is configured for Google sign-in.</td>
-</tr>
-</tbody>
-</table></div></markdown-accessiblity-table>
-<p dir="auto">A library message that MacroSIP cannot translate (an LDAP diagnostic) is shown as it is. A failed source is skipped for 60 s and then retried.</p>
-<h2 dir="auto">The log file and Copy Diagnostics</h2>
-<p dir="auto">MacroSIP writes <code class="notranslate">~/Library/Logs/MacroSIP/MacroSIP.log</code> (2 MB per file, 3 files kept). Settings › General › Advanced › <strong>Open Log Folder</strong> reveals it in Finder; <strong>Copy Diagnostics</strong> copies versions, macOS, accounts without passwords and settings to the clipboard ("Diagnostics copied to the clipboard."). For a deeper SIP trace start the app with <code class="notranslate">open /Applications/MacroSIP.app --args --log-level 5</code> (0–6). The app also logs to the unified log under the subsystem <code class="notranslate">com.hsmm.macrosip</code>.</p>
-<h2 dir="auto">Debug mode and the diagnostics archive</h2>
-<p dir="auto">Debug mode writes much more detail to the log, including SIP messages. Turn it on when a problem needs a closer look, then send the developers an archive:</p>
-<ol dir="auto">
-<li>Open Settings › General › Advanced › Troubleshooting and switch on <strong>Debug mode</strong>. It takes effect at once, without a restart, and stays on across launches until you switch it off. The log files then grow to 8 MB each, with 3 files kept. If MacroSIP was started with <code class="notranslate">--log-level</code> or <code class="notranslate">MACROSIP_LOG_LEVEL</code>, that level wins: the switch is disabled and shows the level it was started with.</li>
-<li>Reproduce the problem: make the call, or try the registration, that fails.</li>
-<li>Click <strong>Create Archive…</strong> in the same group and choose where to save the ZIP. The default name is <code class="notranslate">MacroSIP-diagnostics-YYYYMMDD-HHmm.zip</code>, on the Desktop. When the archive is saved, MacroSIP shows it in Finder with the banner "Diagnostics archive saved: …".</li>
-<li>Send the ZIP with your issue report, as described in <em>Reporting an issue</em> below. Send it only to someone you trust.</li>
-<li>Switch <strong>Debug mode</strong> off. Until you do, the log keeps growing.</li>
-</ol>
-<p dir="auto">The archive contains:</p>
+<p dir="auto">For <strong>Transport: TLS</strong>, only TLS 1.2 and 1.3 are active (TLS 1.0/1.1 are disabled; OpenSSL 3.5 offers hybrid <code class="notranslate">X25519MLKEM768</code> key exchange). Server certificates are verified against <code class="notranslate">ca-roots.pem</code>: hostname mismatches, expired certificates, or self-signed certificates halt registration without retry. For a trusted self-signed server, turn off <strong>Verify server certificate</strong> under <strong>Advanced</strong>.</p>
+<h2 dir="auto">One-way audio and network drops</h2>
 <ul dir="auto">
-<li><code class="notranslate">logs/</code>: all the log files, including the rotated ones;</li>
-<li><code class="notranslate">diagnostics.txt</code>: the diagnostics report (versions, accounts, settings and log level);</li>
-<li><code class="notranslate">crash-reports/</code>: MacroSIP crash reports from the last 30 days, at most 5, included as they are.</li>
+<li><strong>One-way or missing audio.</strong> Configure a <strong>STUN server</strong>, enable <strong>Use ICE</strong>, and keep <strong>Use rport</strong> on, allow UDP on your local SIP port and RTP range <code class="notranslate">4000–4999</code>, and verify audio devices (<a href="audio.html">Audio</a>).</li>
+<li><strong>Drops on network changes.</strong> On IP changes or wake, the engine immediately re-registers and sends a <code class="notranslate">re-INVITE</code>. If RTP remains absent for <code class="notranslate">60 s</code>, the call ends with <code class="notranslate">Connection lost</code>. Behind short NAT timeouts, lower <strong>Keep-alive interval</strong> in <strong>Settings › Network</strong> (<a href="settings.html">Settings</a>).</li>
 </ul>
-<p dir="auto">Phone numbers and server addresses stay in the archive. Passwords and authentication values are removed from the copies: digest response, nonce, cnonce and opaque values, Basic and Bearer credentials, and passwords in URLs are replaced with <code class="notranslate">&lt;redacted&gt;</code>. The log files on your Mac are not changed.</p>
-<h2 dir="auto">Where settings and contacts are stored</h2>
+<h2 dir="auto">Headsets, hold music, and ringtone</h2>
+<ul dir="auto">
+<li><strong>Headset buttons.</strong> Confirm <strong>Headset buttons</strong> is on in <strong>Settings › Audio</strong> and lists your USB device (Bluetooth HFP buttons are handled by macOS and unsupported; audio auto-switch works separately). For USB devices exposing call controls on a Consumer Control collection (<code class="notranslate">0x0C/0x01</code>), macOS prompts for <strong>Input Monitoring</strong>: MacroSIP reads only Telephony page (<code class="notranslate">0x0B</code>) buttons (keystrokes are ignored), and denying access disables buttons on that device (<code class="notranslate">headset buttons: cannot open …</code> or <code class="notranslate">refused LED …</code> in the log).</li>
+<li><strong>Hold music.</strong> Check that <strong>Source</strong> in <strong>Settings › Audio › Hold music</strong> is <strong>Built-in</strong> or a valid file. Many PBXs replace endpoint hold audio with server music; hold music plays only to the remote party.</li>
+<li><strong>Ringtone.</strong> Test with <strong>Play</strong>, and check <strong>Volume</strong>, <strong>Ringtone device</strong>, and format (WAV, AIFF, M4A, MP3; unreadable files keep the previous choice, <a href="audio.html">Audio</a>). Releases before <code class="notranslate">26.3.0</code> always rang with the default melody (<a href="installation.html">Installation</a>).</li>
+</ul>
+<h2 dir="auto">Messages and directories</h2>
+<ul dir="auto">
+<li><strong>Message shows Sent, but SMS fails to arrive.</strong> <strong>Sent</strong> confirms a <code class="notranslate">2xx</code> SIP response from the server; phone delivery depends on the PBX, modem, and carrier (SIP rejections display <strong>Not sent</strong> with <strong>Retry</strong>). If the <strong>Messages</strong> tab is missing, turn on <strong>Text messages (SIP MESSAGE)</strong> in <strong>Settings › General</strong> (<a href="messages.html">Messages</a>).</li>
+<li><strong>Caller names.</strong> Resolved in order from the SIP display name, local contacts, and search-only directories within a <code class="notranslate">1 s</code> budget (<a href="directory.html">Directory</a>).</li>
+</ul>
 <markdown-accessiblity-table><div class="tablewrap"><table role="table">
 <thead>
 <tr>
-<th>What</th>
-<th>Where</th>
+<th>Directory error</th>
+<th>Cause and fix</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Accounts (without passwords), contacts, call log, settings, quick keys</td>
-<td><code class="notranslate">~/Library/Application Support/MacroSIP/</code> as <code class="notranslate">accounts.json</code>, <code class="notranslate">contacts.json</code>, <code class="notranslate">calllog.json</code>, <code class="notranslate">settings.json</code>; photos in <code class="notranslate">photos/</code>. Written atomically; a damaged file is set aside as <code class="notranslate">&lt;name&gt;.broken-&lt;date&gt;.json</code> or <code class="notranslate">contacts.damaged-&lt;date&gt;.json</code> and the app starts with what it could read.</td>
+<td><code class="notranslate">Cannot connect to …</code> / missing <code class="notranslate">ldap://</code> scheme</td>
+<td>Host or port unreachable, or <strong>Server</strong> lacks <code class="notranslate">ldap://</code> or <code class="notranslate">ldaps://</code>.</td>
 </tr>
 <tr>
-<td>Passwords (SIP accounts, LDAP bind)</td>
-<td>Login Keychain, service <code class="notranslate">com.hsmm.macrosip</code>, one item per account id. Deleting an account removes its item.</td>
+<td><code class="notranslate">Timed out</code></td>
+<td>No response within <code class="notranslate">3 s</code> during search (<code class="notranslate">30 s</code> during import).</td>
 </tr>
 <tr>
-<td>Recordings</td>
-<td><code class="notranslate">~/Music/MacroSIP Recordings</code> or the folder chosen in Settings › Recording.</td>
+<td><code class="notranslate">Invalid bind DN or password</code></td>
+<td>LDAP bind rejected; leave <strong>Bind DN</strong> empty for anonymous search.</td>
 </tr>
 <tr>
-<td>Log</td>
-<td><code class="notranslate">~/Library/Logs/MacroSIP/</code>.</td>
+<td><code class="notranslate">HTTP 404</code> / CSV or JSON errors</td>
+<td>Feed URL unreachable, CSV missing a number column, or malformed JSON contact array.</td>
+</tr>
+<tr>
+<td><code class="notranslate">Access denied</code> / <code class="notranslate">Sign in required</code></td>
+<td>macOS Contacts denied in System Settings, or Google token missing/revoked (<strong>Sign In…</strong>).</td>
+</tr>
+<tr>
+<td><code class="notranslate">Google sign-in is not configured in this build</code></td>
+<td>Build compiled without a Desktop Google OAuth client ID.</td>
 </tr>
 </tbody>
 </table></div></markdown-accessiblity-table>
-<p dir="auto">To move to another Mac copy the Application Support folder and re-enter the passwords.</p>
+<p dir="auto">Raw LDAP library messages appear untranslated; after any error, MacroSIP skips that source for <code class="notranslate">60 s</code> before retrying.</p>
+<h2 dir="auto">Logs, Debug mode, and diagnostics archive</h2>
+<p dir="auto">MacroSIP writes <code class="notranslate">~/Library/Logs/MacroSIP/MacroSIP.log</code> (<code class="notranslate">3 × 2 MB</code>; <code class="notranslate">3 × 8 MB</code> in <strong>Debug mode</strong> or log level <code class="notranslate">≥ 4</code>) and logs to unified logging (<code class="notranslate">com.hsmm.macrosip</code>). <strong>Settings › General › Advanced</strong> provides <strong>Open Log Folder</strong> and <strong>Copy Diagnostics</strong>. Lock log level <code class="notranslate">0–6</code> at launch via <code class="notranslate">open /Applications/MacroSIP.app --args --log-level 5</code> or <code class="notranslate">MACROSIP_LOG_LEVEL</code> and <code class="notranslate">MACROSIP_LOG_DIR</code> (disabling the <strong>Debug mode</strong> toggle and showing the active level).</p>
+<p dir="auto">To capture SIP traces, enable <strong>Debug mode</strong> (applies immediately and persists across launches), reproduce the issue, click <strong>Create Archive…</strong> (<code class="notranslate">MacroSIP-diagnostics-YYYYMMDD-HHmm.zip</code>), and turn <strong>Debug mode</strong> off. The ZIP contains <code class="notranslate">logs/</code>, <code class="notranslate">diagnostics.txt</code>, and up to 5 <code class="notranslate">.ips</code> crash reports from the last 30 days (<code class="notranslate">crash-reports/</code>). Archived copies redact (<code class="notranslate">&lt;redacted&gt;</code>) <code class="notranslate">Digest</code>, <code class="notranslate">Basic</code>/<code class="notranslate">Bearer</code> headers, keys matching <code class="notranslate">password</code>/<code class="notranslate">passwd</code>/<code class="notranslate">pwd</code>/<code class="notranslate">secret</code>/<code class="notranslate">token</code>, URL passwords, query parameters <code class="notranslate">key</code>/<code class="notranslate">api_key</code>/<code class="notranslate">auth</code>/<code class="notranslate">sig</code>/<code class="notranslate">code</code>/<code class="notranslate">sid</code>, and SIP <code class="notranslate">MESSAGE</code> bodies while leaving local files untouched. Phone numbers, usernames, and server addresses remain — share archives only with trusted recipients.</p>
+<h2 dir="auto">Where data is stored</h2>
+<markdown-accessiblity-table><div class="tablewrap"><table role="table">
+<thead>
+<tr>
+<th>Data</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Databases and settings</td>
+<td><code class="notranslate">~/Library/Application Support/MacroSIP/</code>: <code class="notranslate">accounts.json</code> (passwords excluded), <code class="notranslate">contacts.json</code> and <code class="notranslate">photos/&lt;id&gt;.jpg</code>, <code class="notranslate">calllog.json</code>, <code class="notranslate">messages.json</code>, <code class="notranslate">settings.json</code> (including quick keys), <code class="notranslate">ca-roots.pem</code>, <code class="notranslate">ringtone.wav</code>. Writes are atomic; corrupted files are set aside as <code class="notranslate">&lt;name&gt;.broken-&lt;date&gt;.json</code> or <code class="notranslate">contacts.damaged-&lt;date&gt;.json</code>.</td>
+</tr>
+<tr>
+<td>Passwords and tokens</td>
+<td>Login Keychain: <code class="notranslate">com.hsmm.macrosip</code> (SIP and LDAP bind passwords) and <code class="notranslate">com.hsmm.macrosip.google</code> (Google OAuth token).</td>
+</tr>
+<tr>
+<td>Recordings and logs</td>
+<td>Recordings: <code class="notranslate">~/Music/MacroSIP Recordings</code> (or the folder chosen in <strong>Settings › Recording</strong>). Logs: <code class="notranslate">~/Library/Logs/MacroSIP/</code>.</td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
+<p dir="auto">To migrate to another Mac, copy <code class="notranslate">~/Library/Application Support/MacroSIP/</code> and re-enter your passwords.</p>
 <h2 dir="auto">Reporting an issue</h2>
-<p dir="auto">Open an issue at <a href="https://github.com/HSMM/MacroSIP/issues">github.com/HSMM/MacroSIP/issues</a> with:</p>
-<ol dir="auto">
-<li>The MacroSIP version (MacroSIP › About) and macOS version.</li>
-<li>The output of <strong>Copy Diagnostics</strong> (it contains no passwords).</li>
-<li>What you did, what you expected, what happened, and the time, so the matching lines in <code class="notranslate">MacroSIP.log</code> can be found. Attach the log for call or registration failures, with anything private removed.</li>
-<li>The PBX or provider type (Asterisk, FreePBX, 3CX, …) if you know it.</li>
-</ol>
-<p dir="auto">Feature requests go to the same place; the plan is in the <a href="https://github.com/HSMM/MacroSIP/blob/main/docs/ROADMAP.md">roadmap</a>.</p>
+<p dir="auto">Open an issue at <a href="https://github.com/HSMM/MacroSIP/issues">github.com/HSMM/MacroSIP/issues</a> with your MacroSIP and macOS versions, <strong>Copy Diagnostics</strong> output, reproduction steps with failure timestamp (or a diagnostics archive), and PBX type. Planned work is tracked in <a href="https://github.com/HSMM/MacroSIP/blob/main/docs/ROADMAP.md">ROADMAP.md</a>.</p>
+<p dir="auto">Other pages: <a href="index.html">Home</a> · <a href="../ru/index.html">Главная</a> (Русский)</p>
 <footer><a href="https://github.com/HSMM/MacroSIP">github.com/HSMM/MacroSIP</a> · © HSMM</footer>
 </main>
 </div>

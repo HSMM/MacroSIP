@@ -16,61 +16,53 @@
 <nav aria-label="Contents"><details><summary>Contents</summary><div class="links"><ul><li><a href="index.html">Home</a></li></ul><h2>User guide</h2><ul><li><a href="installation.html">Installation</a></li><li><a href="accounts.html">Accounts</a></li><li><a href="calls.html">Calls</a></li><li><a href="incoming-calls.html">Incoming calls</a></li><li><a href="contacts-and-call-log.html">Contacts and call log</a></li><li><a href="messages.html">Messages</a></li><li><a href="asterisk-and-freepbx-sms.html">Asterisk and FreePBX SMS</a></li><li><a href="directory.html" aria-current=page>Directory</a></li><li><a href="quick-keys.html">Quick keys</a></li><li><a href="audio.html">Audio</a></li><li><a href="settings.html">Settings</a></li><li><a href="menu-bar.html">Menu bar</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul><h2>For developers</h2><ul><li><a href="architecture.html">Architecture</a></li><li><a href="building.html">Building</a></li><li><a href="testing.html">Testing</a></li><li><a href="releasing.html">Releasing</a></li><li><a href="contributing.html">Contributing</a></li></ul></div></details></nav>
 <main>
 <h1 dir="auto">Directory</h1>
-<p dir="auto">A directory source is a place where MacroSIP looks people up by name or number: your company's LDAP server, a CSV or JSON file on a URL, your Google contacts, or the macOS Contacts app. Results appear in the number field while you type, name incoming callers, and can be imported into Contacts. The pane is Settings › <strong>Directory</strong>.</p>
+<p dir="auto">Directory sources in <strong>Settings › Directory</strong> look up people by name or number for dial-field autocomplete, incoming caller ID, and contact import (<a href="contacts-and-call-log.html">Contacts and call log</a>).</p>
 <p dir="auto"><a target="_blank" rel="noopener noreferrer nofollow" href="https://raw.githubusercontent.com/HSMM/MacroSIP/main/docs/screenshots/light/directory-search.png?v=1"><img src="https://raw.githubusercontent.com/HSMM/MacroSIP/main/docs/screenshots/light/directory-search.png?v=1" alt="Directory search" style="max-width: 100%;"></a></p>
 <h2 dir="auto">Sources</h2>
-<p dir="auto">Add one with <strong>+</strong> in Settings › Directory. The <strong>Add Directory Source</strong> sheet has a <strong>Type</strong> popup, a <strong>Name</strong>, type-specific fields, and the <strong>Results</strong> choice (below). <strong>Test</strong> checks the connection and answers "Connected · 184 entries".</p>
+<p dir="auto">Add a source with <strong>+</strong> and verify it with <strong>Test</strong>. Drag rows to reorder search priority; sources with <strong>On</strong> turned off are skipped during search and sync. Removing a source with <strong>−</strong> keeps previously imported contacts (and deletes the Google OAuth token from the Keychain).</p>
 <markdown-accessiblity-table><div class="tablewrap"><table role="table">
 <thead>
 <tr>
 <th>Type</th>
-<th>Fields and behaviour</th>
+<th>Fields and behavior</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>LDAP</strong></td>
-<td><strong>Server</strong> (<code class="notranslate">ldap://ldap.example.com</code> or <code class="notranslate">ldaps://…</code>; "ldaps:// or StartTLS when possible."), <strong>Use StartTLS</strong> switch (ignored for ldaps), <strong>Base DN</strong>, <strong>Bind DN</strong> ("Empty for anonymous search."), <strong>Password</strong> ("Stored in the Keychain."), <strong>Search filter</strong> (default <code class="notranslate">(|(cn=*%s*)(telephoneNumber=*%s*))</code>; "%s is the typed text.").</td>
+<td><strong>Server</strong> (<code class="notranslate">ldap://</code> or <code class="notranslate">ldaps://</code>), <strong>Use StartTLS</strong> (ignored for <code class="notranslate">ldaps://</code>), <strong>Base DN</strong>, <strong>Bind DN</strong> (empty for anonymous bind), <strong>Password</strong> (Keychain <code class="notranslate">com.hsmm.macrosip</code>), and <strong>Search filter</strong> (default <code class="notranslate">(|(cn=*%s*)(telephoneNumber=*%s*))</code>, <code class="notranslate">%s</code> = query).</td>
 </tr>
 <tr>
 <td><strong>URL (CSV or JSON)</strong></td>
-<td><strong>URL</strong> (http, https or file), <strong>Format</strong> CSV / JSON (guessed from the extension until you touch it), <strong>Refresh every</strong> Hour / 6 hours / Day / Week. CSV needs a header row; comma, semicolon or tab separators; UTF-8 or Windows-1251. JSON is an array of objects (or an object that contains one). Recognised columns: name, first name, last name, number / phone / telephone / extension, mobile / cell, email / mail, organization / company (case, spaces, <code class="notranslate">_</code> and <code class="notranslate">-</code> ignored). Rows without a number are skipped.</td>
+<td><code class="notranslate">http://</code>, <code class="notranslate">https://</code>, or <code class="notranslate">file://</code> <strong>URL</strong>, <strong>Format</strong> (<code class="notranslate">CSV</code> or <code class="notranslate">JSON</code>, detected from extension), and <strong>Refresh every</strong> (<code class="notranslate">Hour</code>, <code class="notranslate">6 hours</code>, <code class="notranslate">Day</code>, <code class="notranslate">Week</code>). CSV needs a header row, <code class="notranslate">,</code> / <code class="notranslate">;</code> / tab delimiters, and UTF-8 or Windows-1251; JSON needs an object array (or wrapper object). Recognized fields: <code class="notranslate">name</code>, <code class="notranslate">first name</code>, <code class="notranslate">last name</code>, <code class="notranslate">number</code> / <code class="notranslate">phone</code> / <code class="notranslate">telephone</code> / <code class="notranslate">extension</code>, <code class="notranslate">mobile</code> / <code class="notranslate">cell</code>, <code class="notranslate">email</code> / <code class="notranslate">mail</code>, <code class="notranslate">organization</code> / <code class="notranslate">company</code> (case, spaces, <code class="notranslate">_</code>, <code class="notranslate">-</code> ignored); numberless rows are skipped.</td>
 </tr>
 <tr>
 <td><strong>macOS Contacts</strong></td>
-<td>No fields. The source is named "macOS Contacts" and shows "This Mac". <strong>Allow access</strong> triggers the system Contacts permission prompt ("MacroSIP looks up names and numbers in Contacts when you search from the number field."); nothing is asked at launch. If you deny it the status reads "Access denied" with <strong>Open System Settings…</strong>.</td>
+<td>Local Mac address book. Permission is requested only on <strong>Allow access</strong>; if denied, status shows <strong>Access denied</strong> with <strong>Open System Settings…</strong>.</td>
 </tr>
 <tr>
 <td><strong>Google Contacts</strong></td>
-<td><strong>Sign in with Google</strong>: "Opens Google in your browser once to allow read-only access to your contacts. MacroSIP keeps only the access token, in the Keychain; you can remove access in your Google Account at any time." The browser shows Google's consent page; meanwhile the button is replaced by "Waiting for Google…" and closing the sheet abandons the sign-in. When Google returns you to the app, the <strong>Google account</strong> row shows your e-mail with a green check, and <strong>Add</strong> saves the source (status "Connected"). From then on it is searched, imported and asked for caller names like any other source; result rows carry the Google badge. A build without a Google client id answers "Google sign-in is not configured in this build".</td>
+<td>Browser OAuth 2.0 + PKCE (local loopback) for read-only People API access. Token stored in Keychain (<code class="notranslate">com.hsmm.macrosip.google</code>), revocable in your Google Account. Builds without a Desktop OAuth client ID show <code class="notranslate">"Google sign-in is not configured in this build"</code>.</td>
 </tr>
 </tbody>
 </table></div></markdown-accessiblity-table>
-<p dir="auto">The source list shows Source (name, address, "search only" or "import into Contacts"), Status and an <strong>On</strong> switch. "Results are listed in this order; drag to reorder. A source that is switched off is not searched and not synced." <strong>−</strong> asks "Remove “Head office LDAP”?" — "Contacts already imported from this source stay in Contacts."</p>
-<p dir="auto">Signing out of Google Contacts is removing the source with <strong>−</strong>: the access token leaves the Keychain with it, and imported cards stay. Access can also be revoked in your Google Account; the source then shows <strong>Sign in required</strong> and the pane offers <strong>Sign In…</strong> ("Access has expired or was revoked" — "Search skips this source until you sign in again."), which opens the browser again.</p>
-<h2 dir="auto">Search only or import into Contacts</h2>
-<p dir="auto">Every source is one of:</p>
+<h2 dir="auto">Modes and merge rules</h2>
 <ul dir="auto">
-<li><strong>Search only</strong> — "results are not stored". Entries show up in the number field and in caller lookup, nothing is written.</li>
-<li><strong>Import into Contacts</strong> — "copied and refreshed daily". Every entry becomes a contact card. URL sources refresh on their own interval; the others once a day, macOS Contacts only when access was already granted.</li>
+<li><strong>Search only</strong> queries sources live for dial-field suggestions and incoming caller ID without saving entries to disk.</li>
+<li><strong>Import into Contacts</strong> creates and updates cards via <strong>Import now</strong> and on schedule (the chosen interval for URL feeds; daily for LDAP, Google Contacts, and authorized macOS Contacts).</li>
 </ul>
-<h2 dir="auto">Suggestions in the number field</h2>
-<p dir="auto">With <strong>Search directories from the number field</strong> on, typing in the number field shows a <strong>Contacts</strong> section (your own cards first) and a <strong>Directory</strong> section with results in source order. A row shows the avatar, the name with the matched letters in bold, the number and a source badge (LDAP, URL, Contacts, Google). "Searching Head office LDAP…" with a spinner marks a source that has not answered yet; the search stops waiting after 3 s. When all have answered the list ends with "7 results from 2 sources". A number already in Contacts is shown only once, as the local contact.</p>
-<p dir="auto">Settings: <strong>Minimum characters</strong> (1–5, default 2; "Search starts after this many characters and a 300 ms pause in typing.") and <strong>Results per source</strong> (1–10, default 5). Digit-only text is searched too.</p>
-<p dir="auto">Click a row to put its number into the field; Return on the highlighted row calls it; Escape closes the list, a second Escape clears the field. The context menu offers <strong>Call</strong>, <strong>Copy Number</strong> and <strong>Add to Contacts</strong> (makes a card of your own).</p>
-<h2 dir="auto">Incoming-caller lookup</h2>
-<p dir="auto"><strong>Look up names of incoming callers</strong> (on by default): "Asks search-only sources for at most 1 second while the call rings." Imported sources are already in Contacts and are matched locally. Numbers are compared by digits, so <code class="notranslate">+1 202 555-0123</code> and <code class="notranslate">2025550123</code> are one line. A directory name is used when the SIP display name is empty or just the number, and is stored in the call log entry.</p>
-<h2 dir="auto">Import now and the schedule</h2>
-<p dir="auto">For a source set to import, the Status column shows <strong>Import now</strong> ("Importing…" while it runs). The result is a banner under the list for ten seconds: "Imported 120 contacts (14 updated)", "Nothing to import" or "Import failed: Cannot connect to ldap.example.com". A failed import does not disable the button or the schedule; the last successful time is what "Synced 5 min. ago" shows.</p>
-<h3 dir="auto">Merge rules</h3>
+<p dir="auto">Imports match existing contacts by normalized digits without creating duplicates:</p>
 <ul dir="auto">
-<li>Entries are matched to existing contacts by number and never duplicated.</li>
-<li>A card that the <strong>same source created</strong> follows the directory on every import: name, organization, email and photo are replaced, missing numbers added.</li>
-<li>A card you made or edited yourself keeps its name, photo and the rest; it only receives what it lacks (an empty organization or email, a missing photo, new numbers).</li>
-<li><strong>Notes, favourite and the preferred account are never touched.</strong></li>
-<li>New cards get the note "Imported from Head office LDAP".</li>
+<li>Cards created by the <strong>same source</strong> follow the directory on refresh: name, organization, email, and photo update, and new numbers are added.</li>
+<li>Cards you created or edited manually keep their existing data and receive only missing fields (empty organization or email, missing photo, new numbers).</li>
+<li>Notes, favorite status, and preferred calling account stay untouched (newly created cards get the note <code class="notranslate">Imported from &lt;Source&gt;</code>).</li>
 </ul>
-<h2 dir="auto">Statuses</h2>
+<h2 dir="auto">Dial-field suggestions and caller lookup</h2>
+<ul dir="auto">
+<li><strong>Dial-field autocomplete.</strong> With <strong>Search directories from the number field</strong> on (default), search runs after <strong>Minimum characters</strong> (<code class="notranslate">1–5</code>, default <code class="notranslate">2</code>, including digits) and a <code class="notranslate">300 ms</code> pause, fetching up to <strong>Results per source</strong> (<code class="notranslate">1–10</code>, default <code class="notranslate">5</code>) within <code class="notranslate">3 s</code>. Local contacts sort first and hide matching directory numbers. Click to fill the number, press <code class="notranslate">Return</code> to call, or <code class="notranslate">Escape</code> to close (<code class="notranslate">Escape</code> again clears the field).</li>
+<li><strong>Incoming caller lookup.</strong> With <strong>Look up names of incoming callers</strong> enabled (default), search-only sources are queried for up to <code class="notranslate">1 s</code> while the call rings (imported cards match locally by digits). A match supplies the caller name when the SIP display name is empty or repeats the number, and is recorded in the call log.</li>
+</ul>
+<h2 dir="auto">Statuses and errors</h2>
 <markdown-accessiblity-table><div class="tablewrap"><table role="table">
 <thead>
 <tr>
@@ -80,32 +72,28 @@
 </thead>
 <tbody>
 <tr>
-<td><strong>Connected</strong></td>
-<td>Test or the last search succeeded.</td>
-</tr>
-<tr>
-<td><strong>Synced 5 min. ago</strong></td>
-<td>Last successful import (URL sources: last fetch).</td>
+<td><strong>Connected</strong> / <strong>Synced … ago</strong></td>
+<td>Last <strong>Test</strong>, search, or import succeeded (last fetch for URL feeds).</td>
 </tr>
 <tr>
 <td><strong>Sign in required</strong></td>
-<td>Google Contacts without a token, or whose access Google revoked; the source is skipped until you press <strong>Sign In…</strong> and complete the sign-in in the browser.</td>
+<td>Google token missing or revoked; search skips the source until you click <strong>Sign In…</strong> and re-authorize.</td>
 </tr>
 <tr>
 <td><strong>Access denied</strong></td>
-<td>macOS refused Contacts access; allow MacroSIP in System Settings › Privacy &amp; Security › Contacts.</td>
+<td>macOS Contacts permission denied (<strong>System Settings › Privacy &amp; Security › Contacts</strong>).</td>
 </tr>
 <tr>
 <td><strong>Off</strong></td>
-<td>The On switch is off.</td>
+<td><strong>On</strong> toggle is switched off.</td>
 </tr>
 <tr>
-<td>Error text</td>
-<td>"Timed out", "Cannot connect to ldap.example.com", "Invalid bind DN or password", "HTTP 404", "No number column in the header", "The file is not valid JSON", "No array of contacts in the JSON", "The server must be ldap://host or ldaps://host", "Google sign-in is not configured in this build". A failed source is skipped for 60 s, then tried again.</td>
+<td>Error message</td>
+<td>Timeout, network/HTTP error, invalid <code class="notranslate">Bind DN</code> or password, malformed CSV/JSON, or <code class="notranslate">"Google sign-in is not configured in this build"</code>. Failed sources pause for <code class="notranslate">60 s</code> before retrying (<a href="troubleshooting.html">Troubleshooting</a>).</td>
 </tr>
 </tbody>
 </table></div></markdown-accessiblity-table>
-<p dir="auto">See <a href="troubleshooting.html">Troubleshooting</a> for the LDAP errors and <a href="contacts-and-call-log.html">Contacts and call log</a> for the card an import fills.</p>
+<p dir="auto">Other pages: <a href="index.html">Home</a> · <a href="../ru/index.html">Главная</a> (Русский)</p>
 <footer><a href="https://github.com/HSMM/MacroSIP">github.com/HSMM/MacroSIP</a> · © HSMM</footer>
 </main>
 </div>

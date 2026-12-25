@@ -16,224 +16,153 @@
 <nav aria-label="Contents"><details><summary>Contents</summary><div class="links"><ul><li><a href="index.html">Home</a></li></ul><h2>User guide</h2><ul><li><a href="installation.html">Installation</a></li><li><a href="accounts.html" aria-current=page>Accounts</a></li><li><a href="calls.html">Calls</a></li><li><a href="incoming-calls.html">Incoming calls</a></li><li><a href="contacts-and-call-log.html">Contacts and call log</a></li><li><a href="messages.html">Messages</a></li><li><a href="asterisk-and-freepbx-sms.html">Asterisk and FreePBX SMS</a></li><li><a href="directory.html">Directory</a></li><li><a href="quick-keys.html">Quick keys</a></li><li><a href="audio.html">Audio</a></li><li><a href="settings.html">Settings</a></li><li><a href="menu-bar.html">Menu bar</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul><h2>For developers</h2><ul><li><a href="architecture.html">Architecture</a></li><li><a href="building.html">Building</a></li><li><a href="testing.html">Testing</a></li><li><a href="releasing.html">Releasing</a></li><li><a href="contributing.html">Contributing</a></li></ul></div></details></nav>
 <main>
 <h1 dir="auto">Accounts</h1>
-<p dir="auto">An account is one SIP identity: user, server, credentials and transport. Several accounts can be enabled and registered at once; one of them is the <strong>default outgoing account</strong>.</p>
+<p dir="auto">MacroSIP can register multiple SIP accounts at the same time, with one marked as the <strong>default for outgoing calls</strong>.</p>
 <p dir="auto"><a target="_blank" rel="noopener noreferrer nofollow" href="https://raw.githubusercontent.com/HSMM/MacroSIP/main/docs/screenshots/light/account-popup.png?v=1"><img src="https://raw.githubusercontent.com/HSMM/MacroSIP/main/docs/screenshots/light/account-popup.png?v=1" alt="Account pop-up" style="max-width: 100%;"></a></p>
 <h2 dir="auto">Adding an account</h2>
-<p dir="auto">Open the editor from the first-launch screen (<strong>Add Account…</strong>), from Settings › Accounts (<strong>+</strong>, <strong>Edit…</strong> or a double-click on a row), or from the account pop-up (<strong>Account Settings…</strong>, ⌘,).</p>
-<p dir="auto">The basics are the only fields you normally need:</p>
-<markdown-accessiblity-table><div class="tablewrap"><table role="table">
-<thead>
-<tr>
-<th>Field</th>
-<th>Meaning</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Account name</strong></td>
-<td>Short label used in the account pop-up, status bar, call panel and menu bar, for example "Office".</td>
-</tr>
-<tr>
-<td><strong>SIP server</strong></td>
-<td>Host name or IP address, for example <code class="notranslate">pbx.example.com</code>. An invalid value shows "Enter a host name like pbx.example.com, or an IP address."</td>
-</tr>
-<tr>
-<td><strong>Username</strong></td>
-<td>The SIP user, for example <code class="notranslate">andrei</code>.</td>
-</tr>
-<tr>
-<td><strong>Password</strong></td>
-<td>Stored only in the login Keychain, never in a file.</td>
-</tr>
-<tr>
-<td><strong>Enabled</strong></td>
-<td>Off stops registration and outgoing calls; the account stays in the pop-up, dimmed, and leaves the status bar. Settings and the Keychain item are kept.</td>
-</tr>
-</tbody>
-</table></div></markdown-accessiblity-table>
-<p dir="auto"><strong>Save</strong> stores the password in the Keychain and registers; the status beside the buttons updates live ("Not saved", "Registering…", "Registered").</p>
+<p dir="auto">Open the account editor from the first-launch screen (<strong>Add Account…</strong>), <strong>Settings › Accounts</strong> (<strong>+</strong>, <strong>Edit…</strong>, or double-click), or the account pop-up (<strong>Account Settings…</strong>, <code class="notranslate">⌘,</code>). Most setups only need <strong>Account name</strong>, <strong>SIP server</strong> (hostname or IP), <strong>Username</strong>, and <strong>Password</strong> (stored in the macOS login Keychain). Turning off <strong>Enabled</strong> suspends registration and calls while keeping the account's settings.</p>
+<p dir="auto">Click <strong>Test</strong> to run a temporary registration without saving; it reports server latency (<code class="notranslate">120 ms</code>), a rejection code (<code class="notranslate">401</code>, <code class="notranslate">403</code>), or a timeout. In <strong>Settings › Accounts</strong>, drag rows to set the display order used in the pop-up and status bar (a <strong>Filter accounts</strong> field appears at 8+ accounts), or click <strong>−</strong> to delete an account and its Keychain password while preserving call history.</p>
 <h2 dir="auto">The Advanced group</h2>
-<p dir="auto">Everything else is folded into a collapsed <strong>Advanced</strong> disclosure. It opens by itself when any of its values differs from the defaults, so you can see why an account behaves as it does.</p>
+<p dir="auto">The collapsed <strong>Advanced</strong> section expands automatically whenever any field differs from its default.</p>
 <markdown-accessiblity-table><div class="tablewrap"><table role="table">
 <thead>
 <tr>
-<th>Row</th>
-<th>Meaning</th>
+<th>Setting</th>
+<th>Purpose</th>
 <th>Default</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>Display name</strong></td>
-<td>"Shown to people you call." Caller ID sent to the remote party.</td>
+<td>Caller name sent in the <code class="notranslate">From</code> header on outgoing calls (since 26.3.3).</td>
 <td>empty</td>
 </tr>
 <tr>
 <td><strong>Auth username</strong></td>
-<td>"Only if different from the username." Used for digest authentication.</td>
+<td>Digest authentication login when different from <strong>Username</strong>.</td>
 <td>empty</td>
 </tr>
 <tr>
 <td><strong>Domain</strong></td>
-<td>"Empty uses the SIP server." Used to build SIP URIs from dial strings.</td>
+<td>Domain used to build SIP URIs (defaults to <strong>SIP server</strong> when empty).</td>
 <td>empty</td>
 </tr>
 <tr>
 <td><strong>Outgoing proxy</strong></td>
-<td>Route set, for example <code class="notranslate">sip:proxy.example.com;lr</code>.</td>
+<td>Signaling route, for example <code class="notranslate">sip:proxy.example.com;lr</code>.</td>
 <td>empty</td>
 </tr>
 <tr>
 <td><strong>Transport</strong></td>
-<td>UDP, TCP or TLS.</td>
-<td>UDP</td>
+<td><code class="notranslate">UDP</code>, <code class="notranslate">TCP</code>, or <code class="notranslate">TLS</code>.</td>
+<td><code class="notranslate">UDP</code></td>
+</tr>
+<tr>
+<td><strong>IP protocol</strong></td>
+<td><strong>Auto</strong>, <strong>IPv4 only</strong>, or <strong>IPv6 only</strong>.</td>
+<td>Auto</td>
 </tr>
 <tr>
 <td><strong>Media encryption (SRTP)</strong></td>
-<td>Disabled, Optional or Mandatory. SRTP is independent of the signalling transport.</td>
+<td><strong>Disabled</strong>, <strong>Optional</strong>, or <strong>Mandatory</strong> (independent of transport).</td>
 <td>Disabled</td>
 </tr>
 <tr>
 <td><strong>Registration expiry</strong></td>
-<td>60 to 3600 seconds.</td>
-<td>300</td>
+<td><code class="notranslate">REGISTER</code> refresh interval, 60–3600 s.</td>
+<td><code class="notranslate">300</code></td>
 </tr>
 <tr>
 <td><strong>Verify server certificate</strong></td>
-<td>TLS only. "Turn off only for a server with a self-signed certificate."</td>
+<td>Validates the TLS certificate chain against macOS system roots.</td>
 <td>on</td>
 </tr>
 <tr>
 <td><strong>Voicemail number</strong></td>
-<td>"Dialled from the menu bar and the status bar." Number or SIP URI that the voicemail items call, for example <code class="notranslate">*97</code>. In the Voicemail group.</td>
+<td>Number or URI (such as <code class="notranslate">*97</code>) dialed from the menu bar and status bar.</td>
 <td>empty</td>
 </tr>
 <tr>
 <td><strong>Voicemail indicator (MWI)</strong></td>
-<td>"Shows the number of new messages the server reports." Subscribes to the server's message-summary; new messages appear as an envelope badge in the status bar and as the Voicemail item in the menu bar (see <a href="incoming-calls.html">Incoming calls</a>). A server that pushes the indicator without a subscription is shown too.</td>
+<td>Subscribes to <code class="notranslate">message-summary</code> and accepts unsolicited MWI notices (<a href="incoming-calls.html">Incoming calls</a>).</td>
 <td>on</td>
 </tr>
 <tr>
 <td><strong>Register with server</strong></td>
-<td>Off keeps the account for <strong>outgoing calls only</strong>: it never registers, takes no incoming calls, and shows "Outgoing only" in Settings › Accounts.</td>
+<td>When off, sets the account to <strong>Outgoing only</strong> (skips <code class="notranslate">REGISTER</code> and incoming calls).</td>
 <td>on</td>
 </tr>
 <tr>
 <td><strong>Default for outgoing calls</strong></td>
-<td>Only one account is default; turning it on clears the previous one.</td>
-<td>on for the first account</td>
+<td>Assigns the primary outgoing account (clears the previous default).</td>
+<td>on for 1st</td>
 </tr>
 <tr>
 <td><strong>Publish my presence</strong></td>
-<td>"Lets contacts who watch you see Available / Away / DND."</td>
+<td>Publishes <strong>Available</strong>, <strong>Away</strong>, or <strong>Do Not Disturb</strong> to watchers.</td>
 <td>off</td>
 </tr>
 </tbody>
 </table></div></markdown-accessiblity-table>
-<p dir="auto">STUN, ICE, the local SIP port and keep-alive are not per account; they live in Settings › Network (see <a href="settings.html">Settings</a>).</p>
-<p dir="auto"><strong>Private servers do not use STUN.</strong> An account whose server is addressed by a private IP address (10.x, 172.16–31.x, 192.168.x or 100.64–127.x, such as an office PBX on the LAN or over a VPN) does not use the STUN server from Settings › Network. The first registration then carries the Mac's own address instead of the public one that STUN would find, because a server inside your network cannot be reached through that public address; the server does not have to correct it, and incoming calls also arrive from a server that does not rewrite it. Nothing to set: this applies on its own, from 26.2.</p>
-<h2 dir="auto">The Test button</h2>
-<p dir="auto"><strong>Test</strong> is enabled once SIP server, Username and Password are filled. It registers with a temporary account and shows the result inline:</p>
-<markdown-accessiblity-table><div class="tablewrap"><table role="table">
-<thead>
-<tr>
-<th>Result</th>
-<th>Text</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Success</td>
-<td>"Registered successfully (120 ms)"</td>
-</tr>
-<tr>
-<td>Rejected</td>
-<td>"Test failed: 401 Unauthorized" (or 403, …) with "The server rejected the username or password. Nothing was saved." and a <strong>Test Again</strong> button.</td>
-</tr>
-<tr>
-<td>No answer</td>
-<td>"Test failed: No response" with "The server did not answer in time. Nothing was saved."</td>
-</tr>
-</tbody>
-</table></div></markdown-accessiblity-table>
-<h2 dir="auto">Several accounts</h2>
-<p dir="auto">Settings › Accounts lists every account with a status dot, Name (a blue <strong>Default</strong> badge marks the default outgoing account), Address, Transport and Status. Drag rows to reorder; the order is used in the account pop-up and the status bar. With eight or more accounts a <strong>Filter accounts</strong> field narrows the list.</p>
-<p dir="auto"><strong>−</strong> removes the selected account after "Delete account “Office”?" — "Its password is removed from Keychain. Call history is kept."</p>
-<h2 dir="auto">Importing from MicroSIP</h2>
-<p dir="auto">Settings › Accounts › <strong>Import from MicroSIP…</strong> brings in the accounts and contacts of a MicroSIP installation. Nothing else of MicroSIP is read.</p>
-<ol dir="auto">
-<li><strong>Find MicroSIP.ini.</strong> On Windows, MicroSIP keeps it next to MicroSIP.exe or in <code class="notranslate">%APPDATA%\MicroSIP</code>. Copy the file to your Mac and choose it in the file picker.</li>
-<li><strong>Check the preview.</strong> A <strong>Contacts.xml</strong> in the same folder is used automatically; the <strong>Contacts file</strong> row lets you choose another file or <strong>Don't import contacts</strong>. The preview lists the accounts to import, the number of contacts, the <strong>Skipped</strong> items (already in MacroSIP, or listed twice in the file) and the <strong>Warnings</strong>. Nothing is written until you press <strong>Import</strong>; <strong>Cancel</strong> changes nothing.</li>
-<li><strong>Enter the passwords.</strong> Accounts are imported switched off. MicroSIP stores its passwords in a form MacroSIP cannot read, so type each password once to switch its account on. <strong>Enter Password…</strong> opens the first imported account in the editor. The others show "Needs password" in Settings › Accounts until a password is saved.</li>
-</ol>
-<p dir="auto">An account without a server in the file does not register, so it needs no password: it is imported as an outgoing-only account and can be switched on without one. An account with neither a server nor a domain is skipped, with a warning.</p>
-<p dir="auto">For scripts and administrators, the same import runs from the command line:</p>
-<pre class="notranslate"><code class="notranslate">/Applications/MacroSIP.app/Contents/MacOS/MacroSIP --import-microsip MicroSIP.ini [--contacts Contacts.xml] [--dry-run]
-</code></pre>
-<p dir="auto"><code class="notranslate">--dry-run</code> prints the report and writes nothing. The command adds the accounts (switched off, without passwords) and the contacts. It refuses to write while MacroSIP is running, so quit MacroSIP first. It exits with 0 when the import is done, 1 when it was refused or failed, and 2 when the arguments are wrong.</p>
-<h2 dir="auto">The account pop-up</h2>
-<p dir="auto">The button above the number field in the main window shows the outgoing account with its registration dot. Click it to open the pop-up:</p>
+<h2 dir="auto">IPv6, TLS 1.3, and STUN bypass</h2>
 <ul dir="auto">
-<li>One row per account: a checkmark on the chosen outgoing account, the dot, the name with the SIP address beneath ("<a href="mailto:andrei@pbx.example.com">andrei@pbx.example.com</a>"; a failing account shows "403 Forbidden · <a href="mailto:andrei@pbx.example.com">andrei@pbx.example.com</a>" in red), and a <strong>switch</strong> at the right.</li>
-<li>Clicking a name picks it as the outgoing account <strong>for the next call only</strong> and closes the menu. The initial value is the default outgoing account.</li>
-<li>The switch turns the account on or off without closing the menu. This is the same state as <strong>Enabled</strong> in the editor and "Disabled" in Settings › Accounts. A failing account is silenced in two clicks.</li>
-<li>With eight or more accounts a <strong>Search accounts</strong> field appears first, and enabled accounts are listed before disabled ones.</li>
-<li><strong>Account Settings…</strong> (⌘,) opens Settings at Accounts.</li>
+<li><strong>IPv6.</strong> <strong>Auto</strong> selects the address family from an IP literal or <code class="notranslate">getaddrinfo</code> order (starting with IPv4 when DNS SRV is enabled without an explicit port) and falls back to the other family on timeout. On network changes, MacroSIP re-evaluates the selection and unregisters the old binding first without interrupting active calls. Tested on <code class="notranslate">loopback</code> only so far.</li>
+<li><strong>TLS 1.3 and PQC.</strong> Only TLS 1.2 and 1.3 are permitted (TLS 1.0/1.1 are disabled). In TLS 1.3, OpenSSL 3.5 offers the hybrid post-quantum group <code class="notranslate">X25519MLKEM768</code> by default and validates server certificates against the macOS system root bundle (<code class="notranslate">ca-roots.pem</code>). Disable <strong>Verify server certificate</strong> only for trusted self-signed servers.</li>
+<li><strong>STUN bypass.</strong> The STUN server from <strong>Settings › Network</strong> (<a href="settings.html">Settings</a>) is bypassed automatically for all IPv6 accounts and for private IPv4 servers when the registrar (and outgoing proxy, if set) is an IP literal in <code class="notranslate">10.0.0.0/8</code>, <code class="notranslate">172.16.0.0/12</code>, <code class="notranslate">192.168.0.0/16</code>, <code class="notranslate">100.64.0.0/10</code>, <code class="notranslate">127.0.0.0/8</code>, or <code class="notranslate">169.254.0.0/16</code>. Hostname-addressed servers continue to use STUN.</li>
 </ul>
+<h2 dir="auto">Importing from MicroSIP</h2>
+<p dir="auto"><strong>Settings › Accounts › Import from MicroSIP…</strong> reads <code class="notranslate">MicroSIP.ini</code> (up to 1 MB / 1,000 accounts; on Windows, stored next to <code class="notranslate">MicroSIP.exe</code> or in <code class="notranslate">%APPDATA%\MicroSIP</code>) and an adjacent <code class="notranslate">Contacts.xml</code> (up to 10 MB / 20,000 contacts; replaceable or optional), previewing duplicates and warnings before saving. Passwords cannot be decrypted from MicroSIP, so accounts are imported disabled with status <strong>Needs password</strong> (entries without a server become <strong>Outgoing only</strong> without a password; entries missing both server and domain are skipped).</p>
+<p dir="auto">Command-line import (quit MacroSIP first when writing to the default profile; passing a custom <code class="notranslate">--data-dir</code> leaves the running app untouched):</p>
+<div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate">/Applications/MacroSIP.app/Contents/MacOS/MacroSIP --import-microsip <span class="pl-k">&lt;</span>MicroSIP.ini<span class="pl-k">&gt;</span> [--contacts <span class="pl-k">&lt;</span>Contacts.xml<span class="pl-k">&gt;</span>] [--data-dir <span class="pl-k">&lt;</span>dir<span class="pl-k">&gt;</span>] [--dry-run]</pre></div>
+<p dir="auto"><code class="notranslate">--dry-run</code> prints the import report without writing files. Exit codes: <code class="notranslate">0</code> on success, <code class="notranslate">1</code> on error or if MacroSIP is running, <code class="notranslate">2</code> on invalid arguments.</p>
 <h2 dir="auto">Status bar and statuses</h2>
-<p dir="auto">The status bar at the bottom of the main window shows one item per enabled account, in account order. Click an item to open Settings › Accounts with that account selected. At the right end of the bar sit the envelope badge with the count of new voicemail messages (shown while any account reports waiting messages; a click dials the voicemail number, see <a href="incoming-calls.html">Incoming calls</a>), the Quick keys button and a gear button that opens Settings at the last used tab (tooltip "Settings…").</p>
+<p dir="auto">In the account pop-up above the dial field, clicking an account selects it <strong>for the next call only</strong>, while the switch on the right toggles it on or off in place (with 8+ accounts, a <strong>Search accounts</strong> box appears and enabled accounts sort first). The status bar at the bottom of the main window displays enabled accounts individually (1–3) or as a single summary from four upward (<code class="notranslate">4 of 6 online · 2 failed</code>), with the voicemail envelope badge (<a href="incoming-calls.html">Incoming calls</a>), Quick keys button (<a href="quick-keys.html">Quick keys</a>), and <strong>Settings</strong> gear on the right.</p>
 <markdown-accessiblity-table><div class="tablewrap"><table role="table">
 <thead>
 <tr>
-<th>Dot</th>
-<th>Status text</th>
+<th>Indicator</th>
+<th>Status</th>
 <th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>green</td>
-<td>account name, "Registered"</td>
-<td>REGISTER accepted.</td>
+<td>Green dot</td>
+<td><code class="notranslate">Registered</code></td>
+<td><code class="notranslate">REGISTER</code> accepted by the server.</td>
 </tr>
 <tr>
-<td>orange</td>
-<td>"Registering…"</td>
-<td>REGISTER sent, no final answer yet. Normal for a second or two.</td>
+<td>Orange dot</td>
+<td><code class="notranslate">Registering…</code></td>
+<td>Request sent, awaiting server reply.</td>
 </tr>
 <tr>
-<td>red</td>
-<td>"Office: 403"; Settings › Accounts shows "403 Forbidden — REGISTER rejected at 14:52. Check the username and password." with <strong>Retry</strong></td>
-<td>The server refused the registration. 403 and 401 almost always mean a wrong username, auth username or password.</td>
+<td>Orange dot</td>
+<td><code class="notranslate">retry in 8 s</code>, <code class="notranslate">Reconnecting…</code></td>
+<td>Transient failure (timeout, <code class="notranslate">5xx</code>, network drop); retries with backoff.</td>
 </tr>
 <tr>
-<td>orange</td>
-<td>"Office · retry in 8 s", "Office · retrying…", "Reconnecting…"</td>
-<td>A temporary failure (timeout, 5xx, lost connection); the engine retries with backoff.</td>
+<td>Red dot</td>
+<td><code class="notranslate">403</code>, <code class="notranslate">401</code>, etc.</td>
+<td>Server rejected registration (usually credentials); <strong>Settings</strong> offers <strong>Retry</strong>.</td>
 </tr>
 <tr>
-<td>grey, hollow</td>
-<td>account name in grey, "Outgoing only"</td>
-<td>Enabled, but <strong>Register with server</strong> is off.</td>
+<td>Hollow grey dot</td>
+<td><code class="notranslate">Outgoing only</code> / <code class="notranslate">Disabled</code></td>
+<td>Registration is off (<code class="notranslate">Disabled</code> appears in <strong>Settings</strong> only).</td>
 </tr>
 <tr>
-<td>grey, hollow</td>
-<td>"Disabled" (Settings only; the account leaves the status bar)</td>
-<td>Switched off.</td>
+<td>Orange dot</td>
+<td><code class="notranslate">Needs password</code></td>
+<td>Imported MicroSIP account awaiting a saved password (<strong>Settings</strong> only).</td>
 </tr>
 <tr>
-<td>orange</td>
-<td>"Needs password" (Settings only; imported from MicroSIP)</td>
-<td>Switched off until a password is saved.</td>
-</tr>
-<tr>
-<td>grey glyph</td>
-<td>"No network"</td>
-<td>The Mac has no network path; accounts come back by themselves.</td>
+<td>Grey icon</td>
+<td><code class="notranslate">No network</code></td>
+<td>No active network route; registration resumes automatically.</td>
 </tr>
 </tbody>
 </table></div></markdown-accessiblity-table>
-<p dir="auto">With one to three enabled accounts there is one item per account. From four on, the bar shows one summary, "4 of 6 online · 2 failed", red when any account failed, orange while some are still connecting, green otherwise; clicking it opens the account pop-up. "No accounts" appears when none exist, "All accounts off" when none is enabled.</p>
 <footer><a href="https://github.com/HSMM/MacroSIP">github.com/HSMM/MacroSIP</a> · © HSMM</footer>
 </main>
 </div>

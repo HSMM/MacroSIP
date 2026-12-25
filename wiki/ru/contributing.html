@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Asterisk и FreePBX: SMS через chan_dongle · Документация MacroSIP</title>
+<title>Участие · Документация MacroSIP</title>
 <meta name="description" content="Документация MacroSIP">
 <link rel="stylesheet" href="../wiki.css">
 <link rel="alternate" hreflang="en" href="../en/contributing.html">
@@ -13,54 +13,39 @@
 <body>
 <header><a class="brand" href="index.html">MacroSIP</a><div class="langs"><a href="../en/contributing.html" hreflang="en">English</a><a href="../ru/contributing.html" hreflang="ru" aria-current=true>Русский</a><a href="../zh/contributing.html" hreflang="zh-Hans">中文</a></div></header>
 <div class="layout">
-<nav aria-label="Содержание"><details><summary>Содержание</summary><div class="links"><ul><li><a href="index.html">Главная</a></li></ul><h2>Руководство пользователя</h2><ul><li><a href="installation.html">Установка</a></li><li><a href="accounts.html">Аккаунты</a></li><li><a href="calls.html">Звонки</a></li><li><a href="incoming-calls.html">Входящие звонки</a></li><li><a href="contacts-and-call-log.html">Контакты и журнал</a></li><li><a href="messages.html">Сообщения</a></li><li><a href="asterisk-and-freepbx-sms.html">Справочник</a></li><li><a href="directory.html">Быстрые клавиши</a></li><li><a href="quick-keys.html">Звук</a></li><li><a href="audio.html">Настройки</a></li><li><a href="settings.html">Строка меню</a></li><li><a href="menu-bar.html">Решение проблем</a></li></ul><h2>Для разработчиков</h2><ul><li><a href="troubleshooting.html">Устройство</a></li><li><a href="architecture.html">Сборка</a></li><li><a href="building.html">Тесты</a></li><li><a href="testing.html">Релизы</a></li><li><a href="releasing.html">Участие</a></li></ul><h2>Руководство пользователя</h2><ul><li><a href="contributing.html" aria-current=page>Asterisk и FreePBX SMS</a></li></ul></div></details></nav>
+<nav aria-label="Содержание"><details><summary>Содержание</summary><div class="links"><ul><li><a href="index.html">Главная</a></li></ul><h2>Руководство пользователя</h2><ul><li><a href="installation.html">Установка</a></li><li><a href="accounts.html">Аккаунты</a></li><li><a href="calls.html">Звонки</a></li><li><a href="incoming-calls.html">Входящие звонки</a></li><li><a href="contacts-and-call-log.html">Контакты и журнал</a></li><li><a href="messages.html">Сообщения</a></li><li><a href="asterisk-and-freepbx-sms.html">Asterisk и FreePBX SMS</a></li><li><a href="directory.html">Справочник</a></li><li><a href="quick-keys.html">Быстрые клавиши</a></li><li><a href="audio.html">Звук</a></li><li><a href="settings.html">Настройки</a></li><li><a href="menu-bar.html">Строка меню</a></li><li><a href="troubleshooting.html">Решение проблем</a></li></ul><h2>Для разработчиков</h2><ul><li><a href="architecture.html">Устройство</a></li><li><a href="building.html">Сборка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="releasing.html">Релизы</a></li><li><a href="contributing.html" aria-current=page>Участие</a></li></ul></div></details></nav>
 <main>
-<h1 dir="auto">Asterisk и FreePBX: SMS через chan_dongle</h1>
-<p dir="auto"><strong>Предупреждение.</strong> Этот рецепт составлен по документации Asterisk и chan_dongle и ещё не проверялся на живой АТС. Считайте его отправной точкой и при проверке следите за консолью Asterisk (<code class="notranslate">asterisk -rvvv</code>).</p>
-<h2 dir="auto">Как это работает</h2>
+<h1 dir="auto">Участие</h1>
+<p dir="auto">MacroSIP распространяется по лицензии GNU GPLv2 или новее (наследуется от PJSIP): все изменения принимаются на тех же условиях, а сторонний код должен быть совместим с GPLv2+. Ошибки и идеи обсуждаются в <a href="https://github.com/HSMM/MacroSIP/issues">GitHub Issues</a>. Перед началом работы сверьтесь с <code class="notranslate">docs/ROADMAP.md</code>, словарём терминов <code class="notranslate">docs/GLOSSARY.md</code>, заметками <code class="notranslate">docs/DEVELOPMENT.md</code> и архитектурными решениями <code class="notranslate">docs/adr/</code>.</p>
+<h2 dir="auto">Рабочий процесс</h2>
+<ul dir="auto">
+<li>Отправляйте изменения через pull request в <code class="notranslate">main</code>. Перед открытием PR локально выполните <code class="notranslate">swift build</code>, <code class="notranslate">scripts/test.sh</code>, <code class="notranslate">scripts/selftest-call.sh</code> и <code class="notranslate">scripts/check-strings.sh</code>; в CI должны пройти задания <code class="notranslate">build</code> (<code class="notranslate">arm64</code>) и <code class="notranslate">intel</code> (<code class="notranslate">x86_64</code>, <a href="testing.html">Тесты</a>).</li>
+<li>Пересмотр базовых решений и добавление новых зависимостей оформляются записью в <code class="notranslate">docs/adr/</code>.</li>
+<li>Сообщения коммитов пишутся на английском в настоящем времени без трейлеров: первая строка называет область и суть (<code class="notranslate">Engine: retry REGISTER with backoff after a transport error</code>), тело поясняет неочевидный контекст.</li>
+</ul>
+<h2 dir="auto">Правила кода</h2>
+<ul dir="auto">
+<li><strong>Swift 6 и конкурентность.</strong> <code class="notranslate">MacroSIPCore</code> изолирован от UI-фреймворков. Колбэки PJSIP выполняются на рабочих потоках библиотеки: переключайтесь на <code class="notranslate">@MainActor</code> перед обновлением состояния приложения и избегайте блокировки потока PJSIP ожиданием главного актора. Проверяйте <code class="notranslate">pj_status_t</code> у вызовов <code class="notranslate">pjsua_*</code> и оборачивайте сбои в <code class="notranslate">EngineError.pjsip</code> через <code class="notranslate">pj_strerror</code>.</li>
+<li><strong><code class="notranslate">@Local</code> вместо <code class="notranslate">@State</code>.</strong> Для сборки с одними Xcode Command Line Tools без макроплагина <code class="notranslate">SwiftUIMacros</code> локальное состояние SwiftUI хранится через <code class="notranslate">@Local</code> (<code class="notranslate">Sources/MacroSIPApp/Views/Components/Local.swift</code>).</li>
+<li><strong>Хранение и совместимость.</strong> Пароли и токены сохраняются только в связке ключей (<code class="notranslate">Storage/Keychain.swift</code>, <code class="notranslate">DirectoryCredentials</code>), остальные данные — в JSON. Новые поля <code class="notranslate">Codable</code>-структур подставляют значения по умолчанию при отсутствии ключа и проверяются в <code class="notranslate">SettingsCompatTests</code>.</li>
+<li><strong>Журналы и тесты.</strong> Логи пишите через категории <code class="notranslate">AppLog</code> (<code class="notranslate">Platform/AppLog.swift</code>). Новая логика движка покрывается тестами в <code class="notranslate">Tests/MacroSIPCoreTests/</code> на loopback или локальных заглушках (и шагом в <code class="notranslate">scripts/selftest-call.sh</code>, если меняется ход звонка), а новые экраны — сценарием в <code class="notranslate">DemoState.swift</code>.</li>
+</ul>
+<h2 dir="auto">Локализация</h2>
+<p dir="auto">Поставляются локали <code class="notranslate">en</code> и <code class="notranslate">ru</code>; все строки интерфейса проходят через <code class="notranslate">L</code> (<code class="notranslate">Sources/MacroSIPApp/Model/Strings.swift</code>):</p>
 <ol dir="auto">
-<li>Для входящей SMS chan_dongle запускает канал диалплана в контексте, указанном в <code class="notranslate">context=</code> файла <code class="notranslate">dongle.conf</code>, с номером <code class="notranslate">sms</code>. Номер отправителя лежит в <code class="notranslate">CALLERID(num)</code>, текст — в <code class="notranslate">${SMS}</code>.</li>
-<li>Диалплан превращает её в SIP MESSAGE командой <code class="notranslate">MessageSend</code> на PJSIP-endpoint (номер внутреннего).</li>
-<li>Asterisk отправляет MESSAGE на Contact, который зарегистрировал этот внутренний, тем же путём, что и INVITE. Поэтому сообщение доходит до MacroSIP, пока MacroSIP зарегистрирован под этим внутренним номером.</li>
-<li>Ответ из MacroSIP приходит на АТС как MESSAGE и попадает в <code class="notranslate">message_context</code> endpoint'а. Там диалплан либо пересылает его на другой внутренний, либо отправляет через модем командой <code class="notranslate">DongleSendSMS</code>.</li>
+<li>Добавьте свойство или метод в <code class="notranslate">L</code> с точечным ключом (для двух и более подстановок используйте <code class="notranslate">%1$@</code>, <code class="notranslate">%2$@</code>, <code class="notranslate">%lld</code>).</li>
+<li>Внесите переводы в <code class="notranslate">Resources/{en,ru}.lproj/Localizable.strings</code> либо формы множественного числа в <code class="notranslate">Localizable.stringsdict</code> (<code class="notranslate">one</code>/<code class="notranslate">other</code> для <code class="notranslate">en</code>, <code class="notranslate">one</code>/<code class="notranslate">few</code>/<code class="notranslate">many</code>/<code class="notranslate">other</code> для <code class="notranslate">ru</code>). Названия протоколов, кодеков, строки журнала и диагностика не переводятся.</li>
+<li>Запустите <code class="notranslate">scripts/check-strings.sh</code> (скрипт выполняется локально, вне <code class="notranslate">ci.yml</code>) и проверьте русскую вёрстку с <code class="notranslate">-AppleLanguages "(ru)"</code>.</li>
 </ol>
-<h2 dir="auto">FreePBX</h2>
-<p dir="auto">В FreePBX для этого нет графического интерфейса. Диалплан кладётся в <code class="notranslate">/etc/asterisk/extensions_custom.conf</code>, параметр endpoint'а — в <code class="notranslate">/etc/asterisk/pjsip.endpoint_custom_post.conf</code>, затем выполните <code class="notranslate">fwconsole reload</code>.</p>
-<h2 dir="auto">Конфигурация</h2>
-<pre class="notranslate"><code class="notranslate">; extensions_custom.conf
-; incoming SMS from the modem -&gt; extension 1001
-[from-dongle-sms]            ; the same name as context= in dongle.conf
-exten =&gt; sms,1,NoOp(SMS from ${CALLERID(num)}: ${SMS})
- same =&gt; n,Set(MESSAGE(body)=${SMS})
- same =&gt; n,MessageSend(pjsip:1001,${CALLERID(num)})
- same =&gt; n,Hangup()
-
-; messages from MacroSIP: to other extensions, or out through the modem
-[messages]
-exten =&gt; _XXXX,1,MessageSend(pjsip:${EXTEN},${MESSAGE(from)})
- same =&gt; n,Hangup()
-exten =&gt; _+X.,1,DongleSendSMS(dongle0,${EXTEN},${MESSAGE(body)})
- same =&gt; n,Hangup()
-</code></pre>
-<pre class="notranslate"><code class="notranslate">; pjsip.endpoint_custom_post.conf
-[1001](+)
-message_context=messages
-</code></pre>
-<p dir="auto">Замените <code class="notranslate">1001</code>, <code class="notranslate">dongle0</code> и шаблон номера на свои.</p>
-<h2 dir="auto">Что будет в MacroSIP</h2>
+<h2 dir="auto">Типовые расширения</h2>
 <ul dir="auto">
-<li>SMS появляется как сообщение от номера телефона. Сообщения должны быть включены в Настройки › Основные › Сообщения.</li>
-<li>Ответ уходит через тот же аккаунт.</li>
-<li><strong>Отправлено</strong> означает, что АТС приняла сообщение; остальное решают модем и оператор.</li>
-<li>Без <code class="notranslate">message_context</code> сообщение, отправленное из MacroSIP, попадает в обычный контекст внутреннего номера и, как правило, отклоняется. MacroSIP показывает <strong>Не отправлено</strong> с кодом SIP.</li>
+<li><strong>Настройка</strong> — добавьте поле с устойчивым <code class="notranslate">init(from:)</code> в структуру <code class="notranslate">AppSettings.swift</code> (+ тест в <code class="notranslate">SettingsCompatTests</code>), примените параметр в <code class="notranslate">AppModel+Engine.swift</code> (поля с перезапуском укажите в <code class="notranslate">NetworkSettings.needsRestart(from:)</code>), добавьте элемент во вкладку <code class="notranslate">Views/Settings/</code> и переводы в <code class="notranslate">L</code>.</li>
+<li><strong>Аудиокодек</strong> — включите <code class="notranslate">PJMEDIA_HAS_&lt;NAME&gt;_CODEC 1</code> в <code class="notranslate">third_party/pjsip/config_site.h</code> и запустите <code class="notranslate">scripts/build-pjsip.sh</code>; синхронизируйте <code class="notranslate">pjsipLibraries</code> в <code class="notranslate">Package.swift</code> с <code class="notranslate">third_party/pjsip/LINKFLAGS</code> (<code class="notranslate">rm -rf .build &amp;&amp; swift build</code>), добавьте идентификатор в <code class="notranslate">Engine.optionalCodecs</code> и <code class="notranslate">CodecCatalog</code> (<code class="notranslate">Views/Settings/CodecsPane.swift</code>) и напишите loopback-тест согласования (для свободных кодеков из дерева <code class="notranslate">pjproject</code>, кроме G.729).</li>
+<li><strong>Источник справочника</strong> — добавьте вариант в <code class="notranslate">DirectorySourceKind</code> и опциональное поле конфигурации в <code class="notranslate">DirectorySource</code> (<code class="notranslate">try?</code>), реализуйте <code class="notranslate">DirectoryProvider</code> (секреты через <code class="notranslate">DirectoryCredentials</code>), подключите его в <code class="notranslate">DirectoryService.defaultProvider</code>, покройте тестами <code class="notranslate">Directory*Tests</code> и добавьте поля в <code class="notranslate">Views/Directory/DirectorySourceSheet.swift</code>.</li>
+<li><strong>Сайт вики</strong> — публичная документация <code class="notranslate">https://hsmm.github.io/MacroSIP/wiki/</code> собирается из клона вики скриптом <code class="notranslate">scripts/build-wiki-site.py &lt;wiki-clone&gt; &lt;output-dir&gt;</code> по структуре списков на <code class="notranslate">Главная.md</code>, <code class="notranslate">Home.md</code> и <code class="notranslate">首页.md</code>.</li>
 </ul>
-<h2 dir="auto">Известные ограничения</h2>
-<ul dir="auto">
-<li>Если внутренний зарегистрирован с двух устройств, то, какое из них получит MESSAGE, зависит от версии Asterisk и настроек AOR. Проверьте это.</li>
-<li>Только простой текст.</li>
-<li>Длинные SMS не склеиваются.</li>
-</ul>
-<p dir="auto">См. также <a href="messages.html">Сообщения</a> и <a href="menu-bar.html">Решение-проблем</a>.</p>
+<p dir="auto">См. также <a href="architecture.html">Устройство</a>, <a href="building.html">Сборка</a>, <a href="testing.html">Тесты</a>, <a href="releasing.html">Релизы</a>.</p>
+<p dir="auto">Другие страницы: <a href="index.html">Главная</a> · <a href="../en/index.html">Home</a> (English)</p>
 <footer><a href="https://github.com/HSMM/MacroSIP">github.com/HSMM/MacroSIP</a> · © HSMM</footer>
 </main>
 </div>

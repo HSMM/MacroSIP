@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Сборка · Документация MacroSIP</title>
+<title>Устройство · Документация MacroSIP</title>
 <meta name="description" content="Документация MacroSIP">
 <link rel="stylesheet" href="../wiki.css">
 <link rel="alternate" hreflang="en" href="../en/architecture.html">
@@ -13,190 +13,87 @@
 <body>
 <header><a class="brand" href="index.html">MacroSIP</a><div class="langs"><a href="../en/architecture.html" hreflang="en">English</a><a href="../ru/architecture.html" hreflang="ru" aria-current=true>Русский</a><a href="../zh/architecture.html" hreflang="zh-Hans">中文</a></div></header>
 <div class="layout">
-<nav aria-label="Содержание"><details><summary>Содержание</summary><div class="links"><ul><li><a href="index.html">Главная</a></li></ul><h2>Руководство пользователя</h2><ul><li><a href="installation.html">Установка</a></li><li><a href="accounts.html">Аккаунты</a></li><li><a href="calls.html">Звонки</a></li><li><a href="incoming-calls.html">Входящие звонки</a></li><li><a href="contacts-and-call-log.html">Контакты и журнал</a></li><li><a href="messages.html">Сообщения</a></li><li><a href="asterisk-and-freepbx-sms.html">Справочник</a></li><li><a href="directory.html">Быстрые клавиши</a></li><li><a href="quick-keys.html">Звук</a></li><li><a href="audio.html">Настройки</a></li><li><a href="settings.html">Строка меню</a></li><li><a href="menu-bar.html">Решение проблем</a></li></ul><h2>Для разработчиков</h2><ul><li><a href="troubleshooting.html">Устройство</a></li><li><a href="architecture.html" aria-current=page>Сборка</a></li><li><a href="building.html">Тесты</a></li><li><a href="testing.html">Релизы</a></li><li><a href="releasing.html">Участие</a></li></ul><h2>Руководство пользователя</h2><ul><li><a href="contributing.html">Asterisk и FreePBX SMS</a></li></ul></div></details></nav>
+<nav aria-label="Содержание"><details><summary>Содержание</summary><div class="links"><ul><li><a href="index.html">Главная</a></li></ul><h2>Руководство пользователя</h2><ul><li><a href="installation.html">Установка</a></li><li><a href="accounts.html">Аккаунты</a></li><li><a href="calls.html">Звонки</a></li><li><a href="incoming-calls.html">Входящие звонки</a></li><li><a href="contacts-and-call-log.html">Контакты и журнал</a></li><li><a href="messages.html">Сообщения</a></li><li><a href="asterisk-and-freepbx-sms.html">Asterisk и FreePBX SMS</a></li><li><a href="directory.html">Справочник</a></li><li><a href="quick-keys.html">Быстрые клавиши</a></li><li><a href="audio.html">Звук</a></li><li><a href="settings.html">Настройки</a></li><li><a href="menu-bar.html">Строка меню</a></li><li><a href="troubleshooting.html">Решение проблем</a></li></ul><h2>Для разработчиков</h2><ul><li><a href="architecture.html" aria-current=page>Устройство</a></li><li><a href="building.html">Сборка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="releasing.html">Релизы</a></li><li><a href="contributing.html">Участие</a></li></ul></div></details></nav>
 <main>
-<h1 dir="auto">Сборка</h1>
-<p dir="auto">MacroSIP собирается одним SwiftPM и Xcode Command Line Tools. Проекта Xcode нет, Homebrew не участвует: OpenSSL и Opus компилируются из зафиксированных исходных архивов вместе с PJSIP. Подробности — в <code class="notranslate">scripts/README-build.md</code>, <code class="notranslate">scripts/build-pjsip.sh</code>, <code class="notranslate">scripts/make-app.sh</code> и ADR 0012.</p>
-<h2 dir="auto">Требования</h2>
-<ul dir="auto">
-<li>macOS 14 или новее на Mac с <strong>Apple Silicon</strong>. Хост сборки должен быть arm64: половина x86_64 универсальной сборки кросс-компилируется на той же машине, и <code class="notranslate">build-pjsip.sh</code> останавливается на хосте Intel.</li>
-<li>Xcode Command Line Tools (<code class="notranslate">xcode-select --install</code>). Полный Xcode не нужен; если он установлен, он открывает <code class="notranslate">Package.swift</code> напрямую.</li>
-<li>Доступ по сети к github.com и downloads.xiph.org при первом запуске (архивы затем кэшируются).</li>
-<li>Необязательно: Rosetta 2 (<code class="notranslate">softwareupdate --install-rosetta --agree-to-license</code>), чтобы запускать срез x86_64 на Apple Silicon.</li>
-</ul>
-<h2 dir="auto">Шаг 1: <code class="notranslate">scripts/build-pjsip.sh</code></h2>
-<div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate">scripts/build-pjsip.sh            <span class="pl-c"><span class="pl-c">#</span> first run about 5 minutes on an 8-core M-series Mac, then seconds</span>
-scripts/build-pjsip.sh --clean    <span class="pl-c"><span class="pl-c">#</span> remove every output except the downloads and rebuild</span>
-JOBS=4 scripts/build-pjsip.sh     <span class="pl-c"><span class="pl-c">#</span> limit parallelism</span>
-KEEP_BUILD=1 scripts/build-pjsip.sh   <span class="pl-c"><span class="pl-c">#</span> keep the source trees under third_party/build</span></pre></div>
-<p dir="auto">Скрипт собирает для arm64 (нативно) и x86_64 (<code class="notranslate">--host=x86_64-apple-darwin</code>) с <code class="notranslate">-mmacosx-version-min=14.0</code>:</p>
+<h1 dir="auto">Устройство</h1>
+<p dir="auto">MacroSIP — единый пакет SwiftPM (<code class="notranslate">Package.swift</code>, <code class="notranslate">swift-tools-version: 6.0</code>, Swift 6, macOS 14+). Код на Swift обращается к PJSIP только через C-таргет <code class="notranslate">CPJSUA</code>, а <code class="notranslate">MacroSIPApp</code> работает исключительно поверх <code class="notranslate">MacroSIPCore</code>.</p>
+<pre class="notranslate"><code class="notranslate">+----------------------------------------------------------------------+
+|  MacroSIPApp  (SwiftUI + AppKit, Sparkle 2.7.3)                      |
+|  AppModel · Views (@Local) · Platform (HID, Hotkeys, Menu) · Mocks   |
++----------------------------------------------------------------------+
+|  MacroSIPCore  (Swift 6, без UI-импортов)                            |
+|  Engine actor · Models · Storage &amp; Keychain · Recording · Directory  |
++-----------------------------------+----------------------------------+
+|  CPJSUA  (C-прослойка к pjsua)    |  CLDAP  (C-прослойка к libldap)  |
++-----------------------------------+----------------------------------+
+|  PJSIP 2.17 + OpenSSL 3.5.9 + Opus 1.6.1 |  libldap из macOS SDK     |
+|  универсальные статические архивы        |                           |
++-----------------------------------+----------------------------------+
+   macrosip-cli -&gt; MacroSIPCore      pjsip-smoke -&gt; CPJSUA
+   MacroSIPCoreTests -&gt; MacroSIPCore
+</code></pre>
+<h2 dir="auto">Таргеты пакета</h2>
 <markdown-accessiblity-table><div class="tablewrap"><table role="table">
 <thead>
 <tr>
-<th>Компонент</th>
-<th>Версия</th>
-<th>Параметры</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>OpenSSL</td>
-<td>3.5.9 (LTS)</td>
-<td><code class="notranslate">no-shared no-module no-tests</code>, только <code class="notranslate">build_libs</code> и <code class="notranslate">install_dev</code>; <code class="notranslate">darwin64-arm64-cc</code> / <code class="notranslate">darwin64-x86_64-cc</code></td>
-</tr>
-<tr>
-<td>Opus</td>
-<td>1.6.1</td>
-<td><code class="notranslate">--disable-shared --enable-static --disable-doc --disable-extra-programs</code></td>
-</tr>
-<tr>
-<td>pjproject</td>
-<td>2.17</td>
-<td><code class="notranslate">third_party/pjsip/config_site.h</code> устанавливается до configure; <code class="notranslate">--disable-shared --disable-pjsua2 --disable-video --disable-darwin-ssl --disable-speex-aec</code>, без L16, AMR, SILK, bcg729 (G.729) и Lyra; <code class="notranslate">--with-ssl</code> и <code class="notranslate">--with-opus</code> указывают на <code class="notranslate">third_party/deps/&lt;arch&gt;</code></td>
-</tr>
-</tbody>
-</table></div></markdown-accessiblity-table>
-<p dir="auto">Каждый архив сверяется с SHA-256, зафиксированным в начале скрипта. <code class="notranslate">--disable-darwin-ssl</code> важен: иначе configure предпочёл бы устаревший SecureTransport вместо OpenSSL. Скрипт проверяет журнал configure (OpenSSL и Opus найдены, кодеки G.722.1, GSM, iLBC и Speex не отключены), проверяет архитектуру и <code class="notranslate">minos</code> каждого архива и <code class="notranslate">pjsua</code> и завершается с ошибкой, если <code class="notranslate">pjsua</code> линкует что-либо из <code class="notranslate">/opt/homebrew</code>.</p>
-<p dir="auto"><code class="notranslate">config_site.h</code> включает IPv6, SRTP (SDES, без DTLS), эхоподавитель WebRTC, TLS, кэширование заголовка авторизации, <code class="notranslate">PJSUA_MAX_CALLS</code> 8 и кодеки Opus, G.711, G.722, G.722.1, GSM, iLBC и Speex (G.722.1, GSM, iLBC и Speex остаются выключенными в движке, пока пользователь их не включит; как добавить кодек, см. <a href="releasing.html">Участие</a>). Видео выключено.</p>
-<p dir="auto">Результаты по архитектурам объединяются через <code class="notranslate">lipo</code>. Заголовки, различающиеся между архитектурами (<code class="notranslate">pj/compat/m_auto.h</code>, <code class="notranslate">os_auto.h</code>, куда configure записывает имя машины), становятся одним файлом с ветками <code class="notranslate">#if defined(__aarch64__)</code> / <code class="notranslate">#elif defined(__x86_64__)</code>. Имена библиотек теряют суффикс host-triple (<code class="notranslate">libpj-aarch64-apple-darwin27.2.0.a</code> становится <code class="notranslate">libpj.a</code>), так что оба среза называются одинаково и флаги линковки переживают обновления macOS.</p>
-<p dir="auto">Структура вывода в <code class="notranslate">third_party/</code> (всё игнорируется git, кроме <code class="notranslate">pjsip/config_site.h</code>):</p>
-<markdown-accessiblity-table><div class="tablewrap"><table role="table">
-<thead>
-<tr>
+<th>Таргет</th>
 <th>Путь</th>
-<th>Содержимое</th>
+<th>Назначение</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code class="notranslate">downloads/</code></td>
-<td>проверенные архивы, сохраняются при <code class="notranslate">--clean</code></td>
+<td><code class="notranslate">CPJSUA</code></td>
+<td><code class="notranslate">Sources/CPJSUA</code></td>
+<td>Заголовок <code class="notranslate">CPJSUA.h</code> (<code class="notranslate">PJ_AUTOCONF=1</code>, <code class="notranslate">pjsua.h</code>) и <code class="notranslate">shim.c</code> (регистрация потоков, закрытие рекордера с ожиданием, порты тонов и усиления, <code class="notranslate">ToneOutput</code>, DTMF, смена IP и DNS). Линкует архивы PJSIP (<code class="notranslate">pjsipLibraries</code>, синхронно с <code class="notranslate">third_party/pjsip/LINKFLAGS</code>) и <code class="notranslate">third_party/deps/universal/lib/{libopus.a,libssl.a,libcrypto.a}</code>.</td>
 </tr>
 <tr>
-<td><code class="notranslate">deps/&lt;arch&gt;/{include,lib}</code></td>
-<td>OpenSSL и Opus для одной архитектуры</td>
+<td><code class="notranslate">CLDAP</code></td>
+<td><code class="notranslate">Sources/CLDAP</code></td>
+<td>Обёртка с непрозрачным дескриптором над системной <code class="notranslate">libldap</code> из macOS SDK.</td>
 </tr>
 <tr>
-<td><code class="notranslate">deps/universal/lib</code></td>
-<td><code class="notranslate">libssl.a</code>, <code class="notranslate">libcrypto.a</code>, <code class="notranslate">libopus.a</code>, линкуются из <code class="notranslate">Package.swift</code></td>
+<td><code class="notranslate">MacroSIPCore</code></td>
+<td><code class="notranslate">Sources/MacroSIPCore</code></td>
+<td>Актор <code class="notranslate">Engine</code>, модели, JSON-хранилища и связка ключей, конвертация записей, служба справочника, <code class="notranslate">Product.swift</code>.</td>
 </tr>
 <tr>
-<td><code class="notranslate">pjsip/arch/&lt;arch&gt;/</code></td>
-<td>заголовки, библиотеки PJSIP и <code class="notranslate">pjsua</code> для одной архитектуры</td>
+<td><code class="notranslate">MacroSIPApp</code></td>
+<td><code class="notranslate">Sources/MacroSIPApp</code></td>
+<td>Приложение: <code class="notranslate">AppModel</code>, <code class="notranslate">Views/</code> (с обёрткой <code class="notranslate">@Local</code> вместо <code class="notranslate">@State</code>), <code class="notranslate">Platform/</code>, <code class="notranslate">MockEngine</code>/<code class="notranslate">MockDirectory</code> и <code class="notranslate">{en,ru}.lproj</code>. Зависит от бинарного XCFramework <code class="notranslate">Sparkle 2.7.3</code>.</td>
 </tr>
 <tr>
-<td><code class="notranslate">pjsip/include/</code>, <code class="notranslate">pjsip/lib/</code></td>
-<td>объединённые заголовки и универсальные архивы</td>
+<td><code class="notranslate">macrosip-cli</code></td>
+<td><code class="notranslate">Sources/macrosip-cli</code></td>
+<td>Консольный клиент поверх <code class="notranslate">MacroSIPCore</code>: отладка с АТС, <code class="notranslate">--import-microsip</code> и <code class="notranslate">--selftest</code> со встроенным UDP-регистратором <code class="notranslate">SIPStub</code>.</td>
 </tr>
 <tr>
-<td><code class="notranslate">pjsip/bin/pjsua</code></td>
-<td>универсальный CLI <code class="notranslate">pjsua</code>, второй телефон в самопроверке</td>
+<td><code class="notranslate">pjsip-smoke</code></td>
+<td><code class="notranslate">Sources/pjsip-smoke</code></td>
+<td>Дымовая проверка статической линковки: инициализирует <code class="notranslate">pjsua</code>, выводит версию, кодеки и аудиоустройства.</td>
 </tr>
 <tr>
-<td><code class="notranslate">pjsip/LINKFLAGS</code>, <code class="notranslate">pjsip/CFLAGS</code></td>
-<td>флаги, нужные потребителю; <code class="notranslate">pjsipLibraries</code> в <code class="notranslate">Package.swift</code> повторяет <code class="notranslate">LINKFLAGS</code></td>
-</tr>
-<tr>
-<td><code class="notranslate">build/</code>, <code class="notranslate">build-logs/&lt;arch&gt;/</code></td>
-<td>деревья исходников (удаляются, если не задан <code class="notranslate">KEEP_BUILD=1</code>) и полные журналы configure/make</td>
+<td><code class="notranslate">MacroSIPCoreTests</code></td>
+<td><code class="notranslate">Tests/MacroSIPCoreTests</code></td>
+<td>Тестовые наборы на Swift Testing (<a href="testing.html">Тесты</a>).</td>
 </tr>
 </tbody>
 </table></div></markdown-accessiblity-table>
-<p dir="auto"><strong>Кэширование.</strong> Каждый компонент записывает штамп со своим рецептом (версии, контрольные суммы, флаги, SHA-256 файла <code class="notranslate">config_site.h</code>, штампы, с которыми он собирался). Запуск пропускает каждый компонент с совпадающим штампом и пересобирает остальные из свежераспакованного дерева. После правки <code class="notranslate">config_site.h</code> перезапустите скрипт: PJSIP пересобирается для обеих архитектур (2–5 минут), а OpenSSL и Opus остаются. CI кэширует <code class="notranslate">third_party/pjsip</code> и <code class="notranslate">third_party/deps</code> с ключом по скрипту и <code class="notranslate">config_site.h</code>, так что при попадании в кэш шаг ничего не делает. Чтобы обновить компонент, измените его версию и контрольную сумму в скрипте и перезапустите.</p>
-<h2 dir="auto">Шаг 2: <code class="notranslate">swift build</code></h2>
-<div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate">swift build                         <span class="pl-c"><span class="pl-c">#</span> debug, native architecture</span>
-swift build -c release              <span class="pl-c"><span class="pl-c">#</span> release, native architecture</span>
-swift build --arch arm64 --arch x86_64 -c release   <span class="pl-c"><span class="pl-c">#</span> universal (what make-app.sh release runs)</span>
-.build/release/pjsip-smoke          <span class="pl-c"><span class="pl-c">#</span> prints PJSIP version, codecs and audio devices; exits 0</span></pre></div>
-<p dir="auto"><code class="notranslate">Package.swift</code> линкует архивы абсолютными флагами <code class="notranslate">-L</code>/<code class="notranslate">-l</code> (<code class="notranslate">Context.packageDirectory</code>), добавляет <code class="notranslate">-lc++</code>, потому что libwebrtc содержит C++, и даёт каждому Swift-таргету, импортирующему <code class="notranslate">CPJSUA</code>, путь к заголовкам через <code class="notranslate">swiftSettings: pjsipSwiftSettings</code> (<code class="notranslate">-Xcc -I</code>). Таргет приложения получает rpath <code class="notranslate">@executable_path/../Frameworks</code> для Sparkle. Универсальные сборки кладут продукты в <code class="notranslate">.build/out/Products/&lt;Config&gt;</code>, а не в <code class="notranslate">.build/&lt;config&gt;</code>; путь можно узнать через <code class="notranslate">swift build ... --show-bin-path</code>. SwiftPM не отслеживает предсобранные архивы, поэтому после пересборки PJSIP выполните <code class="notranslate">rm -rf .build</code>, если изменение как будто не применяется.</p>
-<h2 dir="auto">Шаг 3: <code class="notranslate">scripts/make-app.sh</code></h2>
-<div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate">scripts/make-app.sh                 <span class="pl-c"><span class="pl-c">#</span> release: universal dist/MacroSIP.app (default)</span>
-scripts/make-app.sh debug           <span class="pl-c"><span class="pl-c">#</span> debug: native only, faster; the only build that accepts demo options</span>
-ARCHS=arm64 scripts/make-app.sh     <span class="pl-c"><span class="pl-c">#</span> single-architecture release</span></pre></div>
-<p dir="auto">Скрипт выполняет <code class="notranslate">swift build --product MacroSIPApp</code> (универсально для release, нативно для debug), проверяет срезы через <code class="notranslate">lipo</code> и собирает <code class="notranslate">dist/MacroSIP.app</code>: бинарник, <code class="notranslate">Sparkle.framework</code> в <code class="notranslate">Contents/Frameworks</code>, строки <code class="notranslate">en.lproj</code> и <code class="notranslate">ru.lproj</code> и <code class="notranslate">InfoPlist.strings</code> в <code class="notranslate">Contents/Resources</code>, <code class="notranslate">packaging/AppIcon.icns</code> и сгенерированный <code class="notranslate">Info.plist</code> с bundle id <code class="notranslate">com.hsmm.macrosip</code>, URL-схемами <code class="notranslate">sip</code>/<code class="notranslate">sips</code>/<code class="notranslate">tel</code>, ключами Sparkle (<code class="notranslate">SUFeedURL</code>, <code class="notranslate">SUPublicEDKey</code>, ежедневная проверка) и версией. <code class="notranslate">CFBundleShortVersionString</code> — ближайший тег git (<code class="notranslate">git describe --tags --abbrev=0</code>; до первого тега — <code class="notranslate">Product.version</code>), <code class="notranslate">CFBundleVersion</code> — число коммитов. Скрипт убирает все rpath, кроме <code class="notranslate">/usr/lib/swift</code> и <code class="notranslate">@executable_path/../Frameworks</code>, и завершается с ошибкой, если бинарнику нужна другая библиотека через <code class="notranslate">@rpath</code>.</p>
-<p dir="auto">Подпись ad hoc (<code class="notranslate">-</code>) с hardened runtime, изнутри наружу, как описано в документации Sparkle: службы XPC, <code class="notranslate">Autoupdate</code>, <code class="notranslate">Updater.app</code>, фреймворк, затем приложение с <code class="notranslate">packaging/Entitlements.plist</code>; <code class="notranslate">codesign --verify --deep --strict</code> должен проходить. Entitlements дают доступ к микрофону и Контактам и отключают проверку библиотек, без чего подпись ad hoc не может загрузить встроенный фреймворк (ADR 0013).</p>
-<p dir="auto"><strong>Debug</strong>-приложение принимает <code class="notranslate">--mock-engine</code>, <code class="notranslate">--demo-state</code>, <code class="notranslate">--data-dir</code>, <code class="notranslate">--snapshot</code> и <code class="notranslate">--appearance</code> (см. <a href="building.html">Тесты</a>); <strong>release</strong>-приложение их игнорирует и запускает настоящее приложение на настоящих данных, включая запрос к связке ключей. Все сборки принимают <code class="notranslate">--log-level 0-6</code> (или <code class="notranslate">MACROSIP_LOG_LEVEL</code>) для подробности PJSIP.</p>
-<h2 dir="auto">Другие скрипты</h2>
-<markdown-accessiblity-table><div class="tablewrap"><table role="table">
-<thead>
-<tr>
-<th>Скрипт</th>
-<th>Что делает</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code class="notranslate">scripts/make-dmg.sh [debug|release]</code></td>
-<td>запускает <code class="notranslate">make-app.sh</code>, кладёт приложение рядом с символической ссылкой на Applications и пишет <code class="notranslate">dist/MacroSIP-&lt;version&gt;.dmg</code> (HFS+, UDZO, том «MacroSIP»), печатает его SHA-256</td>
-</tr>
-<tr>
-<td><code class="notranslate">swift scripts/make-icon.swift</code></td>
-<td>рисует иконку (первоисточник <code class="notranslate">packaging/AppIcon.svg</code>: клавиатура набора, нажатые клавиши которой образуют букву M на зелёном градиенте) средствами CoreGraphics в iconset и запускает <code class="notranslate">iconutil</code>, чтобы получить <code class="notranslate">packaging/AppIcon.icns</code>; перезапускайте после изменения рисунка</td>
-</tr>
-<tr>
-<td><code class="notranslate">scripts/make-appcast.sh</code>, <code class="notranslate">scripts/publish-appcast.sh</code>, <code class="notranslate">scripts/update-cask.sh</code></td>
-<td>инструменты выпуска, см. <a href="testing.html">Релизы</a></td>
-</tr>
-<tr>
-<td><code class="notranslate">scripts/test.sh</code>, <code class="notranslate">scripts/selftest-call.sh</code>, <code class="notranslate">scripts/check-strings.sh</code></td>
-<td>см. <a href="building.html">Тесты</a></td>
-</tr>
-</tbody>
-</table></div></markdown-accessiblity-table>
-<h2 dir="auto">Универсальная сборка (ADR 0012)</h2>
-<p dir="auto">Одно приложение и один DMG обслуживают Apple Silicon и Intel. Release-сборки приложения универсальные, debug-сборки нативные. Opus и OpenSSL линкуются как статические архивы из <code class="notranslate">third_party/deps/universal/lib</code>, никогда через <code class="notranslate">.linkedLibrary</code> или из Homebrew, так что у приложения нет зависимостей от dylib вне системы (архивы Homebrew были бы только arm64 и собраны под macOS хоста). Срез Intel проверяется на Apple Silicon командой <code class="notranslate">SELFTEST_ARCH=x86_64 scripts/selftest-call.sh</code> под Rosetta 2. Поддержка Intel закончится, когда её прекратят инструменты Apple или Intel-раннеры GitHub.</p>
-<h2 dir="auto">Типичные проблемы</h2>
-<markdown-accessiblity-table><div class="tablewrap"><table role="table">
-<thead>
-<tr>
-<th>Симптом</th>
-<th>Причина и решение</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code class="notranslate">Apple Silicon (arm64) host required</code></td>
-<td><code class="notranslate">build-pjsip.sh</code> кросс-компилирует x86_64 и работает только на arm64. На Mac с Intel возьмите универсальные библиотеки из артефакта CI (задание Intel в CI делает именно это).</td>
-</tr>
-<tr>
-<td><code class="notranslate">SHA-256 mismatch for ...</code></td>
-<td>повреждённая или переопубликованная загрузка; удалите файл в <code class="notranslate">third_party/downloads/</code>, чтобы скачать его снова, и проверьте зафиксированную контрольную сумму, если upstream изменил архив</td>
-</tr>
-<tr>
-<td><code class="notranslate">configure did not enable OpenSSL</code> / <code class="notranslate">Opus</code></td>
-<td>configure не увидел <code class="notranslate">third_party/deps/&lt;arch&gt;</code>; смотрите <code class="notranslate">third_party/build-logs/&lt;arch&gt;/pjsip-configure.log</code></td>
-</tr>
-<tr>
-<td><code class="notranslate">plugin for module SwiftUIMacros not found</code></td>
-<td><code class="notranslate">@State</code> нужен плагин макросов Xcode; используйте обёртку <code class="notranslate">@Local</code> из <code class="notranslate">Views/Components/Local.swift</code></td>
-</tr>
-<tr>
-<td><code class="notranslate">swift test</code> не находит макрос Testing</td>
-<td>запускайте <code class="notranslate">scripts/test.sh</code>, который передаёт путь к плагину</td>
-</tr>
-<tr>
-<td>после пересборки приложение всё ещё выполняет старый код PJSIP</td>
-<td>SwiftPM не видит, что архивы изменились: <code class="notranslate">rm -rf .build</code></td>
-</tr>
-<tr>
-<td><code class="notranslate">Sparkle.framework not found</code> в <code class="notranslate">make-app.sh</code></td>
-<td>сначала выполните <code class="notranslate">swift package resolve</code> или <code class="notranslate">swift build</code></td>
-</tr>
-<tr>
-<td>бинарнику нужны библиотеки <code class="notranslate">@rpath</code>, кроме Sparkle</td>
-<td>новая зависимость подключена динамически; ADR 0012 требует статических архивов</td>
-</tr>
-<tr>
-<td><code class="notranslate">PJSUA_INVALID_ID</code> не компилируется в Swift</td>
-<td>это константа C-перечисления: используйте <code class="notranslate">PJSUA_INVALID_ID.rawValue</code></td>
-</tr>
-<tr>
-<td><code class="notranslate">pjsua</code> x86_64 под Rosetta не отвечает сразу</td>
-<td>запуск Rosetta занимает несколько секунд; <code class="notranslate">selftest-call.sh</code> опрашивает до ~15 с</td>
-</tr>
-</tbody>
-</table></div></markdown-accessiblity-table>
-<p dir="auto">См. также <a href="troubleshooting.html">Устройство</a>, <a href="installation.html">Установка</a> об установке собранного DMG и <a href="menu-bar.html">Решение-проблем</a> о проблемах во время работы.</p>
+<h2 dir="auto">Движок (<code class="notranslate">MacroSIPCore</code>)</h2>
+<ul dir="auto">
+<li><strong>Потоки и события.</strong> <code class="notranslate">Engine</code> — <code class="notranslate">actor</code> на последовательной очереди <code class="notranslate">DispatchQueue("macrosip.engine")</code>; каждая точка входа вызывает <code class="notranslate">cpjsua_thread_register()</code> (thread-local <code class="notranslate">pj_thread_desc</code>), <code class="notranslate">pjsua_config.thread_cnt = 1</code>. C-колбэки <code class="notranslate">pjsua</code> отправляют неизменяемые значения <code class="notranslate">EngineEvent</code> через потокобезопасный <code class="notranslate">EngineBridge.shared</code> в <code class="notranslate">AsyncStream</code> <code class="notranslate">Engine.events</code> и сразу завершаются, планируя действия идемпотентными <code class="notranslate">Task</code> на акторе.</li>
+<li><strong>Звонки и медиа.</strong> Снимок <code class="notranslate">CallInfo</code> адресуется парой <code class="notranslate">CallID(slot, serial)</code> (слоты <code class="notranslate">pjsua</code> переиспользуются, серийные номера монотонны, устаревший ID бросает <code class="notranslate">.noSuchCall</code>). Коммутацию моста и рекордеров сводит <code class="notranslate">reconcileMedia()</code>. Пока доступ к микрофону имеет статус <code class="notranslate">.notDetermined</code>, мелодия вызова и проверка звука выводятся через однонаправленный <code class="notranslate">ToneOutput</code>. Правила отклонения и «Не беспокоить» из <code class="notranslate">CallOptions</code> вычисляются в <code class="notranslate">on_incoming_call</code> до <code class="notranslate">180 Ringing</code>, а <code class="notranslate">CANCEL</code> с RFC 3326 <code class="notranslate">Reason: SIP;cause=200</code> помечает вызов как принятый на другом устройстве.</li>
+<li><strong>Аккаунты, IPv6 и TLS.</strong> <code class="notranslate">AccountMapping</code> собирает <code class="notranslate">pjsua_acc_config</code> с паролями из связки ключей (выключенные аккаунты в <code class="notranslate">pjsua</code> не добавляются, <code class="notranslate">registerWithServer = false</code> работает только на исходящие). Поддерживается двойной стек IPv4/IPv6 (UDP6/TCP6/TLS6, выбор <code class="notranslate">ipProtocol</code> на аккаунт, обход STUN для IPv6 и частных сетей IPv4). TLS работает на OpenSSL 3.5 (TLS 1.3 и <code class="notranslate">X25519MLKEM768</code>, TLS 1.0/1.1 отключены): основной транспорт проверяет сервер по системным корням macOS (<code class="notranslate">ca-roots.pem</code>), второй обслуживает аккаунты без проверки.</li>
+<li><strong>Сеть, качество, статусы и сообщения.</strong> <code class="notranslate">NWPathMonitor</code> (<code class="notranslate">Engine+Network.swift</code>) при смене маршрута или пробуждении вызывает <code class="notranslate">pjsua_handle_ip_change</code> и обновляет звонки через <code class="notranslate">re-INVITE</code>; временные ошибки <code class="notranslate">REGISTER</code> повторяются через 2, 4, 8, 16, 32 и 60 с, а молчащие звонки проверяются внутридиалоговым <code class="notranslate">OPTIONS</code>. <code class="notranslate">CallQualityModel</code> каждые 2 с оценивает MOS (ITU-T G.107) по статистике RTCP (хорошо от 3,8, средне от 3,0). <code class="notranslate">PresenceRegistry</code> объединяет подписки контактов и быстрых клавиш по счётчику ссылок с повторным чтением при таймауте мьютекса PJSIP. По явному включению работают SIP <code class="notranslate">MESSAGE</code> (<code class="notranslate">maxMessageBytes = 2800</code>).</li>
+</ul>
+<h2 dir="auto">Приложение, хранение и справочник</h2>
+<p dir="auto"><code class="notranslate">AppModel</code> (<code class="notranslate">@MainActor @Observable</code>) управляет состоянием через протокол <code class="notranslate">SIPEngine</code> (<code class="notranslate">Engine</code> или <code class="notranslate">MockEngine</code>) и разделён на тематические расширения (<code class="notranslate">+Engine</code>, <code class="notranslate">+Accounts</code>, <code class="notranslate">+Calls</code>, <code class="notranslate">+LiveCalls</code>, <code class="notranslate">+Messages</code>, <code class="notranslate">+Directory</code>, <code class="notranslate">+QuickKeys</code>, <code class="notranslate">+Headset</code>, <code class="notranslate">+Hotkeys</code> и др.), а <code class="notranslate">RecordingCoordinator</code> перекодирует WAV в M4A. В <code class="notranslate">Platform/</code> лежат компоненты AppKit: строка меню (<code class="notranslate">StatusItemController</code>), окно входящего вызова, уведомления, кнопки и индикаторы USB HID (<code class="notranslate">HeadsetButtons</code>, по отдельным сервисам <code class="notranslate">IOHIDDevice</code> с дедупликацией по <code class="notranslate">IORegistryEntryID</code>), глобальные клавиши (<code class="notranslate">GlobalHotkeys</code> на Carbon <code class="notranslate">RegisterEventHotKey</code>), Sparkle и <code class="notranslate">AppLog</code>.</p>
+<ul dir="auto">
+<li><strong>Данные, секреты и журналы.</strong> В <code class="notranslate">~/Library/Application Support/MacroSIP/</code> атомарно через <code class="notranslate">JSONStore&lt;T&gt;</code> хранятся <code class="notranslate">accounts.json</code>, <code class="notranslate">contacts.json</code> (+ <code class="notranslate">photos/&lt;id&gt;.jpg</code>), <code class="notranslate">calllog.json</code>, <code class="notranslate">messages.json</code> и <code class="notranslate">settings.json</code> (включая быстрые клавиши <code class="notranslate">AppSettings.quickKeys</code>; <code class="notranslate">QuickKeyStore</code> в Core нужен только утилитам и тестам). Битый JSON переименовывается в <code class="notranslate">.broken-&lt;timestamp&gt;.json</code>. Пароли SIP лежат в связке ключей (<code class="notranslate">com.hsmm.macrosip</code>), секреты LDAP и OAuth-токены Google — в <code class="notranslate">DirectoryCredentials</code> (<code class="notranslate">com.hsmm.macrosip.google</code>). Записи пишутся в <code class="notranslate">~/Music/MacroSIP Recordings</code>, журнал <code class="notranslate">~/Library/Logs/MacroSIP/MacroSIP.log</code> (<code class="notranslate">MACROSIP_LOG_DIR</code>) ротируется на 3 файла по 2 МБ (по 8 МБ в отладке или на уровне ≥ 4).</li>
+<li><strong>Справочник и локализация.</strong> Актор <code class="notranslate">DirectoryService</code> (<code class="notranslate">MacroSIPCore/Directory/</code>, обёртка <code class="notranslate">LiveDirectory</code>) параллельно опрашивает <code class="notranslate">MacContactsProvider</code>, <code class="notranslate">LDAPDirectoryProvider</code>, <code class="notranslate">URLDirectoryProvider</code> (CSV/JSON) и <code class="notranslate">GoogleDirectoryProvider</code> (полная реализация People API и loopback-авторизации OAuth PKCE в <code class="notranslate">GoogleOAuth</code>, где <code class="notranslate">Configuration.clientID</code> по умолчанию пуст <code class="notranslate">""</code> до настройки клиента) с лимитом 3 с для поиска и 1 с для АОН; <code class="notranslate">DirectoryMerge</code> обновляет карточки по номеру. Поставляются локали <code class="notranslate">en</code> и <code class="notranslate">ru</code> на <code class="notranslate">Localizable.strings</code> и <code class="notranslate">Localizable.stringsdict</code> через <code class="notranslate">L</code> (<code class="notranslate">Model/Strings.swift</code>) и <code class="notranslate">packaging/InfoPlist/&lt;lang&gt;.lproj/InfoPlist.strings</code>.</li>
+</ul>
+<p dir="auto">Подробности — в <code class="notranslate">docs/ENGINE.md</code>, <code class="notranslate">docs/DIRECTORY.md</code>, <code class="notranslate">docs/DEVELOPMENT.md</code> и архитектурных записях <a href="https://github.com/HSMM/MacroSIP/tree/main/docs/adr"><code class="notranslate">docs/adr/</code></a> (<code class="notranslate">0001</code>–<code class="notranslate">0014</code>).</p>
+<p dir="auto">См. также <a href="building.html">Сборка</a>, <a href="testing.html">Тесты</a>, <a href="releasing.html">Релизы</a>, <a href="contributing.html">Участие</a>.</p>
 <p dir="auto">Другие страницы: <a href="index.html">Главная</a> · <a href="../en/index.html">Home</a> (English)</p>
 <footer><a href="https://github.com/HSMM/MacroSIP">github.com/HSMM/MacroSIP</a> · © HSMM</footer>
 </main>

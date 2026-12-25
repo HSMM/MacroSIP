@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Строка меню · Документация MacroSIP</title>
+<title>Настройки · Документация MacroSIP</title>
 <meta name="description" content="Документация MacroSIP">
 <link rel="stylesheet" href="../wiki.css">
 <link rel="alternate" hreflang="en" href="../en/settings.html">
@@ -13,145 +13,133 @@
 <body>
 <header><a class="brand" href="index.html">MacroSIP</a><div class="langs"><a href="../en/settings.html" hreflang="en">English</a><a href="../ru/settings.html" hreflang="ru" aria-current=true>Русский</a><a href="../zh/settings.html" hreflang="zh-Hans">中文</a></div></header>
 <div class="layout">
-<nav aria-label="Содержание"><details><summary>Содержание</summary><div class="links"><ul><li><a href="index.html">Главная</a></li></ul><h2>Руководство пользователя</h2><ul><li><a href="installation.html">Установка</a></li><li><a href="accounts.html">Аккаунты</a></li><li><a href="calls.html">Звонки</a></li><li><a href="incoming-calls.html">Входящие звонки</a></li><li><a href="contacts-and-call-log.html">Контакты и журнал</a></li><li><a href="messages.html">Сообщения</a></li><li><a href="asterisk-and-freepbx-sms.html">Справочник</a></li><li><a href="directory.html">Быстрые клавиши</a></li><li><a href="quick-keys.html">Звук</a></li><li><a href="audio.html">Настройки</a></li><li><a href="settings.html" aria-current=page>Строка меню</a></li><li><a href="menu-bar.html">Решение проблем</a></li></ul><h2>Для разработчиков</h2><ul><li><a href="troubleshooting.html">Устройство</a></li><li><a href="architecture.html">Сборка</a></li><li><a href="building.html">Тесты</a></li><li><a href="testing.html">Релизы</a></li><li><a href="releasing.html">Участие</a></li></ul><h2>Руководство пользователя</h2><ul><li><a href="contributing.html">Asterisk и FreePBX SMS</a></li></ul></div></details></nav>
+<nav aria-label="Содержание"><details><summary>Содержание</summary><div class="links"><ul><li><a href="index.html">Главная</a></li></ul><h2>Руководство пользователя</h2><ul><li><a href="installation.html">Установка</a></li><li><a href="accounts.html">Аккаунты</a></li><li><a href="calls.html">Звонки</a></li><li><a href="incoming-calls.html">Входящие звонки</a></li><li><a href="contacts-and-call-log.html">Контакты и журнал</a></li><li><a href="messages.html">Сообщения</a></li><li><a href="asterisk-and-freepbx-sms.html">Asterisk и FreePBX SMS</a></li><li><a href="directory.html">Справочник</a></li><li><a href="quick-keys.html">Быстрые клавиши</a></li><li><a href="audio.html">Звук</a></li><li><a href="settings.html" aria-current=page>Настройки</a></li><li><a href="menu-bar.html">Строка меню</a></li><li><a href="troubleshooting.html">Решение проблем</a></li></ul><h2>Для разработчиков</h2><ul><li><a href="architecture.html">Устройство</a></li><li><a href="building.html">Сборка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="releasing.html">Релизы</a></li><li><a href="contributing.html">Участие</a></li></ul></div></details></nav>
 <main>
-<h1 dir="auto">Строка меню</h1>
-<p dir="auto">MacroSIP держит значок в строке меню с первого запуска. Приложение продолжает работать с закрытым главным окном, поэтому именно по значку в строке меню вы видите состояние регистрации, отвечаете на вопрос «я пропустил звонок?» и быстро набираете номер.</p>
-<h2 dir="auto">Значок</h2>
-<p dir="auto">Монохромная трубка, которая следует оформлению строки меню:</p>
+<h1 dir="auto">Настройки</h1>
+<p dir="auto">Окно настроек открывается сочетанием <code class="notranslate">⌘,</code> из меню приложения, меню выбора аккаунта, значка в строке меню или кнопкой-шестерёнкой в строке состояния. Все изменения применяются сразу и сохраняются в <code class="notranslate">~/Library/Application Support/MacroSIP/settings.json</code> (рядом хранятся <code class="notranslate">accounts.json</code>, <code class="notranslate">contacts.json</code>, <code class="notranslate">calllog.json</code> и <code class="notranslate">messages.json</code>), а пароли записываются в связку ключей входа macOS (<code class="notranslate">com.hsmm.macrosip</code>).</p>
+<h2 dir="auto">Карта вкладок</h2>
 <markdown-accessiblity-table><div class="tablewrap"><table role="table">
 <thead>
 <tr>
-<th>Состояние</th>
-<th>Вид</th>
-<th>Когда</th>
+<th>Вкладка</th>
+<th>Что настраивается</th>
+<th>Подробнее</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Не в сети</td>
-<td>контурная трубка</td>
-<td>Ни один аккаунт не зарегистрирован или аккаунтов нет. Подсказка «Не в сети».</td>
+<td><strong>Основные</strong></td>
+<td>Автозапуск, поведение в строке меню и Dock, «Не беспокоить», SIP <code class="notranslate">MESSAGE</code>, язык, обновления, ссылки и диагностика.</td>
+<td>Ниже на этой странице</td>
 </tr>
 <tr>
-<td>Подключён</td>
-<td>заполненная трубка</td>
-<td>Зарегистрирован хотя бы один аккаунт.</td>
+<td><strong>Аккаунты</strong></td>
+<td>Учётные записи SIP, транспорт, SRTP, IPv6, голосовая почта и импорт из MicroSIP.</td>
+<td><a href="accounts.html">Аккаунты</a></td>
 </tr>
 <tr>
-<td>Разговор</td>
-<td>заполненная трубка с таймером звонка рядом, «04:12»</td>
-<td>Есть установленный звонок. Щелчок по значку выводит главное окно вперёд.</td>
+<td><strong>Звук</strong></td>
+<td>Микрофон, динамик, устройство для мелодии, кнопки гарнитуры HID, музыка на удержании, сигналы и эхоподавление.</td>
+<td><a href="audio.html">Звук</a></td>
 </tr>
 <tr>
-<td>Пропущенные</td>
-<td>красный бейдж со счётчиком на трубке</td>
-<td>Непросмотренные пропущенные звонки. Пока идёт звонок, приоритет у таймера; бейдж возвращается после звонка.</td>
+<td><strong>Сеть</strong></td>
+<td>STUN, ICE, локальный порт SIP, keep-alive, <code class="notranslate">rport</code>, диапазон портов RTP и DNS SRV.</td>
+<td>Ниже на этой странице</td>
 </tr>
 <tr>
-<td>Не беспокоить</td>
-<td>луна рядом с трубкой</td>
-<td>Включён режим «Не беспокоить».</td>
+<td><strong>Кодеки</strong></td>
+<td>Приоритет аудиокодеков в SDP и параметры Opus (FEC, DTX).</td>
+<td><a href="audio.html">Звук</a></td>
 </tr>
 <tr>
-<td>Нет сети</td>
-<td>контурная трубка, перечёркнутая; подсказка «MacroSIP · Нет сети»</td>
-<td>У Mac нет сетевого подключения.</td>
+<td><strong>Запись</strong></td>
+<td>Папка записей, автозапись разговоров в M4A, моно/стерео и предупреждающий сигнал в линии.</td>
+<td><a href="calls.html">Звонки</a></td>
+</tr>
+<tr>
+<td><strong>Звонки</strong></td>
+<td>Правила отклонения, второй вызов, способ передачи DTMF, глобальные горячие клавиши и автоответ.</td>
+<td><a href="calls.html">Звонки</a>, <a href="incoming-calls.html">Входящие-звонки</a></td>
+</tr>
+<tr>
+<td><strong>Быстрые клавиши</strong></td>
+<td>До 12 клавиш быстрого набора и BLF (<code class="notranslate">⌘1</code>–<code class="notranslate">⌘9</code>), боковая панель и код перехвата вызова.</td>
+<td><a href="quick-keys.html">Быстрые-клавиши</a></td>
+</tr>
+<tr>
+<td><strong>Справочник</strong></td>
+<td>Сортировка контактов, источники LDAP, CSV/JSON, Google и Контакты macOS, параметры живого поиска.</td>
+<td><a href="directory.html">Справочник</a>, <a href="contacts-and-call-log.html">Контакты-и-журнал</a></td>
 </tr>
 </tbody>
 </table></div></markdown-accessiblity-table>
-<p dir="auto">Бейдж пропущенных звонков сбрасывается, когда вы открываете вкладку «Журнал».</p>
-<h2 dir="auto">Меню</h2>
-<p dir="auto">Щелчок по значку открывает обычное меню, сверху вниз:</p>
+<h2 dir="auto">Основные</h2>
+<ul dir="auto">
+<li><strong>Запуск и окна.</strong> <strong>Запускать при входе в систему</strong> регистрирует MacroSIP в объектах входа macOS (<a href="installation.html">Установка</a>). <strong>Оставаться в строке меню после закрытия окна</strong> (вкл. по умолчанию) оставляет аккаунты на связи после закрытия главного окна, а <strong>Показывать значок в Dock</strong> скрывает или возвращает иконку в Dock при постоянном значке в строке меню (<a href="menu-bar.html">Строка-меню</a>).</li>
+<li><strong>Не беспокоить.</strong> Выключает приём вызовов постоянно или по таймеру (<strong>На 30 минут</strong>, <strong>На 1 час</strong>, <strong>До завтра 9:00</strong>) с показом оставшегося времени (<a href="incoming-calls.html">Входящие-звонки</a>).</li>
+<li><strong>Сообщения › Текстовые сообщения (SIP MESSAGE)</strong> (по умолчанию выкл.). Включает вкладку <strong>Сообщения</strong>, команду <strong>Написать сообщение</strong> и приём входящих сообщений; пока переключатель выключен, входящие <code class="notranslate">MESSAGE</code> отбрасываются (<a href="messages.html">Сообщения</a>).</li>
+<li><strong>Язык и обновления.</strong> В списке <strong>Язык</strong> доступны <strong>Системный</strong>, <strong>English</strong> и <strong>Русский</strong> (в поставку входят английская и русская локализации; смена вступает в силу после перезапуска). Группа <strong>Обновления</strong> управляет автоматической проверкой, тестовым каналом <strong>Включать предварительные версии</strong> и ручной проверкой (<a href="installation.html">Установка</a>).</li>
+<li><strong>Дополнительно</strong> (свёрнуто по умолчанию):
+<ul dir="auto">
+<li><strong>Ссылки</strong> — кнопка <strong>Назначить</strong> делает MacroSIP обработчиком ссылок <code class="notranslate">sip:</code>, <code class="notranslate">sips:</code> и <code class="notranslate">tel:</code> (предупреждение подскажет, какое приложение сейчас открывает <code class="notranslate">tel:</code>), а <strong>При открытии ссылки</strong> выбирает режим: спрашивать перед вызовом, звонить сразу или только подставлять номер в поле набора.</li>
+<li><strong>Устранение неполадок</strong> — <strong>Открыть папку</strong> журналов (<code class="notranslate">~/Library/Logs/MacroSIP</code>, три файла по 2 МБ или по 8 МБ в режиме отладки), <strong>Скопировать</strong> сводку диагностики без паролей, переключатель <strong>Режим отладки</strong> (блокируется, если уровень задан флагом запуска <code class="notranslate">--log-level</code>) и <strong>Создать архив…</strong> (ZIP с журналами, диагностикой и недавними отчётами о сбоях; содержит номера и адреса серверов без паролей, см. <a href="troubleshooting.html">Решение-проблем</a>).</li>
+</ul>
+</li>
+</ul>
+<h2 dir="auto">Сеть</h2>
 <markdown-accessiblity-table><div class="tablewrap"><table role="table">
 <thead>
 <tr>
-<th>Пункт</th>
-<th>Поведение</th>
+<th>Параметр</th>
+<th>По умолчанию</th>
+<th>Допустимые значения и поведение</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Строки аккаунтов, по одной на включённый аккаунт</td>
-<td>Точка состояния, название аккаунта и адрес. Аккаунт с ошибкой показан красным с текстом «Ошибка: 403 Forbidden». Щелчок открывает Настройки › Аккаунты с выбранным аккаунтом.</td>
+<td><strong>STUN-сервер</strong></td>
+<td><code class="notranslate">stun.l.google.com:19302</code></td>
+<td>Адрес и порт STUN (пусто — выкл.). Автоматически обходится для всех аккаунтов IPv6 и серверов с частным IPv4-литералом (<a href="accounts.html">Аккаунты</a>).</td>
 </tr>
 <tr>
-<td><strong>Голосовая почта: 2 новых</strong>, по одному на включённый аккаунт с номером голосовой почты</td>
-<td>Значок конверта, заполненный, пока есть сообщения. Щелчок звонит на номер голосовой почты аккаунта через этот аккаунт. Читается «Голосовая почта · Офис: 2 новых», если номер есть у нескольких аккаунтов; затемнён («Голосовая почта: 0 новых»), пока индикатор аккаунта сообщает, что сообщений нет. Требует <strong>Номер голосовой почты</strong> в редакторе аккаунта (<a href="accounts.html">Аккаунты</a>); число берётся из индикатора голосовой почты (MWI), см. <a href="incoming-calls.html">Входящие-звонки</a>.</td>
+<td><strong>Использовать ICE</strong></td>
+<td>выкл.</td>
+<td>Поиск сквозного маршрута RTP через NAT с использованием STUN-сервера выше.</td>
 </tr>
 <tr>
-<td>Быстрый набор: «Позвонить по номеру или имени…» с зелёной кнопкой звонка</td>
-<td>Введите номер или SIP URI и нажмите Return; звонок идёт через основной аккаунт для исходящих. Подсказки контактов есть только в главном окне.</td>
+<td><strong>Локальный порт SIP</strong></td>
+<td><code class="notranslate">0</code> (авто)</td>
+<td><code class="notranslate">0</code> (случайный свободный порт) или <code class="notranslate">1024–65535</code>. Транспорт и SRTP настраиваются отдельно в каждом аккаунте.</td>
 </tr>
 <tr>
-<td><strong>Недавние звонки</strong></td>
-<td>Последние пять записей со значком направления, именем или номером и временем; пропущенные красным. Щелчок перезванивает через аккаунт записи.</td>
+<td><strong>Интервал keep-alive</strong></td>
+<td><code class="notranslate">15</code> с</td>
+<td><code class="notranslate">0</code> (выкл.) или <code class="notranslate">5–600</code> с; удерживает привязку NAT открытой между регистрациями.</td>
 </tr>
 <tr>
-<td><strong>Не беспокоить ▸</strong></td>
-<td>Галочка, когда включено. Подменю: <strong>Выкл.</strong>, <strong>Вкл.</strong>, <strong>На 30 минут</strong>, <strong>На 1 час</strong>, <strong>До завтра 9:00</strong>. Пока идёт отсчёт, заголовок читается «Не беспокоить · 27 мин». Режим отклоняет звонки кодом 486 Busy Here и публикует статус «Не беспокоить».</td>
+<td><strong>Использовать rport</strong></td>
+<td>вкл.</td>
+<td>Добавляет параметр <code class="notranslate">rport</code>, чтобы сервер отвечал на фактический внешний IP-адрес и порт клиента.</td>
 </tr>
 <tr>
-<td><strong>Мой статус ▸</strong> «Доступен ›»</td>
-<td><strong>Доступен</strong>, <strong>Отошёл</strong>, <strong>Не беспокоить</strong>. Публикует ваш статус на каждом аккаунте с включённым <strong>Публиковать мой статус</strong>. Выбор «Не беспокоить» здесь также включает режим «Не беспокоить»; оба всегда согласованы.</td>
+<td><strong>Диапазон портов</strong> (RTP)</td>
+<td><code class="notranslate">4000</code>, <code class="notranslate">1000</code> портов (<code class="notranslate">4000–4999</code>)</td>
+<td>Начало и число портов в диапазоне <code class="notranslate">1024–65535</code> (минимум 8 портов; по два порта на каждый звонок).</td>
 </tr>
 <tr>
-<td><strong>Показать MacroSIP</strong> (⌘0)</td>
-<td>Выводит главное окно.</td>
+<td><strong>Использовать SRV-записи DNS</strong></td>
+<td>выкл.</td>
+<td>Автоматический поиск SIP-сервера по записям <code class="notranslate">SRV</code> с откатом на сам домен.</td>
 </tr>
 <tr>
-<td><strong>Настройки…</strong> (⌘,)</td>
-<td>Открывает Настройки.</td>
-</tr>
-<tr>
-<td><strong>Завершить MacroSIP</strong> (⌘Q)</td>
-<td>Завершает приложение. Во время звонка спрашивает «Завершить звонок и выйти?».</td>
+<td><strong>DNS-сервер</strong></td>
+<td>пусто (системные)</td>
+<td>До 4 адресов DNS-серверов (поле активно при включённом поиске <code class="notranslate">SRV</code>).</td>
 </tr>
 </tbody>
 </table></div></markdown-accessiblity-table>
-<p dir="auto">Без аккаунтов строк аккаунтов нет, быстрый набор недоступен, а недавние звонки по-прежнему показываются. У аккаунтов без номера голосовой почты пункта «Голосовая почта» нет.</p>
-<p dir="auto">У правого края строки состояния главного окна есть два родственных элемента: бейдж-конверт с числом новых голосовых сообщений (щелчок набирает номер голосовой почты) и кнопка-шестерёнка, открывающая Настройки на последней открытой вкладке, — то же, что <strong>Настройки…</strong> здесь (см. <a href="accounts.html">Аккаунты</a>).</p>
-<h2 dir="auto">Сочетания клавиш</h2>
-<markdown-accessiblity-table><div class="tablewrap"><table role="table">
-<thead>
-<tr>
-<th>Сочетание</th>
-<th>Действие</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>⌥⌘D</td>
-<td>Включить или выключить «Не беспокоить» (меню «Позвонить»).</td>
-</tr>
-<tr>
-<td>⌘0</td>
-<td>Показать MacroSIP.</td>
-</tr>
-<tr>
-<td>⌘,</td>
-<td>Настройки.</td>
-</tr>
-<tr>
-<td>⌘Q</td>
-<td>Завершить.</td>
-</tr>
-<tr>
-<td>⌘1 – ⌘9</td>
-<td>Быстрые клавиши 1–9, пока MacroSIP активен (см. <a href="directory.html">Быстрые-клавиши</a>).</td>
-</tr>
-</tbody>
-</table></div></markdown-accessiblity-table>
-<h2 dir="auto">Бейдж в Dock</h2>
-<p dir="auto">Значок в Dock несёт один красный счётчик: непросмотренные пропущенные звонки (как у значка в строке меню и вкладки «Журнал»; сбрасывается при открытии вкладки «Журнал») плюс, когда включены сообщения, непрочитанные сообщения, которых становится меньше по мере чтения переписок (<a href="messages.html">Сообщения</a>). Значок в строке меню считает только пропущенные звонки.</p>
-<h2 dir="auto">Оставаться в строке меню</h2>
-<p dir="auto">Настройки › Основные › <strong>Оставаться в строке меню после закрытия окна</strong> включено по умолчанию: закрытие главного окна (⌘W или красная кнопка) оставляет MacroSIP зарегистрированным и доступным; входящие звонки по-прежнему показывают плавающее окно и уведомление (<a href="incoming-calls.html">Входящие-звонки</a>). Выключите, если закрытие окна должно завершать приложение.</p>
-<h2 dir="auto">Показывать значок в Dock</h2>
-<p dir="auto">Настройки › Основные › <strong>Показывать значок в Dock</strong> скрывает или показывает значок в Dock. При скрытом значке в Dock значок в строке меню и главное окно остаются, а окно открывается командой <strong>Показать MacroSIP</strong> (⌘0) из меню. Бейдж пропущенных звонков тогда виден только на значке в строке меню.</p>
-<h2 dir="auto">Запуск при входе в систему</h2>
-<p dir="auto">Настройки › Основные › <strong>Запускать при входе в систему</strong> запускает MacroSIP при входе, так что значок в строке меню и ваши регистрации готовы ещё до первого звонка за день. При первом запуске об этом не спрашивают.</p>
-<h2 dir="auto">Статус, который видят другие</h2>
-<p dir="auto">То, что вы выбираете в меню <strong>Мой статус</strong>, видят коллеги, следящие за вашим номером, — как точку на вашем контакте (см. <a href="contacts-and-call-log.html">Контакты-и-журнал</a>). Режим «Не беспокоить» на время по окончании возвращает предыдущий статус.</p>
+<p dir="auto"><strong>Применение на лету и перезапуск движка.</strong> Переключатели <strong>Использовать rport</strong>, <strong>Использовать ICE</strong> и <strong>Интервал keep-alive</strong> действуют сразу. Изменение <strong>Диапазона портов</strong> RTP, <strong>Использовать SRV-записи DNS</strong> / <strong>DNS-сервера</strong>, <strong>Локального порта SIP</strong>, <strong>STUN-сервера</strong>, а также переключателя <strong>Эхоподавление</strong> во вкладке <strong>Звук</strong> требует перезапуска SIP-движка: появится баннер с кнопкой <strong>Перезапустить сейчас</strong> (доступна, когда нет активных звонков).</p>
 <p dir="auto">Другие страницы: <a href="index.html">Главная</a> · <a href="../en/index.html">Home</a> (English)</p>
 <footer><a href="https://github.com/HSMM/MacroSIP">github.com/HSMM/MacroSIP</a> · © HSMM</footer>
 </main>

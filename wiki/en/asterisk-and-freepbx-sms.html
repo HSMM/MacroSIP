@@ -16,16 +16,15 @@
 <nav aria-label="Contents"><details><summary>Contents</summary><div class="links"><ul><li><a href="index.html">Home</a></li></ul><h2>User guide</h2><ul><li><a href="installation.html">Installation</a></li><li><a href="accounts.html">Accounts</a></li><li><a href="calls.html">Calls</a></li><li><a href="incoming-calls.html">Incoming calls</a></li><li><a href="contacts-and-call-log.html">Contacts and call log</a></li><li><a href="messages.html">Messages</a></li><li><a href="asterisk-and-freepbx-sms.html" aria-current=page>Asterisk and FreePBX SMS</a></li><li><a href="directory.html">Directory</a></li><li><a href="quick-keys.html">Quick keys</a></li><li><a href="audio.html">Audio</a></li><li><a href="settings.html">Settings</a></li><li><a href="menu-bar.html">Menu bar</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul><h2>For developers</h2><ul><li><a href="architecture.html">Architecture</a></li><li><a href="building.html">Building</a></li><li><a href="testing.html">Testing</a></li><li><a href="releasing.html">Releasing</a></li><li><a href="contributing.html">Contributing</a></li></ul></div></details></nav>
 <main>
 <h1 dir="auto">Asterisk and FreePBX: SMS through chan_dongle</h1>
-<p dir="auto"><strong>Warning.</strong> This recipe follows the Asterisk and chan_dongle documentation and has not yet been tried on a live PBX. Treat it as a starting point and watch the Asterisk console (<code class="notranslate">asterisk -rvvv</code>) while you test.</p>
-<h2 dir="auto">How it works</h2>
+<blockquote>
+<p dir="auto"><strong>Note.</strong> This recipe is based on the Asterisk and <code class="notranslate">chan_dongle</code> documentation and has not been tested on a live PBX. Watch the Asterisk console (<code class="notranslate">asterisk -rvvv</code>) while testing.</p>
+</blockquote>
+<h2 dir="auto">Message flow</h2>
 <ol dir="auto">
-<li>chan_dongle starts a dialplan channel for an incoming SMS in the context named by <code class="notranslate">context=</code> in <code class="notranslate">dongle.conf</code>, extension <code class="notranslate">sms</code>. The sender number is in <code class="notranslate">CALLERID(num)</code>, the text in <code class="notranslate">${SMS}</code>.</li>
-<li>The dialplan turns it into a SIP MESSAGE with <code class="notranslate">MessageSend</code> to the PJSIP endpoint (the extension number).</li>
-<li>Asterisk sends the MESSAGE to the Contact that the extension registered, the same path an INVITE takes. So it reaches MacroSIP while MacroSIP is registered as that extension.</li>
-<li>A reply from MacroSIP arrives at the PBX as a MESSAGE and lands in the endpoint's <code class="notranslate">message_context</code>. There the dialplan either forwards it to another extension or sends it out through the modem with <code class="notranslate">DongleSendSMS</code>.</li>
+<li>An incoming SMS runs extension <code class="notranslate">sms</code> in the dialplan context defined by <code class="notranslate">context=</code> in <code class="notranslate">dongle.conf</code> (sender in <code class="notranslate">CALLERID(num)</code>, text in <code class="notranslate">${SMS}</code>). <code class="notranslate">MessageSend</code> forwards it as a SIP <code class="notranslate">MESSAGE</code> to the registered <code class="notranslate">Contact</code> of MacroSIP's PJSIP endpoint.</li>
+<li>Replies from MacroSIP enter the endpoint's <code class="notranslate">message_context</code> and route either to another internal extension or out through the modem via <code class="notranslate">DongleSendSMS</code>. Without <code class="notranslate">message_context</code>, requests fall into the voice context and fail (<strong>Not sent</strong> with a SIP error code).</li>
 </ol>
-<h2 dir="auto">FreePBX</h2>
-<p dir="auto">FreePBX has no GUI for this. Put the dialplan into <code class="notranslate">/etc/asterisk/extensions_custom.conf</code> and the endpoint option into <code class="notranslate">/etc/asterisk/pjsip.endpoint_custom_post.conf</code>, then run <code class="notranslate">fwconsole reload</code>.</p>
+<p dir="auto">In FreePBX, add these rules to <code class="notranslate">/etc/asterisk/extensions_custom.conf</code> and <code class="notranslate">/etc/asterisk/pjsip.endpoint_custom_post.conf</code>, then run <code class="notranslate">fwconsole reload</code>.</p>
 <h2 dir="auto">Configuration</h2>
 <pre class="notranslate"><code class="notranslate">; extensions_custom.conf
 ; incoming SMS from the modem -&gt; extension 1001
@@ -46,21 +45,14 @@ exten =&gt; _+X.,1,DongleSendSMS(dongle0,${EXTEN},${MESSAGE(body)})
 [1001](+)
 message_context=messages
 </code></pre>
-<p dir="auto">Replace <code class="notranslate">1001</code>, <code class="notranslate">dongle0</code> and the number pattern with your own.</p>
-<h2 dir="auto">What to expect in MacroSIP</h2>
+<p dir="auto">Replace <code class="notranslate">1001</code>, <code class="notranslate">dongle0</code>, and the number patterns with your own.</p>
+<h2 dir="auto">Limits</h2>
 <ul dir="auto">
-<li>The SMS appears as a message from the phone number. Messages must be on in Settings › General › Messages.</li>
-<li>A reply goes back through the same account.</li>
-<li><strong>Sent</strong> means the PBX accepted the message; the modem and the carrier decide the rest.</li>
-<li>Without <code class="notranslate">message_context</code>, a message sent from MacroSIP lands in the extension's normal context and is usually refused. MacroSIP then shows <strong>Not sent</strong> with the SIP code.</li>
-</ul>
-<h2 dir="auto">Known limits</h2>
-<ul dir="auto">
-<li>If the extension is registered from two devices, which one receives the MESSAGE depends on the Asterisk version and the AOR settings. Test it.</li>
-<li>Messages are plain text only.</li>
-<li>Long SMS are not joined.</li>
+<li>Turn on <strong>Text messages (SIP MESSAGE)</strong> in <strong>Settings › General › Messages</strong> (<a href="messages.html">Messages</a>). <strong>Sent</strong> confirms PBX acceptance only; handset delivery depends on the modem and carrier.</li>
+<li>Messages support plain text up to <strong>2800 bytes</strong> of UTF-8 without multipart SMS concatenation (segments arrive separately). When multiple devices register one extension, <code class="notranslate">MESSAGE</code> delivery depends on your Asterisk version and AOR settings.</li>
 </ul>
 <p dir="auto">See also <a href="messages.html">Messages</a> and <a href="troubleshooting.html">Troubleshooting</a>.</p>
+<p dir="auto">Other pages: <a href="index.html">Home</a> · <a href="../ru/index.html">Главная</a> (Русский)</p>
 <footer><a href="https://github.com/HSMM/MacroSIP">github.com/HSMM/MacroSIP</a> · © HSMM</footer>
 </main>
 </div>

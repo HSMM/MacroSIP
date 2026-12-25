@@ -13,141 +13,106 @@
 <body>
 <header><a class="brand" href="index.html">MacroSIP</a><div class="langs"><a href="../en/calls.html" hreflang="en">English</a><a href="../ru/calls.html" hreflang="ru">Русский</a><a href="../zh/calls.html" hreflang="zh-Hans" aria-current=true>中文</a></div></header>
 <div class="layout">
-<nav aria-label="目录"><details><summary>目录</summary><div class="links"><ul><li><a href="index.html">首页</a></li></ul><h2>用户指南</h2><ul><li><a href="installation.html">安装</a></li><li><a href="accounts.html">账户</a></li><li><a href="calls.html" aria-current=page>通话</a></li><li><a href="incoming-calls.html">来电</a></li><li><a href="contacts-and-call-log.html">联系人与通话记录</a></li><li><a href="messages.html">消息</a></li><li><a href="asterisk-and-freepbx-sms.html">目录</a></li><li><a href="directory.html">快捷键</a></li><li><a href="quick-keys.html">音频</a></li><li><a href="audio.html">设置</a></li><li><a href="settings.html">菜单栏</a></li><li><a href="menu-bar.html">故障排除</a></li></ul><h2>开发者</h2><ul><li><a href="troubleshooting.html">架构</a></li><li><a href="architecture.html">构建</a></li><li><a href="building.html">测试</a></li><li><a href="testing.html">发布</a></li><li><a href="releasing.html">参与贡献</a></li></ul><h2>用户指南</h2><ul><li><a href="contributing.html">Asterisk 与 FreePBX 短信</a></li></ul></div></details></nav>
+<nav aria-label="目录"><details><summary>目录</summary><div class="links"><ul><li><a href="index.html">首页</a></li></ul><h2>用户指南</h2><ul><li><a href="installation.html">安装</a></li><li><a href="accounts.html">账户</a></li><li><a href="calls.html" aria-current=page>通话</a></li><li><a href="incoming-calls.html">来电</a></li><li><a href="contacts-and-call-log.html">联系人与通话记录</a></li><li><a href="messages.html">消息</a></li><li><a href="asterisk-and-freepbx-sms.html">Asterisk 与 FreePBX 短信</a></li><li><a href="directory.html">目录</a></li><li><a href="quick-keys.html">快捷键</a></li><li><a href="audio.html">音频</a></li><li><a href="settings.html">设置</a></li><li><a href="menu-bar.html">菜单栏</a></li><li><a href="troubleshooting.html">故障排除</a></li></ul><h2>开发者</h2><ul><li><a href="architecture.html">架构</a></li><li><a href="building.html">构建</a></li><li><a href="testing.html">测试</a></li><li><a href="releasing.html">发布</a></li><li><a href="contributing.html">参与贡献</a></li></ul></div></details></nav>
 <main>
 <h1 dir="auto">通话</h1>
-<p dir="auto">MacroSIP 最多可同时处理四路通话。恰好有一路通话处于<strong>活动</strong> (active) 状态（您能听到并说话）；其余通话处于保持状态。主窗口始终保持 340 × 520 pt：通话期间，“拨号键盘”标签页变为通话面板，其他标签页则显示一行摘要栏，包含来电者姓名、计时器和一个结束按钮。</p>
+<p dir="auto">MacroSIP 最多同时处理四路通话：一路活动，最多三路保持（第五路以 <code class="notranslate">486 Busy Here</code> 拒绝，记录为<strong>已拒接：通话数量上限</strong>）。通话期间，“拨号键盘”标签页变为通话面板，其他标签页显示紧凑摘要栏，包含对方姓名、计时器和挂断按钮。过渡动画和指示器遵循 macOS <strong>减少动态效果</strong>设置。</p>
 <p dir="auto"><a target="_blank" rel="noopener noreferrer nofollow" href="https://raw.githubusercontent.com/HSMM/MacroSIP/main/docs/screenshots/light/dialpad-calls.png?v=1"><img src="https://raw.githubusercontent.com/HSMM/MacroSIP/main/docs/screenshots/light/dialpad-calls.png?v=1" alt="多路通话" style="max-width: 100%;"></a></p>
 <h2 dir="auto">拨号</h2>
+<p dir="auto">输入号码、姓名（自动补全来自联系人和外部来源，见<a href="directory.html">目录</a>）或 <code class="notranslate">sip:</code>/<code class="notranslate">tel:</code> URI；空格和连字符会被忽略，纯号码通过号码栏上方所选的外拨账户解析（<a href="accounts.html">账户</a>）。在拨号键盘上长按 <code class="notranslate">0</code> 可输入 <code class="notranslate">+</code>，号码栏为空时点按<strong>呼叫</strong>可重拨。在“联系人”或“通话记录”中连按或按 <code class="notranslate">↩</code> 即可呼叫（通话记录使用原通话账户回拨，<a href="contacts-and-call-log.html">联系人与通话记录</a>）。在<strong>设置 › 通用 › 链接 › 设为默认</strong>中指定 MacroSIP 后，<code class="notranslate">sip:</code>、<code class="notranslate">sips:</code> 和 <code class="notranslate">tel:</code> 链接会预填到号码栏供您确认。</p>
+<p dir="auto">macOS 仅在您发起或接听通话时按需请求麦克风权限，启动时和来电响铃期间麦克风保持关闭。如果对方在系统授权对话框打开期间发送 <code class="notranslate">CANCEL</code>，当前活动通话不受影响，也不会弹出错误横幅。</p>
+<h2 dir="auto">通话控制</h2>
+<p dir="auto">面板显示线路状态（含网络变化后最长 60 秒的媒体恢复）、账户标签（启用两个及以上账户时）、编解码器与信号格、加密时的 <strong>SRTP</strong> 锁形图标以及音量弹出框。USB 耳机按键详见<a href="audio.html">音频</a>。</p>
 <markdown-accessiblity-table><div class="tablewrap"><table role="table">
 <thead>
 <tr>
-<th>方式</th>
+<th>按钮</th>
 <th>操作</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>号码栏</td>
-<td>输入号码或姓名，或粘贴 <code class="notranslate">sip:</code>/<code class="notranslate">tel:</code> URI；空格和连字符都可以。按 Return 或绿色的<strong>呼叫</strong> (Call) 按钮发起通话。输入字母会打开匹配联系人的建议列表（也包括目录结果，见 <a href="asterisk-and-freepbx-sms.html">目录</a>）。</td>
+<td><strong>静音</strong> (<code class="notranslate">⌘⇧M</code>)</td>
+<td>在 MacroSIP 位于最前时切换麦克风静音。</td>
 </tr>
 <tr>
-<td>拨号键盘 (Dial pad)</td>
-<td>按键将字符追加到号码栏；长按 0 输入 <code class="notranslate">+</code>。号码栏为空时，<strong>呼叫</strong>重拨上一个号码。</td>
+<td><strong>保持</strong> / <strong>恢复</strong></td>
+<td>断开麦克风和扬声器，保留 SIP 会话并播放保持音乐（<strong>设置 › 音频 › 保持音乐</strong>，<a href="audio.html">音频</a>；部分 PBX 会替换为自有音乐，<a href="troubleshooting.html">故障排除</a>）。恢复保持通话会先保持当前活动通话。</td>
 </tr>
 <tr>
-<td>联系人 (Contacts)</td>
-<td>连按某一行、按 Return，或使用该行的听筒按钮或右键菜单（<strong>呼叫</strong> (Call)、<strong>从…呼叫 ▸</strong> (Call from ▸)）。</td>
+<td><strong>转接</strong></td>
+<td>打开盲转接/协商转接弹出框。</td>
 </tr>
 <tr>
-<td>通话记录 (Call Log)</td>
-<td>连按或按 Return，通过该来电所用的账户回拨。</td>
+<td><strong>键盘</strong></td>
+<td>打开 DTMF 键盘（主窗口为关键窗口时，Mac 数字键也会发送音调）。<strong>设置 › 通话 › DTMF 方式</strong>可选：<strong>自动</strong>（RFC 2833，回退 SIP INFO）、<strong>RFC 2833</strong>、<strong>SIP INFO</strong> 或<strong>带内</strong>。</td>
 </tr>
 <tr>
-<td>链接</td>
-<td>当 MacroSIP 成为默认处理程序后（设置 › 通用 › 链接 › <strong>设为默认</strong> (Make Default)），<code class="notranslate">sip:</code>、<code class="notranslate">sips:</code> 和 <code class="notranslate">tel:</code> 链接会在 MacroSIP 中打开。默认情况下链接只填入号码栏，以便您先检查。</td>
+<td><strong>录音</strong></td>
+<td>开始或停止录制活动通话。</td>
+</tr>
+<tr>
+<td><strong>合并</strong></td>
+<td>将所有已接通的通话合并为本地会议。</td>
+</tr>
+<tr>
+<td><strong>结束通话</strong> (<code class="notranslate">⌘D</code>)</td>
+<td>结束活动通话；多路通话时每行的红色按钮只挂断该路。</td>
 </tr>
 </tbody>
 </table></div></markdown-accessiblity-table>
-<p dir="auto">拨号字符串使用外拨账户的域来解析；号码栏上方的账户弹出菜单选择下一次通话所用的账户（<a href="accounts.html">账户</a>）。</p>
-<h2 dir="auto">通话面板</h2>
-<p dir="auto">面板显示对方、计时器和一行状态：“正在呼叫…”、“正在响铃…”、“已接通”、“保持中”，或在网络变化后恢复媒体路径时显示“正在重新连接… 12 秒”。标签行显示“经由 Office”（仅在启用两个或更多账户时）、编解码器与质量标签（“Opus 48 kHz”加信号格）、媒体加密时的 <strong>SRTP</strong> 锁形图标，以及音量弹出框的扬声器图标。</p>
-<markdown-accessiblity-table><div class="tablewrap"><table role="table">
-<thead>
-<tr>
-<th>按钮</th>
-<th>作用</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>静音</strong> (Mute)</td>
-<td>切换您的麦克风。MacroSIP 位于最前面时可用 ⌘⇧M。</td>
-</tr>
-<tr>
-<td><strong>保持</strong> (Hold) / <strong>恢复</strong> (Resume)</td>
-<td>将通话置于保持状态；计时器继续运行，对方听到保持音乐（见下文）。有多路通话时，对保持中的通话按“恢复”会先保持当前活动通话。</td>
-</tr>
-<tr>
-<td><strong>转接</strong> (Transfer)</td>
-<td>打开转接弹出框。</td>
-</tr>
-<tr>
-<td><strong>键盘</strong> (Keypad)</td>
-<td>切换为 DTMF 键盘；<strong>返回通话</strong> (Back to call) 切回。</td>
-</tr>
-<tr>
-<td><strong>录音</strong> (Record)</td>
-<td>开始或停止录音；录音时为红色。</td>
-</tr>
-<tr>
-<td><strong>合并</strong> (Merge)</td>
-<td>将所有已接通的通话合并为本地会议。只有一路通话时灰显。</td>
-</tr>
-</tbody>
-</table></div></markdown-accessiblity-table>
-<p dir="auto"><strong>结束通话</strong> (End Call，⌘D) 结束活动通话；有多路通话时显示为“结束与 Alesia Kazlouskaya 的通话”。</p>
-<h2 dir="auto">保持</h2>
-<p dir="auto">保持中的通话保留其 SIP 会话和计时器；您的麦克风和扬声器与它断开。对方听到的内容在设置 › 音频 › 保持音乐 › <strong>来源</strong> (Source) 中设置：<strong>内置</strong> (Built-in)（一段循环播放的短旋律，默认）、<strong>自定文件…</strong> (Custom file…)（“自定：office-hold.m4a”）或<strong>关闭</strong> (Off)（静音）。“对方在保持期间会听到此内容。”更改会应用到已处于保持状态的通话；音乐只有被保持的一方能听到，且不会被录音。有些 PBX 会用自己的保持音乐替换它（<a href="menu-bar.html">故障排除</a>）。详见 <a href="quick-keys.html">音频</a>。</p>
-<h2 dir="auto">键盘与 DTMF</h2>
-<p dir="auto">键盘回显已发送的数字；主窗口为关键窗口时，键盘上的数字键也会发送 DTMF。方式在设置 › 通话 › <strong>DTMF 方式</strong> (DTMF method) 中设置：<strong>自动</strong> (Automatic) 使用 RFC 2833 并回退到 SIP INFO；<strong>RFC 2833</strong>、<strong>SIP INFO</strong> 和<strong>带内</strong> (In-band) 为后续数字强制使用一种方式。</p>
 <h2 dir="auto">盲转接与协商转接</h2>
-<p dir="auto">弹出框“将 Volha Marozava 转接至”接受号码、URI 或联系人姓名，并最多建议五个联系人。</p>
+<p dir="auto">在<strong>转接</strong>中输入号码、URI 或联系人姓名：</p>
 <ul dir="auto">
-<li><strong>立即转接</strong> (Transfer Now) — 盲转接：立即把通话交出去。按 Return 即可触发。</li>
-<li><strong>先呼叫</strong> (Call First) — 协商转接：保持当前通话并呼叫目标。随后面板显示“协商中 · 00:21”和“保持中 · 等待转接”，并有横幅“将 Volha Marozava 转接给 Dzmitry Navitski？”——“Volha 和 Dzmitry 将被接通，您将退出两路通话。”<strong>完成转接</strong> (Complete Transfer) 将他们接通；<strong>取消</strong> (Cancel) 挂断协商通话并恢复原通话。</li>
+<li><strong>立即转接</strong> (<code class="notranslate">↩</code>) — 盲转接，立即将通话交出。</li>
+<li><strong>先呼叫</strong> — 协商转接，保持当前对方并拨打目标号码。<strong>完成转接</strong>将双方接通并退出通话；<strong>取消</strong>挂断协商通话并恢复原通话。</li>
 </ul>
 <h2 dir="auto">多路通话</h2>
-<p dir="auto">通话期间输入号码并按 Return 会发起第二路通话并保持第一路。面板为每路通话列出一行（“2 路通话 · 点按一行以切换”）：<strong>活动 · 01:12</strong>、带<strong>恢复</strong>按钮的<strong>保持中 · 00:40</strong>，或<strong>协商中</strong>。点按保持中的行使其变为活动并保持当前通话；每行的小红色按钮只结束该路通话。第五路通话会以 486 拒绝，并记录为“已拒接：通话数量上限”。</p>
-<h3 dir="auto">合并、会议、拆分</h3>
-<p dir="auto"><strong>合并</strong>在您的 Mac 上混合所有已接通的通话（PJSIP 会议桥，而非服务器会议）。保持中的通话也会被恢复并加入，因此没有人会留在保持状态。标题显示“会议 · 2 位参与者”。对某参与者按<strong>拆分</strong> (Split) 会把这个人分离为一路保持中的通话；红色按钮结束该路；<strong>结束会议</strong> (End Conference) 结束所有通话。</p>
-<h3 dir="auto">通话期间的第二路来电</h3>
-<p dir="auto">设置 › 通话 › <strong>通话期间有来电时</strong> (When a call comes in during a call)：<strong>呼叫等待（提示音和窗口）</strong> (Call waiting (tone and window)) 显示来电窗口并在听筒中播放短促提示音；<strong>仅窗口</strong> (Window only) 以正常铃声显示窗口；<strong>忙线（单通话模式）</strong> (Busy (single-call mode)) 立即以 486 Busy Here 应答第二位来电者，不会响铃，通话记录注明“已拒接：正在通话中”。窗口的按钮在 <a href="incoming-calls.html">来电</a> 中介绍。</p>
-<h2 dir="auto">音量</h2>
-<p dir="auto">扬声器图标打开<strong>通话音量</strong> (Call volume)：<strong>扬声器</strong> (Speaker)（您听到的）和<strong>麦克风</strong> (Microphone)（对方听到的），各为 0–200 %，默认 100 %，实时应用并为下一次通话记住；<strong>重置</strong> (Reset) 将两者恢复为 100 %。⌘↑ / ⌘↓ 以 10 % 为步长调整扬声器，并短暂显示“扬声器音量：110 %”。铃声音量在 <a href="quick-keys.html">音频</a> 中。</p>
-<h2 dir="auto">质量指示器与连接不佳提示</h2>
-<p dir="auto">质量信号格每两秒从 RTCP 统计中得出：四格绿色表示良好，两到三格橙色表示一般，一格红色表示差。悬停可查看“丢包 0.5 % · 抖动 12 ms · RTT 48 ms · MOS 4.3”。质量差持续六秒后，黄色横幅会指出最差的指标，例如“连接不佳：12 % 丢包”或“连接不佳：抖动过高 (90 ms)”，并在第一个较好的采样出现时消失。如果网络变化后 60 秒内媒体仍未恢复，通话结束并在记录中注明“连接已断开”。</p>
+<p dir="auto">通话期间拨号会保持当前线路；点按任意保持行（或<strong>恢复</strong>）即可切换。</p>
+<ul dir="auto">
+<li><strong>本地会议。</strong> <strong>合并</strong>通过 PJSIP 在本地混合所有已接通通话（并恢复保持线路）。<strong>拆分</strong>将指定参与者置于保持，行尾红色按钮结束该路，<strong>结束会议</strong>挂断全部线路。</li>
+<li><strong>第二路来电。在设置 › 通话 › 通话期间 › 通话期间有来电时</strong>选择：**呼叫等待（提示音和窗口）**播放短促听筒提示音，<strong>仅窗口</strong>播放铃声，**忙线（单通话模式）**以 <code class="notranslate">486 Busy Here</code> 拒绝（<strong>已拒接：正在通话中</strong>）。详见<a href="incoming-calls.html">来电</a>。</li>
+</ul>
+<h2 dir="auto">音量与通话质量</h2>
+<p dir="auto">扬声器图标打开<strong>通话音量</strong>，提供<strong>扬声器</strong>和<strong>麦克风</strong>滑块（<code class="notranslate">0–200%</code>，默认 <code class="notranslate">100%</code>，自动记住；<strong>重置</strong>恢复为 <code class="notranslate">100%</code>）。<code class="notranslate">⌘↑</code> / <code class="notranslate">⌘↓</code> 以 <code class="notranslate">10%</code> 步长调整扬声器音量；铃声音量见<a href="audio.html">音频</a>。</p>
+<p dir="auto">RTCP 统计每 2 秒更新质量信号格（悬停可查看丢包、抖动、RTT 和 MOS）。持续劣化时显示<strong>连接不佳</strong>提示并标出最差指标；网络变化后 60 秒内媒体仍未恢复时，通话结束并记为<strong>连接已断开</strong>。</p>
 <h2 dir="auto">录音</h2>
 <p dir="auto"><a target="_blank" rel="noopener noreferrer nofollow" href="https://raw.githubusercontent.com/HSMM/MacroSIP/main/docs/screenshots/light/call-recording.png?v=1"><img src="https://raw.githubusercontent.com/HSMM/MacroSIP/main/docs/screenshots/light/call-recording.png?v=1" alt="正在录音的活动通话" style="max-width: 100%;"></a></p>
+<p dir="auto">可点击<strong>录音</strong>手动录制，或在<strong>设置 › 录音 › 自动录制所有通话</strong>中自动录制；保持时段不会写入文件。</p>
 <ul dir="auto">
-<li>通话面板中的<strong>录音</strong>录制活动通话；状态行显示红色的“REC 00:08”标签。该按钮始终可用。</li>
-<li>设置 › 录音 › <strong>自动录制所有通话</strong> (Record all calls automatically) 录制每一路通话。</li>
-<li><strong>声道</strong> (Channels)：<strong>单声道</strong> (Mono) 将双方混合到一个声道；<strong>立体声</strong> (Stereo) 将您放在左声道，对方（会议中的每位参与者）放在右声道。自 26.2 起，两个声道由同一段音频一起写入，因此您这一侧和对方那一侧在整个通话中保持对齐，保持与恢复之后、以及某一方沉默了一阵之后也是如此。</li>
-<li>设置 › 录音 › 提示音 › <strong>录音时播放提示音</strong> (Play a notice tone while recording)（默认关闭）添加一个双方都能听到并写入录音的短促蜂鸣声：录音开始一秒后播放一次，之后<strong>每</strong> (Every) 15 秒（5–60）播放一次。“每 15 秒一次的短促蜂鸣声提醒双方通话正在被录音。”开启后会应用到正在进行的录音；被录音的通话处于保持状态时不录音（文件中不会加入静音），也不播放蜂鸣声。</li>
-<li>文件为 M4A (AAC)，命名如 <code class="notranslate">2026-10-10 14.52 姓名或号码 (in).m4a</code>，保存在 <code class="notranslate">~/Music/MacroSIP Recordings</code> 或您选择的文件夹中。转换失败时保留 WAV 并以横幅提示。</li>
-<li>带录音的通话记录条目显示播放按钮和内嵌播放器；右键菜单增加<strong>播放录音</strong> (Play recording) 和<strong>在访达中显示</strong> (Show in Finder)（<a href="contacts-and-call-log.html">联系人与通话记录</a>）。</li>
+<li><strong>声道。</strong> <strong>单声道</strong>混合双方；<strong>立体声</strong>将您的麦克风置于左声道，对方（或会议）置于右声道，由同一音频流同步写入，在沉默及保持/恢复后仍保持对齐。</li>
+<li><strong>提示音。</strong> <strong>录音时播放提示音</strong>（默认关闭）在开始 1 秒后及之后每隔 <code class="notranslate">5–60</code> 秒（默认 <code class="notranslate">15</code> 秒）向双方播放并写入一声蜂鸣，保持期间暂停。</li>
+<li><strong>文件。以 M4A (AAC) 保存至 <code class="notranslate">~/Music/MacroSIP Recordings</code>（或自定文件夹），转换失败时保留 WAV。回放和在访达中显示</strong>位于通话记录中（<a href="contacts-and-call-log.html">联系人与通话记录</a>）。</li>
 </ul>
-<p dir="auto">耳机按键（通过 USB 耳机接听、挂断、保持、静音和重拨）在 <a href="quick-keys.html">音频</a> 中介绍。视频通话计划在后续版本中实现。</p>
 <h2 dir="auto">全局热键</h2>
-<p dir="auto">全局热键可以在其他应用位于最前面时应答、挂断或静音通话，无需切换到 MacroSIP。它们默认关闭。在 Settings › Calls › <strong>Global hotkeys</strong> 中打开 <strong>Use hotkeys in any app</strong>；首次开启时，三个字段会填入建议的组合：</p>
+<p dir="auto">在<strong>设置 › 通话 › 全局热键</strong>中开启<strong>在任意应用中使用热键</strong>（默认关闭），通过 Carbon <code class="notranslate">RegisterEventHotKey</code> 在后台控制通话，无需“辅助功能”或“输入监控”权限。</p>
 <markdown-accessiblity-table><div class="tablewrap"><table role="table">
 <thead>
 <tr>
-<th>字段</th>
-<th>建议组合</th>
-<th>按下后的效果</th>
+<th>操作</th>
+<th>默认</th>
+<th>行为</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Answer</strong></td>
-<td>⌃⌥A</td>
-<td>应答响铃时间最长的来电。活动通话会先被保持。</td>
+<td><strong>接听</strong></td>
+<td><code class="notranslate">⌃⌥A</code></td>
+<td>接听响铃时间最长的来电，先保持当前活动通话。</td>
 </tr>
 <tr>
-<td><strong>Hang up</strong></td>
-<td>⌃⌥H</td>
-<td>挂断当前通话。没有已接通的通话时，拒接最早的响铃来电。在会议中，结束整个会议。</td>
+<td><strong>挂断</strong></td>
+<td><code class="notranslate">⌃⌥H</code></td>
+<td>结束活动通话或会议，或拒接最早响铃的来电。</td>
 </tr>
 <tr>
-<td><strong>Mute</strong></td>
-<td>⌃⌥M</td>
-<td>开启或关闭当前通话的麦克风。在会议中，作用于所有参与方。</td>
+<td><strong>静音</strong></td>
+<td><code class="notranslate">⌃⌥M</code></td>
+<td>切换活动通话或会议所有参与方的静音状态。</td>
 </tr>
 </tbody>
 </table></div></markdown-accessiblity-table>
-<p dir="auto">要更改组合，请点按对应字段后按下新的按键；Esc 取消，Delete 清除。组合必须包含 ⌘、⌃ 或 ⌥，同一组合不能用于两个操作；MacroSIP 菜单或标准 macOS 快捷键使用的组合会被拒绝，并在字段下方显示简短原因。如果 macOS 拒绝已保存的组合，该字段会显示提示，其他两个仍可使用。</p>
-<p dir="auto">全局热键无需任何权限。没有可作用的通话时，它们不做任何事。macOS 不会报告其他应用何时使用相同的按键，因此该应用同样可能收到这次按键；请选择其他应用不使用的按键。</p>
+<p dir="auto">点按输入框并按下包含 <code class="notranslate">⌘</code>、<code class="notranslate">⌃</code> 或 <code class="notranslate">⌥</code> 的组合键（<code class="notranslate">Esc</code> 取消，<code class="notranslate">Delete</code> 清除）；重复组合、MacroSIP 菜单快捷键和系统保留键会被拒绝。macOS 不会提示与其他应用的按键冲突，请选择空闲组合。</p>
 <p dir="auto">其他页面：<a href="index.html">首页</a> · <a href="../en/index.html">Home</a> (English)</p>
 <footer><a href="https://github.com/HSMM/MacroSIP">github.com/HSMM/MacroSIP</a> · © HSMM</footer>
 </main>

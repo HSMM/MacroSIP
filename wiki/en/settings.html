@@ -16,199 +16,130 @@
 <nav aria-label="Contents"><details><summary>Contents</summary><div class="links"><ul><li><a href="index.html">Home</a></li></ul><h2>User guide</h2><ul><li><a href="installation.html">Installation</a></li><li><a href="accounts.html">Accounts</a></li><li><a href="calls.html">Calls</a></li><li><a href="incoming-calls.html">Incoming calls</a></li><li><a href="contacts-and-call-log.html">Contacts and call log</a></li><li><a href="messages.html">Messages</a></li><li><a href="asterisk-and-freepbx-sms.html">Asterisk and FreePBX SMS</a></li><li><a href="directory.html">Directory</a></li><li><a href="quick-keys.html">Quick keys</a></li><li><a href="audio.html">Audio</a></li><li><a href="settings.html" aria-current=page>Settings</a></li><li><a href="menu-bar.html">Menu bar</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul><h2>For developers</h2><ul><li><a href="architecture.html">Architecture</a></li><li><a href="building.html">Building</a></li><li><a href="testing.html">Testing</a></li><li><a href="releasing.html">Releasing</a></li><li><a href="contributing.html">Contributing</a></li></ul></div></details></nav>
 <main>
 <h1 dir="auto">Settings</h1>
-<p dir="auto">Settings opens with ⌘, from the MacroSIP menu, the account pop-up or the menu bar icon. It is a standard macOS Settings window with toolbar tabs; changes apply immediately, there is no Save button. The tabs, in order: <strong>General, Accounts, Audio, Network, Codecs, Recording, Calls, Quick keys, Directory</strong>.</p>
-<p dir="auto"><a target="_blank" rel="noopener noreferrer nofollow" href="https://raw.githubusercontent.com/HSMM/MacroSIP/main/docs/screenshots/light/settings-recording.png?v=1"><img src="https://raw.githubusercontent.com/HSMM/MacroSIP/main/docs/screenshots/light/settings-recording.png?v=1" alt="Recording pane" style="max-width: 100%;"></a></p>
+<p dir="auto">Open <strong>Settings</strong> with <code class="notranslate">⌘,</code> from the app menu, the account pop-up, or the menu bar icon, or click the gear button in the main window's status bar. Changes apply immediately and save to <code class="notranslate">~/Library/Application Support/MacroSIP/settings.json</code> (alongside <code class="notranslate">accounts.json</code>, <code class="notranslate">contacts.json</code>, <code class="notranslate">calllog.json</code>, and <code class="notranslate">messages.json</code>), while passwords are stored in the macOS login Keychain (<code class="notranslate">com.hsmm.macrosip</code>).</p>
+<h2 dir="auto">Tab overview</h2>
+<markdown-accessiblity-table><div class="tablewrap"><table role="table">
+<thead>
+<tr>
+<th>Tab</th>
+<th>What it controls</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>General</strong></td>
+<td>Launch at login, menu bar and Dock behavior, Do Not Disturb, SIP <code class="notranslate">MESSAGE</code>, language, updates, URL handlers, and diagnostics.</td>
+<td>Below on this page</td>
+</tr>
+<tr>
+<td><strong>Accounts</strong></td>
+<td>SIP accounts, transport, SRTP, IPv6, voicemail, and MicroSIP import.</td>
+<td><a href="accounts.html">Accounts</a></td>
+</tr>
+<tr>
+<td><strong>Audio</strong></td>
+<td>Microphone, speaker, ringtone device, HID headset buttons, hold music, sound events, and echo cancellation.</td>
+<td><a href="audio.html">Audio</a></td>
+</tr>
+<tr>
+<td><strong>Network</strong></td>
+<td>STUN, ICE, local SIP port, keep-alive, <code class="notranslate">rport</code>, RTP port range, and DNS SRV.</td>
+<td>Below on this page</td>
+</tr>
+<tr>
+<td><strong>Codecs</strong></td>
+<td>Audio codec priority in SDP and Opus options (FEC, DTX).</td>
+<td><a href="audio.html">Audio</a></td>
+</tr>
+<tr>
+<td><strong>Recording</strong></td>
+<td>Output folder, automatic M4A call recording, mono/stereo layout, and in-call notice tone.</td>
+<td><a href="calls.html">Calls</a></td>
+</tr>
+<tr>
+<td><strong>Calls</strong></td>
+<td>Incoming reject rules, call waiting, DTMF method, global hotkeys, and auto-answer.</td>
+<td><a href="calls.html">Calls</a>, <a href="incoming-calls.html">Incoming calls</a></td>
+</tr>
+<tr>
+<td><strong>Quick keys</strong></td>
+<td>Up to 12 speed-dial and BLF keys (<code class="notranslate">⌘1</code>–<code class="notranslate">⌘9</code>), side/bottom panel, and call pickup code.</td>
+<td><a href="quick-keys.html">Quick keys</a></td>
+</tr>
+<tr>
+<td><strong>Directory</strong></td>
+<td>Contact sorting, LDAP, CSV/JSON URL, Google Contacts, and macOS Contacts sources, and live search options.</td>
+<td><a href="directory.html">Directory</a>, <a href="contacts-and-call-log.html">Contacts and call log</a></td>
+</tr>
+</tbody>
+</table></div></markdown-accessiblity-table>
 <h2 dir="auto">General</h2>
-<markdown-accessiblity-table><div class="tablewrap"><table role="table">
-<thead>
-<tr>
-<th>Row</th>
-<th>Meaning</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Launch at login</strong></td>
-<td>Registers MacroSIP as a login item.</td>
-</tr>
-<tr>
-<td><strong>Keep running in the menu bar when the window is closed</strong></td>
-<td>Off: closing the window quits the app.</td>
-</tr>
-<tr>
-<td><strong>Show icon in the Dock</strong></td>
-<td>Hides or shows the Dock icon; the menu bar icon stays.</td>
-</tr>
-<tr>
-<td><strong>Do Not Disturb</strong></td>
-<td>Off / On / For 30 minutes / For 1 hour / Until tomorrow 9:00. "Declines incoming calls and shows Do Not Disturb to contacts who watch you." Shows "Until 14:30 · 27 min left" while a timer runs.</td>
-</tr>
-<tr>
-<td><strong>Messages › Text messages (SIP MESSAGE)</strong></td>
-<td>Switch, off by default. "Shows the Messages tab, delivers incoming messages and adds Send Message to the Contacts and Call Log menus." With it off there is no Messages tab, no Send Message item, no notification and no sound, and incoming messages are dropped. See <a href="messages.html">Messages</a>.</td>
-</tr>
-<tr>
-<td><strong>Language</strong></td>
-<td>System / English / Русский. "Takes effect after MacroSIP restarts."</td>
-</tr>
-<tr>
-<td><strong>Updates</strong></td>
-<td><strong>Check for updates automatically</strong> ("At launch and once a day. MacroSIP asks before installing an update."), <strong>Include release candidates</strong>, <strong>Check Now</strong>, "Last checked …" or "Not checked yet". See <a href="installation.html">Installation</a>.</td>
-</tr>
-<tr>
-<td><strong>Advanced › Links</strong></td>
-<td>"Open sip: and tel: links with MacroSIP" with <strong>Make Default</strong> (a warning names another app that handles tel: links). <strong>When a link is opened</strong>: Ask before calling (fills the field) / Call immediately / Only fill the dial field ("“Only fill the dial field” lets you check the number first.").</td>
-</tr>
-<tr>
-<td><strong>Advanced › Troubleshooting</strong></td>
-<td><strong>Open Log Folder</strong> ("Saved in ~/Library/Logs/MacroSIP. Three files of 2 MB (8 MB in debug mode).") and <strong>Copy Diagnostics</strong> ("Versions, accounts and settings, without passwords. Paste it into a bug report.").</td>
-</tr>
-<tr>
-<td><strong>Debug mode</strong></td>
-<td>Switch, off by default. "Adds SIP messages and more detail to the log, so it grows faster. Turn it off when you are done." The log files grow to 8 MB each. It stays on across launches until you switch it off; if MacroSIP was started with <code class="notranslate">--log-level</code>, that level wins and the switch is disabled. See <a href="troubleshooting.html">Troubleshooting</a>.</td>
-</tr>
-<tr>
-<td><strong>Create Archive…</strong></td>
-<td>"A ZIP with the log files, the diagnostics report and recent crash reports. It contains phone numbers and server addresses but no passwords. Send it only to someone you trust." See <a href="troubleshooting.html">Troubleshooting</a>.</td>
-</tr>
-</tbody>
-</table></div></markdown-accessiblity-table>
-<p dir="auto">The Advanced group is collapsed by default.</p>
-<h2 dir="auto">Accounts</h2>
-<p dir="auto">A table with a status dot, <strong>Name</strong> (blue <strong>Default</strong> badge on the default outgoing account), <strong>Address</strong>, <strong>Transport</strong> and <strong>Status</strong> (Registered, Registering…, a short error such as 403, Disabled, Needs password, Outgoing only, Reconnecting…). Drag to reorder; the order is used in the account pop-up and the status bar. Buttons <strong>+</strong>, <strong>−</strong> (confirms) and <strong>Edit…</strong>; double-click edits. <strong>Import from MicroSIP…</strong> at the right of the footer brings in the accounts and contacts of a MicroSIP installation (see <a href="accounts.html">Accounts</a>). With eight or more accounts a <strong>Filter accounts</strong> field appears. The group "Office · last error" shows the last REGISTER failure with <strong>Retry</strong>. The editor's fields are described in <a href="accounts.html">Accounts</a>; its Advanced group includes the Voicemail rows <strong>Voicemail number</strong> ("Dialled from the menu bar and the status bar.") and <strong>Voicemail indicator (MWI)</strong> ("Shows the number of new messages the server reports.").</p>
-<h2 dir="auto">Audio</h2>
-<markdown-accessiblity-table><div class="tablewrap"><table role="table">
-<thead>
-<tr>
-<th>Group</th>
-<th>Rows</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Devices</strong></td>
-<td><strong>Microphone</strong> (level meter, popup with System default), <strong>Speaker</strong> (popup), <strong>Ringtone device</strong> ("Plays the ringtone through the speakers even when calls use a headset."), <strong>Switch to a headset when it is connected</strong>, <strong>Headset buttons</strong> ("Connected: Jabra Evolve2 65" or "No headset with call controls").</td>
-</tr>
-<tr>
-<td><strong>Ringtone</strong></td>
-<td><strong>Sound</strong> (Classic / Digital / Soft / Custom file…, with <strong>Play</strong>; the preview plays the real choice at the chosen volume; a file that cannot be read keeps the previous choice and shows "The ringtone file could not be used: …"), <strong>Volume</strong> 0–100 %. "“Custom file…” accepts WAV, AIFF, M4A and MP3." Details in <a href="audio.html">Audio</a>.</td>
-</tr>
-<tr>
-<td><strong>Hold music</strong></td>
-<td><strong>Source</strong>: Built-in / Custom file… / Off. "The other party hears this while the call is on hold."</td>
-</tr>
-<tr>
-<td><strong>Sound events</strong></td>
-<td><strong>Call connected and ended</strong>, <strong>Dial pad key presses</strong>, <strong>New voicemail</strong>, <strong>Registration error and lost network</strong>, and <strong>New message</strong> while Messages is on; all off. "Short beeps on the speaker; the other party does not hear them."</td>
-</tr>
-<tr>
-<td><strong>Audio test</strong></td>
-<td><strong>Speaker and microphone</strong>: <strong>Test</strong> and the microphone meter. "Plays two notes on the speaker for 2 seconds; the meter shows the microphone level."</td>
-</tr>
-<tr>
-<td><strong>Processing</strong></td>
-<td><strong>Echo cancellation</strong>: "Turn it off only if your headset cancels echo itself."</td>
-</tr>
-</tbody>
-</table></div></markdown-accessiblity-table>
-<p dir="auto">Details in <a href="audio.html">Audio</a>.</p>
+<ul dir="auto">
+<li><strong>Startup and windows.</strong> <strong>Launch at login</strong> registers MacroSIP as a macOS login item (<a href="installation.html">Installation</a>). <strong>Keep running in the menu bar when the window is closed</strong> (on by default) keeps accounts registered after closing the main window, and <strong>Show icon in the Dock</strong> hides or restores the Dock icon while keeping the menu bar icon visible (<a href="menu-bar.html">Menu bar</a>).</li>
+<li><strong>Do Not Disturb.</strong> Rejects incoming calls indefinitely or on a timer (<strong>For 30 minutes</strong>, <strong>For 1 hour</strong>, <strong>Until tomorrow 9:00</strong>) with a remaining-time countdown (<a href="incoming-calls.html">Incoming calls</a>).</li>
+<li><strong>Messages › Text messages (SIP MESSAGE)</strong> (off by default). Enables the <strong>Messages</strong> tab, <strong>Send Message</strong> actions, and incoming message delivery; while off, incoming <code class="notranslate">MESSAGE</code> requests are dropped (<a href="messages.html">Messages</a>).</li>
+<li><strong>Language and updates.</strong> <strong>Language</strong> selects <strong>System</strong>, <strong>English</strong>, or <strong>Русский</strong> (bundled localizations; applies after restart). <strong>Updates</strong> controls automatic checks, the <strong>Include release candidates</strong> channel, and manual <strong>Check Now</strong> (<a href="installation.html">Installation</a>).</li>
+<li><strong>Advanced</strong> (collapsed by default):
+<ul dir="auto">
+<li><strong>Links</strong> — <strong>Make Default</strong> registers MacroSIP as the handler for <code class="notranslate">sip:</code>, <code class="notranslate">sips:</code>, and <code class="notranslate">tel:</code> links (noting if another app currently handles <code class="notranslate">tel:</code>), and <strong>When a link is opened</strong> chooses <strong>Ask before calling</strong>, <strong>Call immediately</strong>, or <strong>Only fill the dial field</strong>.</li>
+<li><strong>Troubleshooting</strong> — <strong>Open Log Folder</strong> (<code class="notranslate">~/Library/Logs/MacroSIP</code>, three 2 MB files, or 8 MB each in debug mode), <strong>Copy Diagnostics</strong> (redacted summary without passwords), <strong>Debug mode</strong> (disabled if <code class="notranslate">--log-level</code> was passed at launch), and <strong>Create Archive…</strong> (ZIP containing logs, diagnostics, and recent crash reports; includes phone numbers and server addresses without passwords, see <a href="troubleshooting.html">Troubleshooting</a>).</li>
+</ul>
+</li>
+</ul>
 <h2 dir="auto">Network</h2>
 <markdown-accessiblity-table><div class="tablewrap"><table role="table">
 <thead>
 <tr>
-<th>Group</th>
-<th>Rows</th>
+<th>Setting</th>
 <th>Default</th>
+<th>Valid values and behavior</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Connection</strong></td>
-<td><strong>STUN server</strong> ("Leave empty if you are not behind NAT."), <strong>Local SIP port</strong> ("0 picks a free port automatically."), <strong>Keep-alive interval</strong> in seconds ("Keeps NAT bindings open between registrations."), <strong>Use ICE</strong> ("Helps audio get through NAT. Uses the STUN server above.").</td>
-<td>empty, 5060, 15, on</td>
+<td><strong>STUN server</strong></td>
+<td><code class="notranslate">stun.l.google.com:19302</code></td>
+<td>Host and port (empty disables STUN). Automatically bypassed for all IPv6 accounts and private IPv4 literal servers (<a href="accounts.html">Accounts</a>).</td>
 </tr>
 <tr>
-<td><strong>RTP</strong></td>
-<td><strong>Port range</strong> with <strong>Start</strong> and <strong>Ports</strong> ("Ports for call audio, 1024–65535. Each call needs two."), <strong>Use rport</strong> ("Helps behind NAT: the server replies to the address you are calling from.").</td>
-<td>4000 / 1000, on</td>
+<td><strong>Use ICE</strong></td>
+<td>off</td>
+<td>Negotiates direct RTP media paths across NAT using the STUN server above.</td>
 </tr>
 <tr>
-<td><strong>DNS</strong></td>
-<td><strong>Use DNS SRV records</strong> ("Finds an account’s server automatically; if that fails, uses the domain itself."), <strong>Nameserver</strong> ("Address of a DNS server. Empty uses the system's servers."), enabled only with SRV on.</td>
-<td>off, empty</td>
+<td><strong>Local SIP port</strong></td>
+<td><code class="notranslate">0</code> (auto)</td>
+<td><code class="notranslate">0</code> (automatic free port) or <code class="notranslate">1024–65535</code>. Transport and SRTP are configured per account.</td>
+</tr>
+<tr>
+<td><strong>Keep-alive interval</strong></td>
+<td><code class="notranslate">15</code> s</td>
+<td><code class="notranslate">0</code> (off) or <code class="notranslate">5–600</code> s; keeps NAT bindings open between registrations.</td>
+</tr>
+<tr>
+<td><strong>Use rport</strong></td>
+<td>on</td>
+<td>Adds the <code class="notranslate">rport</code> parameter so servers reply to the client's observed external IP and port.</td>
+</tr>
+<tr>
+<td><strong>Port range</strong> (RTP)</td>
+<td><code class="notranslate">4000</code>, <code class="notranslate">1000</code> ports (<code class="notranslate">4000–4999</code>)</td>
+<td>Start port and port count within <code class="notranslate">1024–65535</code> (minimum 8 ports; two ports per call).</td>
+</tr>
+<tr>
+<td><strong>Use DNS SRV records</strong></td>
+<td>off</td>
+<td>Resolves SIP servers via DNS <code class="notranslate">SRV</code> records, falling back to the domain itself.</td>
+</tr>
+<tr>
+<td><strong>Nameserver</strong></td>
+<td>empty (system)</td>
+<td>Up to 4 DNS server addresses (enabled when <strong>Use DNS SRV records</strong> is on).</td>
 </tr>
 </tbody>
 </table></div></markdown-accessiblity-table>
-<p dir="auto">"Changing the port re-registers all accounts; calls in progress are not interrupted. Transport and SRTP are set per account." The footer "Port range and DNS changes apply after a restart." applies to the port range and DNS; the banner says "Network changes will apply after a restart. Accounts register again." and an orange banner offers <strong>Restart now</strong> (disabled during a call: "End your calls first.").</p>
-<p dir="auto">An account whose server has a private address (10.x, 172.16–31.x, 192.168.x or 100.64–127.x, on the LAN or over a VPN) does not use the STUN server, whatever is entered above, so the Mac announces its own address and the server does not have to correct it. See <a href="accounts.html">Accounts</a>. Valid values: local port 0 or 1024–65535, keep-alive 0 (off) or 5–600 s.</p>
-<h2 dir="auto">Codecs</h2>
-<p dir="auto">"Audio codecs, in order of preference": a table with a checkbox, <strong>Codec</strong>, <strong>Sample rate</strong>, <strong>Bitrate</strong> and a drag handle; <strong>Move up</strong>, <strong>Move down</strong>, <strong>Restore Defaults</strong>. "Drag rows or use the arrows to reorder. Unchecked codecs are never offered. At least one codec must stay enabled." An <strong>Opus</strong> group adds <strong>Packet-loss correction (FEC)</strong> (on) and <strong>Silence suppression (DTX)</strong> (off). The codec list is in <a href="audio.html">Audio</a>.</p>
-<h2 dir="auto">Recording</h2>
-<markdown-accessiblity-table><div class="tablewrap"><table role="table">
-<thead>
-<tr>
-<th>Row</th>
-<th>Meaning</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Save recordings to</strong></td>
-<td>Folder popup, default "MacroSIP Recordings" in ~/Music; <strong>Choose Folder…</strong>. "Folder not found" if it went missing.</td>
-</tr>
-<tr>
-<td><strong>Record all calls automatically</strong></td>
-<td>Off by default; the Record button in the call panel works either way.</td>
-</tr>
-<tr>
-<td><strong>Channels</strong></td>
-<td><strong>Mono</strong> ("Both sides mixed into one channel.") or <strong>Stereo</strong> ("You on the left channel, the other party on the right."; since 26.2 both channels stay in step, see <a href="calls.html">Calls</a>).</td>
-</tr>
-<tr>
-<td><strong>Notice tone › Play a notice tone while recording</strong></td>
-<td>Off by default. A short beep heard by both sides and written into the recording, one second after the recording starts and then <strong>Every</strong> 5–60 <strong>seconds</strong> (15). "A short beep every 15 seconds tells both sides that the call is recorded."</td>
-</tr>
-<tr>
-<td><strong>Show Recordings Folder</strong></td>
-<td><strong>Open in Finder</strong>.</td>
-</tr>
-</tbody>
-</table></div></markdown-accessiblity-table>
-<p dir="auto">Footer: "Recordings are saved as M4A files; the temporary WAV is deleted afterwards." and "File name: 2026-10-10 14.52 Name or number (in).m4a".</p>
-<h2 dir="auto">Calls</h2>
-<markdown-accessiblity-table><div class="tablewrap"><table role="table">
-<thead>
-<tr>
-<th>Group</th>
-<th>Rows</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Incoming calls</strong></td>
-<td><strong>Reject calls from</strong>: Nobody / Everyone / Numbers not in Contacts / Anonymous callers. "A rejected call never rings. The caller gets a refusal, and the call log shows “Rejected: rule”."</td>
-</tr>
-<tr>
-<td><strong>During a call</strong></td>
-<td><strong>When a call comes in during a call</strong>: Call waiting (tone and window) / Window only / Busy (single-call mode). <strong>DTMF method</strong>: Automatic / RFC 2833 / SIP INFO / In-band ("Automatic picks the method your server supports."). <strong>Bring the main window to the front on an incoming call</strong> ("The incoming-call window appears either way.").</td>
-</tr>
-<tr>
-<td><strong>Global hotkeys</strong></td>
-<td><strong>Use hotkeys in any app</strong> (off by default), then the <strong>Answer</strong>, <strong>Hang up</strong> and <strong>Mute</strong> key fields. The suggested combinations are ⌃⌥A, ⌃⌥H and ⌃⌥M. See <a href="calls.html">Calls</a>.</td>
-</tr>
-<tr>
-<td><strong>Auto-answer</strong></td>
-<td><strong>Answer incoming calls automatically</strong>: Off / All calls / Contacts only. <strong>Delay before answering</strong> in seconds (5). <strong>Honour the server's answer-after request</strong> ("Answers when the PBX asks it to (intercom, paging), even if auto-answer is off.").</td>
-</tr>
-</tbody>
-</table></div></markdown-accessiblity-table>
-<p dir="auto">Footer: "Do Not Disturb wins over auto-answer. Auto-answer never answers a second call while you are already on one." See <a href="incoming-calls.html">Incoming calls</a>.</p>
-<h2 dir="auto">Quick keys</h2>
-<p dir="auto">A table of 12 rows (<strong>Name</strong>, <strong>Number</strong>, <strong>Type</strong>, <strong>BLF</strong>, <strong>Key</strong>), "5 of 12 keys", then <strong>Panel › Show panel</strong> (Off / Right / Bottom) and <strong>Pickup code</strong> (<code class="notranslate">*8</code>). See <a href="quick-keys.html">Quick keys</a>.</p>
-<h2 dir="auto">Directory</h2>
-<p dir="auto"><strong>Contacts › Sort by</strong> (First name / Last name); the source list with <strong>Source</strong>, <strong>Status</strong>, <strong>On</strong>, buttons <strong>+</strong>, <strong>−</strong>, <strong>Edit…</strong> and <strong>Import now</strong>; the <strong>Search</strong> group with <strong>Search directories from the number field</strong>, <strong>Minimum characters</strong> (2), <strong>Results per source</strong> (5) and <strong>Look up names of incoming callers</strong>. See <a href="directory.html">Directory</a>.</p>
-<h2 dir="auto">Where settings are stored</h2>
-<p dir="auto"><code class="notranslate">~/Library/Application Support/MacroSIP/settings.json</code> (plus <code class="notranslate">accounts.json</code>, <code class="notranslate">contacts.json</code>, <code class="notranslate">calllog.json</code>); passwords in the login Keychain. See <a href="troubleshooting.html">Troubleshooting</a>.</p>
+<p dir="auto"><strong>Live updates vs. engine restart.</strong> Changes to <strong>Use rport</strong>, <strong>Use ICE</strong>, and <strong>Keep-alive interval</strong> apply immediately. Changing the RTP <strong>Port range</strong>, <strong>Use DNS SRV records</strong> / <strong>Nameserver</strong>, <strong>Local SIP port</strong>, <strong>STUN server</strong>, or <strong>Echo cancellation</strong> in <strong>Audio</strong> requires a SIP engine restart and displays a banner with <strong>Restart Now</strong> (available when no calls are active).</p>
 <footer><a href="https://github.com/HSMM/MacroSIP">github.com/HSMM/MacroSIP</a> · © HSMM</footer>
 </main>
 </div>

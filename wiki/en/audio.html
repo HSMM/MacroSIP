@@ -16,130 +16,60 @@
 <nav aria-label="Contents"><details><summary>Contents</summary><div class="links"><ul><li><a href="index.html">Home</a></li></ul><h2>User guide</h2><ul><li><a href="installation.html">Installation</a></li><li><a href="accounts.html">Accounts</a></li><li><a href="calls.html">Calls</a></li><li><a href="incoming-calls.html">Incoming calls</a></li><li><a href="contacts-and-call-log.html">Contacts and call log</a></li><li><a href="messages.html">Messages</a></li><li><a href="asterisk-and-freepbx-sms.html">Asterisk and FreePBX SMS</a></li><li><a href="directory.html">Directory</a></li><li><a href="quick-keys.html">Quick keys</a></li><li><a href="audio.html" aria-current=page>Audio</a></li><li><a href="settings.html">Settings</a></li><li><a href="menu-bar.html">Menu bar</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul><h2>For developers</h2><ul><li><a href="architecture.html">Architecture</a></li><li><a href="building.html">Building</a></li><li><a href="testing.html">Testing</a></li><li><a href="releasing.html">Releasing</a></li><li><a href="contributing.html">Contributing</a></li></ul></div></details></nav>
 <main>
 <h1 dir="auto">Audio</h1>
-<p dir="auto">Everything on this page lives in Settings › Audio, Settings › Codecs and Settings › Network. Changes apply immediately; a few network values need an engine restart and say so.</p>
+<p dir="auto">Audio configuration spans <strong>Settings › Audio</strong>, <strong>Settings › Codecs</strong>, and <strong>Settings › Network</strong>. Most changes apply immediately, including mid-call; toggling echo cancellation or changing the STUN server, local SIP port, RTP port range, or DNS requires an engine restart.</p>
 <h2 dir="auto">Devices</h2>
-<markdown-accessiblity-table><div class="tablewrap"><table role="table">
-<thead>
-<tr>
-<th>Row</th>
-<th>Meaning</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Microphone</strong></td>
-<td>Popup with every input device plus <strong>System default</strong>; a live level meter next to it (green segments, the top one yellow near clipping) shows that the right microphone is picked.</td>
-</tr>
-<tr>
-<td><strong>Speaker</strong></td>
-<td>Popup with every output device plus <strong>System default</strong>. The test tone is in the Audio test group below.</td>
-</tr>
-<tr>
-<td><strong>Ringtone device</strong></td>
-<td>Output for the ringtone only: "Plays the ringtone through the speakers even when calls use a headset."</td>
-</tr>
-<tr>
-<td><strong>Switch to a headset when it is connected</strong></td>
-<td>On by default. "Uses a newly connected headset for calls until it is unplugged."</td>
-</tr>
-<tr>
-<td><strong>Headset buttons</strong></td>
-<td>On by default. Answer, hang up, hold, mute and redial from the call controls of a USB headset; the secondary text reads "Connected: Jabra Evolve2 65" or "No headset with call controls". Details below.</td>
-</tr>
-</tbody>
-</table></div></markdown-accessiblity-table>
-<p dir="auto">"System default" follows macOS Sound settings. If a chosen device is unplugged, MacroSIP falls back to the system default and switches back when it returns. The device list updates live.</p>
+<p dir="auto">Set <strong>Microphone</strong>, <strong>Speaker</strong>, and <strong>Ringtone device</strong> independently (so calls ring on speakers while voice uses a headset). <strong>System default</strong> follows macOS Sound settings; manually selected devices are remembered by name, fall back to system default while unplugged, and restore on reconnect.</p>
+<p dir="auto">The microphone opens only during calls. While macOS microphone permission is undetermined, incoming ringtones, <strong>Play</strong>, sound events, and <strong>Test</strong> use output-only playback (<code class="notranslate">ToneOutput</code>): incoming calls ring immediately and stop cleanly on <code class="notranslate">CANCEL</code> without prompting, and macOS requests access only when answering or dialing.</p>
 <h3 dir="auto">Headset auto-switch</h3>
-<p dir="auto">When a device with both input and output appears (a USB or Bluetooth headset, AirPods), it becomes the microphone and the speaker for calls and a banner says "Switched to AirPods Pro" for four seconds. When it is removed the chosen devices come back ("Back to MacBook Pro Speakers", or "Back to the system default"). Picking a microphone or speaker by hand, or turning the switch off, ends the following. The ringtone device is never changed, and devices already present at start are not followed.</p>
+<p dir="auto">With <strong>Switch to a headset when it is connected</strong> on (default), newly connected devices with both input and output (USB/Bluetooth headsets, AirPods) become the call mic and speaker until unplugged, leaving <strong>Ringtone device</strong> unchanged. Pre-connected headsets are ignored, and manual device selection stops auto-switching.</p>
 <h3 dir="auto">Headset buttons</h3>
-<p dir="auto">With <strong>Headset buttons</strong> on, a USB headset that exposes HID telephony controls drives the calls; the row names the connected device ("Connected: Jabra Evolve2 65") or reads "No headset with call controls". Turning the switch off releases the device.</p>
+<p dir="auto"><strong>Headset buttons</strong> (default on) links calls and LEDs (off-hook, ring, mute) to USB headsets, speakerphones, and docks with USB HID telephony controls; turning it off releases the device.</p>
 <markdown-accessiblity-table><div class="tablewrap"><table role="table">
 <thead>
 <tr>
-<th>Control on the headset</th>
-<th>Does</th>
+<th>HID control</th>
+<th>Action</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Hook (answer / end)</td>
-<td>Answers the ringing call (the active one goes on hold); ends the active call. A plain hook button answers if a call rings, otherwise hangs up the current call.</td>
+<td>Hook</td>
+<td>Answers (holding any active call) or hangs up; a long answer press will not drop the call.</td>
 </tr>
 <tr>
 <td>Flash</td>
-<td>Answers the waiting call, or swaps the held call in.</td>
+<td>Answers a waiting call or swaps a held call.</td>
 </tr>
 <tr>
 <td>Hold</td>
-<td>Holds or resumes the current call.</td>
+<td>Holds or resumes the call.</td>
 </tr>
 <tr>
 <td>Mute</td>
-<td>Toggles your microphone, like <strong>Mute</strong> in the call panel.</td>
+<td>Toggles mute in sync with <strong>Mute</strong> on the call panel.</td>
 </tr>
 <tr>
 <td>Redial</td>
-<td>Calls the last outgoing number when no call is in progress.</td>
+<td>Redials the last outgoing number when idle.</td>
 </tr>
 </tbody>
 </table></div></markdown-accessiblity-table>
-<p dir="auto">The headset's indicator lights follow the call when the device has them: off-hook while a call is answered or being placed, ring while one rings, mute while the microphone is off. A long first press cannot answer and hang up in one go.</p>
-<p dir="auto">Limitations: Bluetooth headsets whose buttons speak the hands-free profile (HFP) rather than HID are handled by macOS itself and are not supported; they never appear in this row. The media keys of a keyboard and a headset on the 3.5 mm jack have no telephony controls and are ignored. A headset that offers its controls only inside a consumer-control device may be refused by macOS; the log then reads "headset buttons: cannot open …" (see <a href="troubleshooting.html">Troubleshooting</a>).</p>
-<h2 dir="auto">Ringtone</h2>
-<p dir="auto"><strong>Sound</strong> in Settings › Audio › Ringtone chooses what rings for an incoming call:</p>
-<ul dir="auto">
-<li><strong>Classic</strong>, <strong>Digital</strong> and <strong>Soft</strong> are three different built-in melodies.</li>
-<li><strong>Custom file…</strong> takes a WAV, AIFF, M4A or MP3 file ("“Custom file…” accepts WAV, AIFF, M4A and MP3."); the popup then shows "Custom: office-bell.m4a". MacroSIP converts the file once and reuses the result, so a long file does not slow the next call.</li>
-<li><strong>Play</strong> previews the real choice, at the volume set below, on the ringtone device.</li>
-<li>A file that cannot be read keeps the previous choice, and the group says why: "The ringtone file could not be used: …".</li>
-</ul>
-<p dir="auto"><strong>Volume</strong> is a slider from 0 to 100 %, applied live and used by the preview. The ring itself comes out of the <strong>Ringtone device</strong> (see Devices above). Call waiting uses a short tone in the earpiece instead of the ringtone; see <a href="calls.html">Calls</a>. If the ringtone you hear is not the one you chose, see <a href="troubleshooting.html">Troubleshooting</a>.</p>
-<h2 dir="auto">Hold music</h2>
-<p dir="auto"><strong>Source</strong> in Settings › Audio › Hold music is what the caller hears while you hold the call: <strong>Built-in</strong> (a short looping melody, the default), <strong>Custom file…</strong> (WAV, AIFF, M4A, MP3 and anything else macOS can read; the popup then shows "Custom: office-hold.m4a") or <strong>Off</strong> (silence). "The other party hears this while the call is on hold." A change applies at once, also to calls already on hold. A file that cannot be read keeps the previous source; the group footer and a banner say "The file could not be used: …". The music goes to the held call only: you do not hear it, and it is not written into recordings. See also <a href="calls.html">Calls</a> and, if the caller hears something else, <a href="troubleshooting.html">Troubleshooting</a>.</p>
-<h2 dir="auto">Sound events</h2>
-<p dir="auto">Four switches (a fifth, <strong>New message</strong>, appears while Messages is on) in Settings › Audio › Sound events, all off by default. "Short beeps on the speaker; the other party does not hear them." The beeps play on the speaker chosen for calls and never reach a call or a recording.</p>
-<markdown-accessiblity-table><div class="tablewrap"><table role="table">
-<thead>
-<tr>
-<th>Switch</th>
-<th>When the sound plays</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Call connected and ended</strong></td>
-<td>Two rising beeps when a call connects (not after a resume from hold); two falling beeps when a call ends. Only for calls that were established: a missed or declined call and a failed outgoing attempt make no sound.</td>
-</tr>
-<tr>
-<td><strong>Dial pad key presses</strong></td>
-<td>The DTMF tone of the key pressed on the dial pad while no call is active ("+" has no tone). During a call the keypad sends DTMF to the other side instead.</td>
-</tr>
-<tr>
-<td><strong>New voicemail</strong></td>
-<td>Three beeps when an account's voicemail indicator reports more new messages than before (see <a href="incoming-calls.html">Incoming calls</a>).</td>
-</tr>
-<tr>
-<td><strong>Registration error and lost network</strong></td>
-<td>Two low beeps when a registration fails or the network path goes away, at most once every 10 seconds.</td>
-</tr>
-<tr>
-<td><strong>New message</strong></td>
-<td>Two short high beeps when a text message arrives; not during Do Not Disturb, at most once every 2 seconds. The row exists only while messages are switched on (<a href="messages.html">Messages</a>).</td>
-</tr>
-</tbody>
-</table></div></markdown-accessiblity-table>
-<h2 dir="auto">Audio test</h2>
-<p dir="auto">Settings › Audio › Audio test has one row, <strong>Speaker and microphone</strong>: "Plays two notes on the speaker for 2 seconds; the meter shows the microphone level." <strong>Test</strong> plays two notes (660 and 880 Hz) on the speaker chosen in Devices (<strong>System default</strong> is the call output); a second press restarts it. If the chosen speaker has been unplugged, the tone plays on the system default instead. The meter beside the button is the live microphone level, the same as in the Microphone row. The tone never reaches a call or a recording.</p>
+<p dir="auto">macOS handles Bluetooth HFP buttons directly; 3.5 mm jacks and keyboard media keys send no HID telephony events. Devices exposing call buttons under HID Consumer Control trigger a one-time macOS <strong>Input Monitoring</strong> prompt (MacroSIP reads telephony buttons only; denial disables buttons on that device alone and logs <code class="notranslate">headset buttons: cannot open …</code>, <a href="troubleshooting.html">Troubleshooting</a>).</p>
+<h2 dir="auto">Ringtone and hold music</h2>
+<p dir="auto">In <strong>Ringtone</strong>, pick <strong>Classic</strong>, <strong>Digital</strong>, <strong>Soft</strong>, or <strong>Custom file…</strong> (WAV, AIFF, M4A, MP3 — converted once to 16-bit PCM WAV and cached) and set <strong>Volume</strong>; <strong>Play</strong> previews on <strong>Ringtone device</strong>. Call waiting uses a brief tone in the call speaker instead (<a href="calls.html">Calls</a>).</p>
+<p dir="auto">In <strong>Hold music</strong>, set <strong>Source</strong> to <strong>Built-in</strong> (default loop), <strong>Custom file…</strong> (any macOS audio format), or <strong>Off</strong> (silence). Changes apply live to held calls; only the held party hears it, keeping it out of your speaker and recordings (many PBXs substitute server music on hold, <a href="troubleshooting.html">Troubleshooting</a>). Unreadable files keep the prior choice and show <code class="notranslate">"The file could not be used: …"</code>.</p>
+<h2 dir="auto">Sound events and audio test</h2>
+<p dir="auto"><strong>Sound events</strong> (all off by default) play locally on the call speaker outside the line and recordings: <strong>Call connected and ended</strong> sounds for established calls only (skipping missed calls and hold resumes), <strong>Dial pad key presses</strong> plays DTMF when idle (<code class="notranslate">+</code> is silent), and <strong>New voicemail</strong> beeps when new MWI count grows (<a href="incoming-calls.html">Incoming calls</a>). <strong>Registration error and lost network</strong> is throttled to once per 10 s; <strong>New message</strong> (shown when messaging is on, <a href="messages.html">Messages</a>) is throttled to once per 2 s and muted in Do Not Disturb.</p>
+<p dir="auto">In <strong>Audio test</strong>, <strong>Test</strong> plays a 2 s <code class="notranslate">660/880 Hz</code> tone on the call speaker (or system default if unplugged) outside calls and recordings; meters beside <strong>Test</strong> and <strong>Microphone</strong> show live input while the audio device is open.</p>
 <h2 dir="auto">Echo cancellation and voice processing</h2>
-<p dir="auto"><strong>Echo cancellation</strong> is on by default: "Turn it off only if your headset cancels echo itself."</p>
-<p dir="auto">With the default input and output devices the audio runs through the system.s voice-processing unit, which adds noise suppression and automatic gain control; there is no switch for it. When you choose a non-default device by hand the engine.s built-in echo canceller is used instead.</p>
+<p dir="auto"><strong>Echo cancellation</strong> is on by default (turn off only for headsets with hardware EC). When both input and output are <strong>System default</strong>, audio uses Apple's <code class="notranslate">VoiceProcessingIO</code> (with noise suppression and AGC); manual mic or speaker selection switches to software WebRTC echo cancellation.</p>
 <h2 dir="auto">Codecs</h2>
-<p dir="auto">Settings › Codecs lists the codecs in order of preference; the order is what is offered in SDP. Drag rows or use <strong>Move up</strong> / <strong>Move down</strong>; unchecked codecs are never offered; at least one must stay enabled. <strong>Restore Defaults</strong> restores the order and turns on Opus, G.722 and PCMU only.</p>
+<p dir="auto"><strong>Settings › Codecs</strong> sets SDP preference order (drag or <strong>Move up</strong> / <strong>Move down</strong>; at least one must remain enabled). Fresh installs enable Opus, G.722, PCMU, and PCMA; <strong>Restore Defaults</strong> enables Opus, G.722, and PCMU. Wideband codecs require PBX support; G.729 is omitted.</p>
 <markdown-accessiblity-table><div class="tablewrap"><table role="table">
 <thead>
 <tr>
 <th>Codec</th>
-<th>Default</th>
+<th>Fresh install</th>
 <th>Sample rate</th>
 <th>Bitrate</th>
 </tr>
@@ -165,7 +95,7 @@
 </tr>
 <tr>
 <td>PCMA (G.711 A-law)</td>
-<td>off</td>
+<td>on</td>
 <td>8 kHz</td>
 <td>64 kbit/s</td>
 </tr>
@@ -195,67 +125,20 @@
 </tr>
 </tbody>
 </table></div></markdown-accessiblity-table>
-<p dir="auto">"Wideband codecs (Opus, G.722, G.722.1, Speex 16 and 32 kHz) work only if the PBX supports them." There is no G.729. If your PBX offers only G.711 A-law, turn PCMA on.</p>
-<h3 dir="auto">Opus switches</h3>
+<p dir="auto"><strong>Opus</strong> toggles apply live to new and renegotiated streams:</p>
 <ul dir="auto">
-<li><strong>Packet-loss correction (FEC)</strong>, on: "repairs lost packets for a little extra data; keep it on for Wi-Fi and mobile networks."</li>
-<li><strong>Silence suppression (DTX)</strong>, off: "saves bandwidth during pauses but can clip the start of a word; use it only on a slow connection."</li>
+<li><strong>Packet-loss correction (FEC)</strong> (on) — repairs packet loss with minor bitrate overhead on Wi-Fi/mobile links.</li>
+<li><strong>Silence suppression (DTX)</strong> (off) — cuts pause bandwidth on slow links, though it can clip word starts.</li>
 </ul>
-<p dir="auto">Both are disabled while Opus is unchecked and apply at once to new and renegotiated streams.</p>
-<h2 dir="auto">Network settings that affect audio</h2>
-<markdown-accessiblity-table><div class="tablewrap"><table role="table">
-<thead>
-<tr>
-<th>Setting (Settings › Network)</th>
-<th>Default</th>
-<th>Why it matters for audio</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>STUN server</strong></td>
-<td>empty</td>
-<td>Lets the engine learn its public address behind NAT. "Leave empty if you are not behind NAT."</td>
-</tr>
-<tr>
-<td><strong>Use ICE</strong></td>
-<td>on</td>
-<td>"Helps audio get through NAT. Uses the STUN server above."</td>
-</tr>
-<tr>
-<td><strong>Use rport</strong></td>
-<td>on</td>
-<td>"Helps behind NAT: the server replies to the address you are calling from."</td>
-</tr>
-<tr>
-<td><strong>Keep-alive interval</strong></td>
-<td>15 s</td>
-<td>"Keeps NAT bindings open between registrations."</td>
-</tr>
-<tr>
-<td><strong>Port range</strong> (RTP)</td>
-<td>start 4000, 1000 ports</td>
-<td>"Ports for call audio, 1024–65535. Each call needs two." Open or forward this range on a firewall. Applies after the engine restart offered in the pane.</td>
-</tr>
-<tr>
-<td><strong>Local SIP port</strong></td>
-<td>5060</td>
-<td>0 picks a free port. Changing it re-registers all accounts.</td>
-</tr>
-</tbody>
-</table></div></markdown-accessiblity-table>
-<p dir="auto">Transport (UDP/TCP/TLS) and SRTP are per account; see <a href="accounts.html">Accounts</a>. A server addressed by a private IP address does not use STUN at all (see <a href="accounts.html">Accounts</a>).</p>
 <h2 dir="auto">Troubleshooting one-way audio</h2>
-<p dir="auto">One-way audio almost always means RTP packets do not find their way back through a NAT or firewall while SIP signalling works.</p>
+<p dir="auto">One-way audio usually stems from NAT/firewall blocking incoming RTP or an inactive microphone.</p>
 <ol dir="auto">
-<li><strong>Check the microphone permission.</strong> If the call panel says "Microphone access is off", allow MacroSIP in System Settings › Privacy &amp; Security › Microphone. After an update the permission is asked again (<a href="installation.html">Installation</a>).</li>
-<li><strong>Check the devices.</strong> Watch the level meter in Settings › Audio while you speak; pick the device explicitly if "System default" points at the wrong one.</li>
-<li><strong>Behind NAT: set a STUN server</strong> (your provider's, or a public one such as <code class="notranslate">stun.example.org:3478</code>) and keep <strong>Use ICE</strong> on, so the media is sent to an address the far side can reach.</li>
-<li><strong>Keep rport on</strong> so the server answers to the address and port it actually sees.</li>
-<li><strong>Firewall:</strong> allow UDP on the local SIP port and on the RTP port range (4000–4999 by default).</li>
-<li><strong>VPN or several interfaces:</strong> the engine re-registers and re-INVITEs calls on a network change; if audio still drops, lower the keep-alive interval.</li>
+<li>Allow MacroSIP in <strong>System Settings › Privacy &amp; Security › Microphone</strong> (ad-hoc updates re-prompt on the first call, <a href="installation.html">Installation</a>) and verify levels in <strong>Settings › Audio</strong>; pick the mic explicitly if <strong>System default</strong> points elsewhere.</li>
+<li>Behind NAT with a public PBX, check <strong>STUN server</strong> (default <code class="notranslate">stun.l.google.com:19302</code>) and enable <strong>Use ICE</strong> (default off) in <strong>Settings › Network</strong>, keeping <strong>Use rport</strong> on. Private IPv4 servers (<code class="notranslate">10.x</code>, <code class="notranslate">172.16–31.x</code>, <code class="notranslate">192.168.x</code>, <code class="notranslate">100.64–127.x</code> on LAN/VPN) and IPv6 accounts bypass STUN automatically (<a href="accounts.html">Accounts</a>).</li>
+<li>Allow UDP on <strong>Local SIP port</strong> (default <code class="notranslate">0</code>, random port) and RTP <strong>Port range</strong> (<code class="notranslate">4000–4999</code>, two ports per call).</li>
+<li>Across VPNs or interface switches, MacroSIP re-registers and sends <code class="notranslate">re-INVITE</code>; if NAT bindings expire early, lower <strong>Keep-alive interval</strong> (default <code class="notranslate">15</code> s). See <a href="accounts.html">Accounts</a> and <a href="settings.html">Settings</a>.</li>
 </ol>
-<p dir="auto">Red quality bars and the "Poor connection" banner point at loss or jitter rather than NAT (<a href="calls.html">Calls</a>). The log file (<a href="troubleshooting.html">Troubleshooting</a>) shows the addresses and ports negotiated for each call.</p>
+<p dir="auto">Red bars and <strong>Poor connection</strong> indicate loss or jitter rather than NAT blocking (<a href="calls.html">Calls</a>); check RTP addresses in the log (<a href="troubleshooting.html">Troubleshooting</a>).</p>
 <footer><a href="https://github.com/HSMM/MacroSIP">github.com/HSMM/MacroSIP</a> · © HSMM</footer>
 </main>
 </div>

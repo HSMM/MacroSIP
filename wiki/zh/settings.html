@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>菜单栏 · MacroSIP 文档</title>
+<title>设置 · MacroSIP 文档</title>
 <meta name="description" content="MacroSIP 文档">
 <link rel="stylesheet" href="../wiki.css">
 <link rel="alternate" hreflang="en" href="../en/settings.html">
@@ -13,146 +13,133 @@
 <body>
 <header><a class="brand" href="index.html">MacroSIP</a><div class="langs"><a href="../en/settings.html" hreflang="en">English</a><a href="../ru/settings.html" hreflang="ru">Русский</a><a href="../zh/settings.html" hreflang="zh-Hans" aria-current=true>中文</a></div></header>
 <div class="layout">
-<nav aria-label="目录"><details><summary>目录</summary><div class="links"><ul><li><a href="index.html">首页</a></li></ul><h2>用户指南</h2><ul><li><a href="installation.html">安装</a></li><li><a href="accounts.html">账户</a></li><li><a href="calls.html">通话</a></li><li><a href="incoming-calls.html">来电</a></li><li><a href="contacts-and-call-log.html">联系人与通话记录</a></li><li><a href="messages.html">消息</a></li><li><a href="asterisk-and-freepbx-sms.html">目录</a></li><li><a href="directory.html">快捷键</a></li><li><a href="quick-keys.html">音频</a></li><li><a href="audio.html">设置</a></li><li><a href="settings.html" aria-current=page>菜单栏</a></li><li><a href="menu-bar.html">故障排除</a></li></ul><h2>开发者</h2><ul><li><a href="troubleshooting.html">架构</a></li><li><a href="architecture.html">构建</a></li><li><a href="building.html">测试</a></li><li><a href="testing.html">发布</a></li><li><a href="releasing.html">参与贡献</a></li></ul><h2>用户指南</h2><ul><li><a href="contributing.html">Asterisk 与 FreePBX 短信</a></li></ul></div></details></nav>
+<nav aria-label="目录"><details><summary>目录</summary><div class="links"><ul><li><a href="index.html">首页</a></li></ul><h2>用户指南</h2><ul><li><a href="installation.html">安装</a></li><li><a href="accounts.html">账户</a></li><li><a href="calls.html">通话</a></li><li><a href="incoming-calls.html">来电</a></li><li><a href="contacts-and-call-log.html">联系人与通话记录</a></li><li><a href="messages.html">消息</a></li><li><a href="asterisk-and-freepbx-sms.html">Asterisk 与 FreePBX 短信</a></li><li><a href="directory.html">目录</a></li><li><a href="quick-keys.html">快捷键</a></li><li><a href="audio.html">音频</a></li><li><a href="settings.html" aria-current=page>设置</a></li><li><a href="menu-bar.html">菜单栏</a></li><li><a href="troubleshooting.html">故障排除</a></li></ul><h2>开发者</h2><ul><li><a href="architecture.html">架构</a></li><li><a href="building.html">构建</a></li><li><a href="testing.html">测试</a></li><li><a href="releasing.html">发布</a></li><li><a href="contributing.html">参与贡献</a></li></ul></div></details></nav>
 <main>
-<h1 dir="auto">菜单栏</h1>
-<p dir="auto">MacroSIP 从首次启动起就在菜单栏 (menu bar) 中保留一个状态项。主窗口关闭后应用仍继续工作，因此菜单栏图标是您查看注册状态、回答“我是否错过了来电？”以及快速拨号的地方。</p>
-<h2 dir="auto">状态项图标</h2>
-<p dir="auto">一个跟随菜单栏外观的单色听筒：</p>
+<h1 dir="auto">设置</h1>
+<p dir="auto">可通过应用菜单、账户弹出菜单或菜单栏图标的 <code class="notranslate">⌘,</code> 打开<strong>设置</strong>，也可点击主窗口状态栏的齿轮按钮。所有更改立即生效并保存到 <code class="notranslate">~/Library/Application Support/MacroSIP/settings.json</code>（同目录还有 <code class="notranslate">accounts.json</code>、<code class="notranslate">contacts.json</code>、<code class="notranslate">calllog.json</code> 和 <code class="notranslate">messages.json</code>）；密码存储在 macOS 登录钥匙串（<code class="notranslate">com.hsmm.macrosip</code>）中。</p>
+<h2 dir="auto">标签页概览</h2>
 <markdown-accessiblity-table><div class="tablewrap"><table role="table">
 <thead>
 <tr>
-<th>状态</th>
-<th>外观</th>
-<th>时机</th>
+<th>标签页</th>
+<th>主要配置项</th>
+<th>详情</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>离线</td>
-<td>空心听筒</td>
-<td>没有账户已注册，或没有账户。工具提示“离线”。</td>
+<td><strong>通用</strong></td>
+<td>登录时启动、菜单栏与 Dock 行为、勿扰模式、SIP <code class="notranslate">MESSAGE</code>、语言、更新、URL 处理与诊断。</td>
+<td>见下文</td>
 </tr>
 <tr>
-<td>已注册</td>
-<td>实心听筒</td>
-<td>至少一个账户已注册。</td>
+<td><strong>账户</strong></td>
+<td>SIP 账户、传输协议、SRTP、IPv6、语音信箱与 MicroSIP 导入。</td>
+<td><a href="accounts.html">账户</a></td>
 </tr>
 <tr>
-<td>通话中</td>
-<td>实心听筒，旁边是通话计时器“04:12”</td>
-<td>存在已接通的通话。点按图标将主窗口置于最前。</td>
+<td><strong>音频</strong></td>
+<td>麦克风、扬声器、铃声设备、HID 耳机按键、保持音乐、声音事件与回声消除。</td>
+<td><a href="audio.html">音频</a></td>
 </tr>
 <tr>
-<td>未接</td>
-<td>听筒上的红色计数标记</td>
-<td>有未查看的未接来电。通话活动期间计时器优先；通话结束后标记重新出现。</td>
+<td><strong>网络</strong></td>
+<td>STUN、ICE、本地 SIP 端口、保活、<code class="notranslate">rport</code>、RTP 端口范围与 DNS SRV。</td>
+<td>见下文</td>
 </tr>
 <tr>
-<td>勿扰模式</td>
-<td>听筒旁的月亮图形</td>
-<td>勿扰模式已开启。</td>
+<td><strong>编解码器</strong></td>
+<td>SDP 中的音频编解码器优先级及 Opus 选项（FEC、DTX）。</td>
+<td><a href="audio.html">音频</a></td>
 </tr>
 <tr>
-<td>无网络</td>
-<td>带斜线的空心听筒；工具提示“MacroSIP · 无网络”</td>
-<td>Mac 没有可用的网络路径。</td>
+<td><strong>录音</strong></td>
+<td>保存文件夹、自动 M4A 通话录音、单声道/立体声与通话提示音。</td>
+<td><a href="calls.html">通话</a></td>
+</tr>
+<tr>
+<td><strong>通话</strong></td>
+<td>来电拒接规则、呼叫等待、DTMF 方式、全局热键与自动接听。</td>
+<td><a href="calls.html">通话</a>、<a href="incoming-calls.html">来电</a></td>
+</tr>
+<tr>
+<td><strong>快捷键</strong></td>
+<td>最多 12 个快速拨号与 BLF 键（<code class="notranslate">⌘1</code>–<code class="notranslate">⌘9</code>）、侧边/底部面板与代接代码。</td>
+<td><a href="quick-keys.html">快捷键</a></td>
+</tr>
+<tr>
+<td><strong>目录</strong></td>
+<td>联系人排序，LDAP、CSV/JSON URL、Google 通讯录与 macOS 通讯录来源，实时搜索选项。</td>
+<td><a href="directory.html">目录</a>、<a href="contacts-and-call-log.html">联系人与通话记录</a></td>
 </tr>
 </tbody>
 </table></div></markdown-accessiblity-table>
-<p dir="auto">打开“通话记录”标签页时，未接来电标记清除。</p>
-<h2 dir="auto">菜单</h2>
-<p dir="auto">点按图标打开原生菜单，从上到下：</p>
+<h2 dir="auto">通用</h2>
+<ul dir="auto">
+<li><strong>启动与窗口。</strong> <strong>登录时启动</strong>将 MacroSIP 注册为 macOS 登录项（<a href="installation.html">安装</a>）。<strong>关闭窗口后继续在菜单栏中运行</strong>（默认开启）会在关闭主窗口后保持账户注册；<strong>在 Dock 中显示图标</strong>可隐藏或恢复 Dock 图标，同时保留菜单栏图标（<a href="menu-bar.html">菜单栏</a>）。</li>
+<li><strong>勿扰模式。</strong> 持续拒接来电，或按定时开启（<strong>30 分钟</strong>、<strong>1 小时</strong>、<strong>直到明天 9:00</strong>）并显示剩余时间倒计时（<a href="incoming-calls.html">来电</a>）。</li>
+<li><strong>消息 › 文字消息 (SIP MESSAGE)</strong>（默认关闭）。启用<strong>消息</strong>标签页、<strong>发送消息</strong>操作与来信接收；关闭时直接丢弃收到的 <code class="notranslate">MESSAGE</code> 请求（<a href="messages.html">消息</a>）。</li>
+<li><strong>语言与更新。</strong> <strong>语言</strong>可选择<strong>系统</strong>、<strong>English</strong> 或 <strong>Русский</strong>（内置英语和俄语本地化，重启后生效）。<strong>更新</strong>控制自动检查、<strong>包含候选发布版</strong>频道及手动<strong>立即检查</strong>（<a href="installation.html">安装</a>）。</li>
+<li><strong>高级</strong>（默认折叠）：
+<ul dir="auto">
+<li><strong>链接</strong> — <strong>设为默认</strong>将 MacroSIP 注册为 <code class="notranslate">sip:</code>、<code class="notranslate">sips:</code> 和 <code class="notranslate">tel:</code> 链接的默认处理程序（若其他应用正在处理 <code class="notranslate">tel:</code> 会提示）；<strong>打开链接时</strong>可选择<strong>呼叫前询问</strong>、<strong>立即呼叫</strong>或<strong>仅填入拨号栏</strong>。</li>
+<li><strong>故障排除</strong> — <strong>打开日志文件夹</strong>（<code class="notranslate">~/Library/Logs/MacroSIP</code>，三个 2 MB 文件，调试模式下每个 8 MB）、<strong>拷贝诊断信息</strong>（不含密码的摘要）、<strong>调试模式</strong>（启动时传入 <code class="notranslate">--log-level</code> 则锁定禁用）以及<strong>创建归档…</strong>（包含日志、诊断和近期崩溃报告的 ZIP；含电话号码与服务器地址，不含密码，见 <a href="troubleshooting.html">故障排除</a>）。</li>
+</ul>
+</li>
+</ul>
+<h2 dir="auto">网络</h2>
 <markdown-accessiblity-table><div class="tablewrap"><table role="table">
 <thead>
 <tr>
-<th>项</th>
-<th>行为</th>
+<th>设置项</th>
+<th>默认值</th>
+<th>有效值与行为</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>账户行，每个已启用账户一行</td>
-<td>状态圆点、账户名称和地址。失败的账户为红色，显示“失败：403 Forbidden”。点按打开设置 › 账户并选中该账户。</td>
+<td><strong>STUN 服务器</strong></td>
+<td><code class="notranslate">stun.l.google.com:19302</code></td>
+<td>主机与端口（留空禁用 STUN）。对所有 IPv6 账户及私有 IPv4 字面量服务器自动绕过（<a href="accounts.html">账户</a>）。</td>
 </tr>
 <tr>
-<td><strong>语音信箱：2 条新留言</strong> (Voicemail: 2 new)，每个设置了语音信箱号码的已启用账户一项</td>
-<td>信封图形，有留言等待时为实心。点按通过该账户拨打其语音信箱号码。多个账户都设置了号码时显示为“语音信箱 · Office：2 条新留言”；账户的指示表明没有留言时灰显（“语音信箱：0 条新留言”）。需要在账户编辑器中设置<strong>语音信箱号码</strong> (Voicemail number)（<a href="accounts.html">账户</a>）；计数来自语音信箱指示 (MWI)，见 <a href="incoming-calls.html">来电</a>。</td>
+<td><strong>使用 ICE</strong></td>
+<td>关</td>
+<td>使用上方的 STUN 服务器在 NAT 后协商直连 RTP 媒体路径。</td>
 </tr>
 <tr>
-<td>快速拨号：“呼叫号码或姓名…”加一个绿色呼叫按钮</td>
-<td>输入号码或 SIP URI 并按 Return；通话经由默认外拨账户。联系人建议仅在主窗口中提供。</td>
+<td><strong>本地 SIP 端口</strong></td>
+<td><code class="notranslate">0</code>（自动）</td>
+<td><code class="notranslate">0</code>（自动选择空闲端口）或 <code class="notranslate">1024–65535</code>。传输协议和 SRTP 按账户配置。</td>
 </tr>
 <tr>
-<td><strong>最近通话</strong> (Recent Calls)</td>
-<td>最近五条条目，带方向图标、姓名或号码和时间；未接来电为红色。点按通过该条目的账户回拨。</td>
+<td><strong>保活间隔</strong></td>
+<td><code class="notranslate">15</code> 秒</td>
+<td><code class="notranslate">0</code>（关闭）或 <code class="notranslate">5–600</code> 秒；在两次注册之间保持 NAT 绑定开放。</td>
 </tr>
 <tr>
-<td><strong>勿扰模式 ▸</strong> (Do Not Disturb ▸)</td>
-<td>开启时有勾号。子菜单：<strong>关闭</strong> (Off)、<strong>开启</strong> (On)、<strong>30 分钟</strong> (For 30 minutes)、<strong>1 小时</strong> (For 1 hour)、<strong>直到明天 9:00</strong> (Until tomorrow 9:00)。计时运行时标题显示“勿扰模式 · 27 分钟”。勿扰模式以 486 Busy Here 拒接来电并发布勿扰状态。</td>
+<td><strong>使用 rport</strong></td>
+<td>开</td>
+<td>添加 <code class="notranslate">rport</code> 参数，让服务器回复到客户端实际可见的公网 IP 和端口。</td>
 </tr>
 <tr>
-<td><strong>我的状态 ▸</strong> (My Status ▸)“在线 ›”</td>
-<td><strong>在线</strong> (Available)、<strong>离开</strong> (Away)、<strong>勿扰模式</strong> (Do Not Disturb)。在每个开启了<strong>发布我的在线状态</strong> (Publish my presence) 的账户上发布您的在线状态。在此选择“勿扰模式”也会开启勿扰模式；两者保持同步。</td>
+<td><strong>端口范围</strong>（RTP）</td>
+<td><code class="notranslate">4000</code>，<code class="notranslate">1000</code> 个端口（<code class="notranslate">4000–4999</code>）</td>
+<td><code class="notranslate">1024–65535</code> 范围内的起始端口与端口数（至少 8 个；每路通话占用 2 个端口）。</td>
 </tr>
 <tr>
-<td><strong>显示 MacroSIP</strong> (Show MacroSIP)（⌘0）</td>
-<td>调出主窗口。</td>
+<td><strong>使用 DNS SRV 记录</strong></td>
+<td>关</td>
+<td>通过 DNS <code class="notranslate">SRV</code> 记录解析 SIP 服务器，失败时回退到域名本身。</td>
 </tr>
 <tr>
-<td><strong>设置…</strong> (Settings…)（⌘,）</td>
-<td>打开设置。</td>
-</tr>
-<tr>
-<td><strong>退出 MacroSIP</strong> (Quit MacroSIP)（⌘Q）</td>
-<td>退出。有通话进行时询问“结束通话并退出？”。</td>
+<td><strong>域名服务器</strong></td>
+<td>空（系统默认）</td>
+<td>最多 4 个 DNS 服务器地址（开启<strong>使用 DNS SRV 记录</strong>后可用）。</td>
 </tr>
 </tbody>
 </table></div></markdown-accessiblity-table>
-<p dir="auto">没有账户时，账户行不显示，快速拨号被禁用，最近通话仍然列出。没有语音信箱号码的账户没有“语音信箱”项。</p>
-<p dir="auto">主窗口状态栏的右端有两个相关的项：显示新语音留言数量的信封标记（点按拨打语音信箱号码）和一个齿轮按钮，后者打开设置并定位到上次使用的标签页，与这里的**设置…**相同（见 <a href="accounts.html">账户</a>）。</p>
-<h2 dir="auto">键盘快捷键</h2>
-<markdown-accessiblity-table><div class="tablewrap"><table role="table">
-<thead>
-<tr>
-<th>快捷键</th>
-<th>操作</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>⌥⌘D</td>
-<td>切换勿扰模式（“通话”菜单）。</td>
-</tr>
-<tr>
-<td>⌘0</td>
-<td>显示 MacroSIP。</td>
-</tr>
-<tr>
-<td>⌘,</td>
-<td>设置。</td>
-</tr>
-<tr>
-<td>⌘Q</td>
-<td>退出。</td>
-</tr>
-<tr>
-<td>⌘1 – ⌘9</td>
-<td>MacroSIP 位于最前面时的快捷键 1–9（见 <a href="directory.html">快捷键</a>）。</td>
-</tr>
-</tbody>
-</table></div></markdown-accessiblity-table>
-<h2 dir="auto">Dock 标记</h2>
-<p dir="auto">Dock 图标带有一个红色计数：未查看的未接来电（与菜单栏图标和“通话记录”标签页相同，打开“通话记录”标签页时清除），以及消息开启时的未读消息，随着您阅读会话而减少（<a href="messages.html">消息</a>）。菜单栏图标只统计未接来电。</p>
-<h2 dir="auto">继续在菜单栏中运行</h2>
-<p dir="auto">设置 › 通用 › <strong>关闭窗口后继续在菜单栏中运行</strong> (Keep running in the menu bar when the window is closed) 默认开启：关闭主窗口（⌘W 或红色按钮）后 MacroSIP 仍保持注册并可接听；来电仍会显示浮动窗口和通知（<a href="incoming-calls.html">来电</a>）。如果希望关闭窗口即退出应用，请关闭此项。</p>
-<h2 dir="auto">在 Dock 中显示图标</h2>
-<p dir="auto">设置 › 通用 › <strong>在 Dock 中显示图标</strong> (Show icon in the Dock) 隐藏或显示 Dock 图标。Dock 图标隐藏后，菜单栏图标和主窗口仍然保留，您可以通过菜单中的<strong>显示 MacroSIP</strong>（⌘0）打开窗口。此时未接来电标记只在菜单栏图标上可见。</p>
-<h2 dir="auto">登录时启动</h2>
-<p dir="auto">设置 › 通用 › <strong>登录时启动</strong> (Launch at login) 在您登录时启动 MacroSIP，这样菜单栏图标和您的注册在当天第一次通话之前就已就位。首次运行时不会就此弹出提示。</p>
-<h2 dir="auto">他人看到的在线状态</h2>
-<p dir="auto">您在<strong>我的状态</strong>下选择的内容，就是关注您号码的同事在您的联系人名片上看到的圆点（见 <a href="contacts-and-call-log.html">联系人与通话记录</a>）。定时勿扰结束时恢复之前的状态。</p>
-<p dir="auto">其他页面：<a href="index.html">首页</a> · <a href="../en/index.html">Home</a> (English)</p>
+<p dir="auto"><strong>即时生效与引擎重启。</strong> 更改<strong>使用 rport</strong>、<strong>使用 ICE</strong> 和<strong>保活间隔</strong>会立即生效。更改 RTP <strong>端口范围</strong>、<strong>使用 DNS SRV 记录</strong> / <strong>域名服务器</strong>、<strong>本地 SIP 端口</strong>、<strong>STUN 服务器</strong>，或<strong>音频</strong>中的<strong>回声消除</strong>开关时，需要重启 SIP 引擎，界面会显示横幅及<strong>立即重新启动</strong>按钮（仅在无活动通话时可用）。</p>
 <footer><a href="https://github.com/HSMM/MacroSIP">github.com/HSMM/MacroSIP</a> · © HSMM</footer>
 </main>
 </div>

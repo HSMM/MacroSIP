@@ -16,138 +16,103 @@
 <nav aria-label="Contents"><details><summary>Contents</summary><div class="links"><ul><li><a href="index.html">Home</a></li></ul><h2>User guide</h2><ul><li><a href="installation.html">Installation</a></li><li><a href="accounts.html">Accounts</a></li><li><a href="calls.html" aria-current=page>Calls</a></li><li><a href="incoming-calls.html">Incoming calls</a></li><li><a href="contacts-and-call-log.html">Contacts and call log</a></li><li><a href="messages.html">Messages</a></li><li><a href="asterisk-and-freepbx-sms.html">Asterisk and FreePBX SMS</a></li><li><a href="directory.html">Directory</a></li><li><a href="quick-keys.html">Quick keys</a></li><li><a href="audio.html">Audio</a></li><li><a href="settings.html">Settings</a></li><li><a href="menu-bar.html">Menu bar</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li></ul><h2>For developers</h2><ul><li><a href="architecture.html">Architecture</a></li><li><a href="building.html">Building</a></li><li><a href="testing.html">Testing</a></li><li><a href="releasing.html">Releasing</a></li><li><a href="contributing.html">Contributing</a></li></ul></div></details></nav>
 <main>
 <h1 dir="auto">Calls</h1>
-<p dir="auto">MacroSIP handles up to four calls at once. Exactly one call is <strong>active</strong> (you hear and speak); the others are on hold. The main window stays 340 × 520 pt: during a call the Dialpad tab turns into the call panel, and the other tabs show a one-line summary bar with the caller's name, the timer and an end button.</p>
+<p dir="auto">MacroSIP handles up to four concurrent calls: one active and up to three on hold (a fifth is rejected with <code class="notranslate">486 Busy Here</code> as <strong>Rejected: call limit</strong>). During a call, the Dialpad tab becomes the call panel while other tabs show a compact bar with caller name, timer, and hang-up button. Transitions and indicators respect macOS <strong>Reduce Motion</strong>.</p>
 <p dir="auto"><a target="_blank" rel="noopener noreferrer nofollow" href="https://raw.githubusercontent.com/HSMM/MacroSIP/main/docs/screenshots/light/dialpad-calls.png?v=1"><img src="https://raw.githubusercontent.com/HSMM/MacroSIP/main/docs/screenshots/light/dialpad-calls.png?v=1" alt="Several calls" style="max-width: 100%;"></a></p>
 <h2 dir="auto">Dialing</h2>
-<markdown-accessiblity-table><div class="tablewrap"><table role="table">
-<thead>
-<tr>
-<th>Way</th>
-<th>How</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Number field</td>
-<td>Type a number or a name, or paste a <code class="notranslate">sip:</code>/<code class="notranslate">tel:</code> URI; spaces and dashes are fine. Return or the green <strong>Call</strong> button places the call. Letters open a suggestions list of matching contacts (also directory results, see <a href="directory.html">Directory</a>).</td>
-</tr>
-<tr>
-<td>Dial pad</td>
-<td>Keys append to the field; long-press 0 inserts <code class="notranslate">+</code>. With an empty field, <strong>Call</strong> redials the last number.</td>
-</tr>
-<tr>
-<td>Contacts</td>
-<td>Double-click a row, press Return, or use the row's handset button or the context menu (<strong>Call</strong>, <strong>Call from ▸</strong>).</td>
-</tr>
-<tr>
-<td>Call Log</td>
-<td>Double-click or Return calls back through the account the call came in on.</td>
-</tr>
-<tr>
-<td>Links</td>
-<td><code class="notranslate">sip:</code>, <code class="notranslate">sips:</code> and <code class="notranslate">tel:</code> links open in MacroSIP once it is the default handler (Settings › General › Links › <strong>Make Default</strong>). By default the link only fills the field so you can check it first.</td>
-</tr>
-</tbody>
-</table></div></markdown-accessiblity-table>
-<p dir="auto">The dial string is resolved with the outgoing account's domain; the account pop-up above the field picks the account for the next call (<a href="accounts.html">Accounts</a>).</p>
-<h2 dir="auto">The call panel</h2>
-<p dir="auto">The panel shows the remote party, the timer and a state line: "Calling…", "Ringing…", "Connected", "On hold", or "Reconnecting… 12 s" while the media path is being restored after a network change. The chip row shows "via Office" (only with two or more enabled accounts), the codec and quality chip ("Opus 48 kHz" with signal bars), an <strong>SRTP</strong> lock when media is encrypted, and the speaker icon of the volume popover.</p>
+<p dir="auto">Enter a number, name (autocompleted from contacts and external sources, <a href="directory.html">Directory</a>), or <code class="notranslate">sip:</code>/<code class="notranslate">tel:</code> URI; spaces and dashes are ignored, and bare numbers resolve against the outgoing account chosen above the field (<a href="accounts.html">Accounts</a>). On the dial pad, long-press <code class="notranslate">0</code> for <code class="notranslate">+</code>, or click <strong>Call</strong> on an empty field to redial. Double-click or press <code class="notranslate">↩</code> in Contacts or Call Log (Call Log dials via the original call's account, <a href="contacts-and-call-log.html">Contacts and call log</a>). Once MacroSIP is set in <strong>Settings › General › Links › Make Default</strong>, <code class="notranslate">sip:</code>, <code class="notranslate">sips:</code>, and <code class="notranslate">tel:</code> links prefill the dial field for review.</p>
+<p dir="auto">macOS requests microphone access just in time when you place or answer a call, leaving the microphone closed at launch and while incoming calls ring. If a caller sends <code class="notranslate">CANCEL</code> while the system prompt is open, an active call continues untouched without an error banner.</p>
+<h2 dir="auto">Call controls</h2>
+<p dir="auto">The panel shows line state (including up to 60 s of media recovery after a network change), account chip (when two or more accounts are enabled), codec and signal bars, <strong>SRTP</strong> lock when encrypted, and volume popover. USB headset controls are covered in <a href="audio.html">Audio</a>.</p>
 <markdown-accessiblity-table><div class="tablewrap"><table role="table">
 <thead>
 <tr>
 <th>Button</th>
-<th>Does</th>
+<th>Action</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Mute</strong></td>
-<td>Toggles your microphone. ⌘⇧M while MacroSIP is frontmost.</td>
+<td><strong>Mute</strong> (<code class="notranslate">⌘⇧M</code>)</td>
+<td>Toggles microphone mute while MacroSIP is frontmost.</td>
 </tr>
 <tr>
 <td><strong>Hold</strong> / <strong>Resume</strong></td>
-<td>Puts the call on hold; the timer keeps running and the caller hears the hold music (below). With several calls, Resume on a held call holds the active one first.</td>
+<td>Disconnects mic and speaker while keeping the SIP session and playing hold music (<strong>Settings › Audio › Hold music</strong>, <a href="audio.html">Audio</a>; some PBXs play their own, <a href="troubleshooting.html">Troubleshooting</a>). Resuming holds the active call.</td>
 </tr>
 <tr>
 <td><strong>Transfer</strong></td>
-<td>Opens the transfer popover.</td>
+<td>Opens the blind/attended transfer popover.</td>
 </tr>
 <tr>
 <td><strong>Keypad</strong></td>
-<td>Swaps in the DTMF keypad; <strong>Back to call</strong> returns.</td>
+<td>Opens the DTMF pad (Mac digit keys also send tones while the main window is key). <strong>Settings › Calls › DTMF method</strong>: <strong>Automatic</strong> (RFC 2833, fallback SIP INFO), <strong>RFC 2833</strong>, <strong>SIP INFO</strong>, or <strong>In-band</strong>.</td>
 </tr>
 <tr>
 <td><strong>Record</strong></td>
-<td>Starts or stops recording; red while recording.</td>
+<td>Starts or stops recording the active call.</td>
 </tr>
 <tr>
 <td><strong>Merge</strong></td>
-<td>Joins all answered calls into a local conference. Dimmed with one call.</td>
+<td>Joins all answered calls into a local conference.</td>
+</tr>
+<tr>
+<td><strong>End Call</strong> (<code class="notranslate">⌘D</code>)</td>
+<td>Ends the active call; each row's red button drops that line only.</td>
 </tr>
 </tbody>
 </table></div></markdown-accessiblity-table>
-<p dir="auto"><strong>End Call</strong> (⌘D) ends the active call; with several calls it reads "End Call with Alesia Kazlouskaya".</p>
-<h2 dir="auto">Hold</h2>
-<p dir="auto">A held call keeps its SIP session and its timer; your microphone and speaker are disconnected from it. What the caller hears is set in Settings › Audio › Hold music › <strong>Source</strong>: <strong>Built-in</strong> (a short looping melody, the default), <strong>Custom file…</strong> ("Custom: office-hold.m4a") or <strong>Off</strong> (silence). "The caller hears this while on hold." The change applies to calls already on hold; the music is heard by the held party only and is not recorded. Some PBXs replace it with their own music on hold (<a href="troubleshooting.html">Troubleshooting</a>). Details in <a href="audio.html">Audio</a>.</p>
-<h2 dir="auto">Keypad and DTMF</h2>
-<p dir="auto">The keypad echoes the digits sent; digit keys on the keyboard also send DTMF while the main window is key. The method is set in Settings › Calls › <strong>DTMF method</strong>: <strong>Automatic</strong> uses RFC 2833 and falls back to SIP INFO; <strong>RFC 2833</strong>, <strong>SIP INFO</strong> and <strong>In-band</strong> force one method for the next digits.</p>
 <h2 dir="auto">Blind and attended transfer</h2>
-<p dir="auto">The popover "Transfer Volha Marozava to" takes a number, URI or contact name and suggests up to five contacts.</p>
+<p dir="auto">Enter a number, URI, or contact name in <strong>Transfer</strong>:</p>
 <ul dir="auto">
-<li><strong>Transfer Now</strong> — blind transfer: hands the call over immediately. Return triggers it.</li>
-<li><strong>Call First</strong> — attended transfer: holds the current call and calls the target. The panel then shows "Consulting · 00:21" and "On hold · waiting for transfer" with the banner "Transfer Volha Marozava to Dzmitry Navitski?" — "Volha and Dzmitry will be connected and you leave both calls." <strong>Complete Transfer</strong> joins them; <strong>Cancel</strong> hangs up the consultation and resumes the original call.</li>
+<li><strong>Transfer Now</strong> (<code class="notranslate">↩</code>) — blind transfer; hands the call over immediately.</li>
+<li><strong>Call First</strong> — attended transfer; holds the caller and dials the target for consultation. <strong>Complete Transfer</strong> connects both parties and leaves the call; <strong>Cancel</strong> drops the consultation and resumes the original call.</li>
 </ul>
 <h2 dir="auto">Several calls</h2>
-<p dir="auto">Typing a number and pressing Return during a call places a second call and holds the first. The panel lists one row per call ("2 CALLS · Click a row to switch"): <strong>Active · 01:12</strong>, <strong>On hold · 00:40</strong> with a <strong>Resume</strong> button, or <strong>Consulting</strong>. Clicking a held row makes it active and holds the current one; each row's small red button ends that call only. A fifth call is rejected with 486 and logged as "Rejected: call limit".</p>
-<h3 dir="auto">Merge, conference, split</h3>
-<p dir="auto"><strong>Merge</strong> mixes all answered calls on your Mac (PJSIP conference bridge, not a server conference). Held calls are resumed and joined too, so nobody stays on hold. The header reads "CONFERENCE · 2 PARTICIPANTS". <strong>Split</strong> on a participant takes that person out as a held call; the red button ends that leg; <strong>End Conference</strong> ends every leg.</p>
-<h3 dir="auto">A second incoming call</h3>
-<p dir="auto">Settings › Calls › <strong>When a call comes in during a call</strong>: <strong>Call waiting (tone and window)</strong> shows the incoming window and plays a short tone in the earpiece; <strong>Window only</strong> shows it with the normal ringtone; <strong>Busy (single-call mode)</strong> answers the second caller with 486 Busy Here at once, nothing rings, and the log notes "Rejected: on another call". The window's buttons are described in <a href="incoming-calls.html">Incoming calls</a>.</p>
-<h2 dir="auto">Volumes</h2>
-<p dir="auto">The speaker icon opens <strong>Call volume</strong>: <strong>Speaker</strong> (what you hear) and <strong>Microphone</strong> (what the other side hears), each 0–200 %, default 100 %, applied live and remembered for the next call; <strong>Reset</strong> returns both to 100 %. ⌘↑ / ⌘↓ change the speaker by 10 % and flash "Speaker volume: 110 %". The ringtone volume is in <a href="audio.html">Audio</a>.</p>
-<h2 dir="auto">Quality indicator and poor-connection notice</h2>
-<p dir="auto">The quality bars come from RTCP statistics every two seconds: four green bars for good, two or three orange for fair, one red for poor. Hover for "Loss 0.5 % · Jitter 12 ms · RTT 48 ms · MOS 4.3". After six seconds of poor quality a yellow banner names the worst metric, for example "Poor connection: 12 % packet loss" or "Poor connection: high jitter (90 ms)", and goes away with the first better sample. If the media does not return within 60 s after a network change the call ends with the log note "Connection lost".</p>
+<p dir="auto">Dialing during a call holds the current line; click any held row (or <strong>Resume</strong>) to switch.</p>
+<ul dir="auto">
+<li><strong>Local conference.</strong> <strong>Merge</strong> mixes all answered calls (resuming held lines) locally via PJSIP. <strong>Split</strong> puts one participant on hold, the row's red button drops that leg, and <strong>End Conference</strong> hangs up all legs.</li>
+<li><strong>Second incoming call.</strong> Set in <strong>Settings › Calls › During a call › When a call comes in during a call</strong>: <strong>Call waiting (tone and window)</strong> plays a short earpiece tone, <strong>Window only</strong> uses the ringtone, and <strong>Busy (single-call mode)</strong> rejects with <code class="notranslate">486 Busy Here</code> (<strong>Rejected: on another call</strong>). See <a href="incoming-calls.html">Incoming calls</a>.</li>
+</ul>
+<h2 dir="auto">Volume and call quality</h2>
+<p dir="auto">The speaker icon opens <strong>Call volume</strong> with <strong>Speaker</strong> and <strong>Microphone</strong> sliders (<code class="notranslate">0–200%</code>, default <code class="notranslate">100%</code>, persisted; <strong>Reset</strong> restores <code class="notranslate">100%</code>). <code class="notranslate">⌘↑</code> and <code class="notranslate">⌘↓</code> step speaker volume by <code class="notranslate">10%</code>; ringtone volume is in <a href="audio.html">Audio</a>.</p>
+<p dir="auto">RTCP statistics update the quality bars every 2 s (hover for loss, jitter, RTT, and MOS). Sustained degradation shows a <strong>Poor connection</strong> warning naming the worst metric; unrecovered media after 60 s ends the call with <strong>Connection lost</strong>.</p>
 <h2 dir="auto">Recording</h2>
 <p dir="auto"><a target="_blank" rel="noopener noreferrer nofollow" href="https://raw.githubusercontent.com/HSMM/MacroSIP/main/docs/screenshots/light/call-recording.png?v=1"><img src="https://raw.githubusercontent.com/HSMM/MacroSIP/main/docs/screenshots/light/call-recording.png?v=1" alt="Active call with recording" style="max-width: 100%;"></a></p>
+<p dir="auto">Record manually via <strong>Record</strong> or automatically via <strong>Settings › Recording › Record all calls automatically</strong>; hold intervals are omitted.</p>
 <ul dir="auto">
-<li><strong>Record</strong> in the call panel records the active call; the state line shows a red "REC 00:08" pill. The button is always available.</li>
-<li>Settings › Recording › <strong>Record all calls automatically</strong> records every call.</li>
-<li><strong>Channels</strong>: <strong>Mono</strong> mixes both sides into one channel; <strong>Stereo</strong> keeps you on the left channel and the caller (every conference participant) on the right. Since 26.2 both channels are written together from the same audio, so your side and the far side stay aligned for the whole call, also after hold and resume and when one side was silent for a while.</li>
-<li>Settings › Recording › Notice tone › <strong>Play a notice tone while recording</strong> (off by default) adds a short beep that both sides hear and that is written into the recording: one second after a recording starts and then <strong>Every</strong> 15 seconds (5–60). "A short beep every 15 seconds tells both sides that the call is recorded." Switching it on applies to recordings in progress; while the recorded call is on hold nothing is recorded (no silence is added to the files) and no beep is played.</li>
-<li>Files are M4A (AAC), named like <code class="notranslate">2026-10-10 14.52 Name or number (in).m4a</code>, in <code class="notranslate">~/Music/MacroSIP Recordings</code> or the folder you choose. If the conversion fails the WAV is kept and a banner says so.</li>
-<li>A call log entry with a recording shows a play button and an inline player; the context menu adds <strong>Play recording</strong> and <strong>Show in Finder</strong> (<a href="contacts-and-call-log.html">Contacts and call log</a>).</li>
+<li><strong>Channels.</strong> <strong>Mono</strong> mixes both sides; <strong>Stereo</strong> puts your mic on the left and remote party (or conference) on the right, written from one audio stream so channels stay aligned across silence and hold/resume.</li>
+<li><strong>Notice tone.</strong> <strong>Play a notice tone while recording</strong> (default off) plays a beep to both sides and into the file 1 s after start and every <code class="notranslate">5–60</code> s (default <code class="notranslate">15</code> s), pausing on hold.</li>
+<li><strong>Files.</strong> Saved as M4A (AAC) in <code class="notranslate">~/Music/MacroSIP Recordings</code> (or a chosen folder), falling back to WAV if conversion fails. Playback and <strong>Show in Finder</strong> live in Call Log (<a href="contacts-and-call-log.html">Contacts and call log</a>).</li>
 </ul>
-<p dir="auto">Headset buttons (answer, hang up, hold, mute and redial from a USB headset) are described in <a href="audio.html">Audio</a>. Video calls are planned for later releases.</p>
 <h2 dir="auto">Global hotkeys</h2>
-<p dir="auto">Global hotkeys answer, hang up and mute a call while another app is in front, so you do not have to switch to MacroSIP. They are off by default. Turn on <strong>Use hotkeys in any app</strong> in Settings › Calls › <strong>Global hotkeys</strong>; the first time, the three fields fill in with the suggested combinations:</p>
+<p dir="auto">Turn on <strong>Use hotkeys in any app</strong> in <strong>Settings › Calls › Global hotkeys</strong> (default off) to control calls in the background via Carbon <code class="notranslate">RegisterEventHotKey</code>, which works without Accessibility or Input Monitoring permissions.</p>
 <markdown-accessiblity-table><div class="tablewrap"><table role="table">
 <thead>
 <tr>
-<th>Field</th>
-<th>Suggested</th>
-<th>What a press does</th>
+<th>Action</th>
+<th>Default</th>
+<th>Behavior</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>Answer</strong></td>
-<td>⌃⌥A</td>
-<td>Answers the call that has been ringing longest. The active call is held first.</td>
+<td><code class="notranslate">⌃⌥A</code></td>
+<td>Answers the longest-ringing call, holding any active call.</td>
 </tr>
 <tr>
 <td><strong>Hang up</strong></td>
-<td>⌃⌥H</td>
-<td>Ends the current call. With no connected call, declines the oldest ringing call. In a conference, ends the whole conference.</td>
+<td><code class="notranslate">⌃⌥H</code></td>
+<td>Ends the active call or conference, or declines the oldest ringing call.</td>
 </tr>
 <tr>
 <td><strong>Mute</strong></td>
-<td>⌃⌥M</td>
-<td>Turns the microphone of the current call off or on. In a conference, all legs.</td>
+<td><code class="notranslate">⌃⌥M</code></td>
+<td>Toggles mute on the active call or all conference legs.</td>
 </tr>
 </tbody>
 </table></div></markdown-accessiblity-table>
-<p dir="auto">To change a combination, click its field and press the new keys; Esc cancels and Delete clears it. A combination needs ⌘, ⌃ or ⌥, one combination cannot serve two actions, and combinations used by MacroSIP's menus or by standard macOS shortcuts are refused with a short reason under the field. If macOS refuses a saved combination, that field says so and the other two keep working.</p>
-<p dir="auto">Hotkeys need no permission. They do nothing when there is no call to act on. macOS does not report when another app uses the same keys, so that app can receive the press too; choose keys that no other app uses.</p>
+<p dir="auto">Click a field and press a shortcut with <code class="notranslate">⌘</code>, <code class="notranslate">⌃</code>, or <code class="notranslate">⌥</code> (<code class="notranslate">Esc</code> cancels, <code class="notranslate">Delete</code> clears); duplicates, MacroSIP menu shortcuts, and reserved macOS keys are refused. Pick unused combinations, as macOS does not warn when another app shares the same hotkey.</p>
 <footer><a href="https://github.com/HSMM/MacroSIP">github.com/HSMM/MacroSIP</a> · © HSMM</footer>
 </main>
 </div>

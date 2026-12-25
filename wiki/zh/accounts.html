@@ -13,228 +13,156 @@
 <body>
 <header><a class="brand" href="index.html">MacroSIP</a><div class="langs"><a href="../en/accounts.html" hreflang="en">English</a><a href="../ru/accounts.html" hreflang="ru">Русский</a><a href="../zh/accounts.html" hreflang="zh-Hans" aria-current=true>中文</a></div></header>
 <div class="layout">
-<nav aria-label="目录"><details><summary>目录</summary><div class="links"><ul><li><a href="index.html">首页</a></li></ul><h2>用户指南</h2><ul><li><a href="installation.html">安装</a></li><li><a href="accounts.html" aria-current=page>账户</a></li><li><a href="calls.html">通话</a></li><li><a href="incoming-calls.html">来电</a></li><li><a href="contacts-and-call-log.html">联系人与通话记录</a></li><li><a href="messages.html">消息</a></li><li><a href="asterisk-and-freepbx-sms.html">目录</a></li><li><a href="directory.html">快捷键</a></li><li><a href="quick-keys.html">音频</a></li><li><a href="audio.html">设置</a></li><li><a href="settings.html">菜单栏</a></li><li><a href="menu-bar.html">故障排除</a></li></ul><h2>开发者</h2><ul><li><a href="troubleshooting.html">架构</a></li><li><a href="architecture.html">构建</a></li><li><a href="building.html">测试</a></li><li><a href="testing.html">发布</a></li><li><a href="releasing.html">参与贡献</a></li></ul><h2>用户指南</h2><ul><li><a href="contributing.html">Asterisk 与 FreePBX 短信</a></li></ul></div></details></nav>
+<nav aria-label="目录"><details><summary>目录</summary><div class="links"><ul><li><a href="index.html">首页</a></li></ul><h2>用户指南</h2><ul><li><a href="installation.html">安装</a></li><li><a href="accounts.html" aria-current=page>账户</a></li><li><a href="calls.html">通话</a></li><li><a href="incoming-calls.html">来电</a></li><li><a href="contacts-and-call-log.html">联系人与通话记录</a></li><li><a href="messages.html">消息</a></li><li><a href="asterisk-and-freepbx-sms.html">Asterisk 与 FreePBX 短信</a></li><li><a href="directory.html">目录</a></li><li><a href="quick-keys.html">快捷键</a></li><li><a href="audio.html">音频</a></li><li><a href="settings.html">设置</a></li><li><a href="menu-bar.html">菜单栏</a></li><li><a href="troubleshooting.html">故障排除</a></li></ul><h2>开发者</h2><ul><li><a href="architecture.html">架构</a></li><li><a href="building.html">构建</a></li><li><a href="testing.html">测试</a></li><li><a href="releasing.html">发布</a></li><li><a href="contributing.html">参与贡献</a></li></ul></div></details></nav>
 <main>
 <h1 dir="auto">账户</h1>
-<p dir="auto">一个账户 (Account) 就是一个 SIP 身份：用户、服务器、凭据和传输方式。多个账户可以同时启用并注册；其中一个是<strong>默认外拨账户</strong> (default outgoing account)。</p>
+<p dir="auto">MacroSIP 可同时注册多个 SIP 账户，其中一个会被设为<strong>默认外拨账户</strong>。</p>
 <p dir="auto"><a target="_blank" rel="noopener noreferrer nofollow" href="https://raw.githubusercontent.com/HSMM/MacroSIP/main/docs/screenshots/light/account-popup.png?v=1"><img src="https://raw.githubusercontent.com/HSMM/MacroSIP/main/docs/screenshots/light/account-popup.png?v=1" alt="账户弹出菜单" style="max-width: 100%;"></a></p>
 <h2 dir="auto">添加账户</h2>
-<p dir="auto">可以从首次启动界面（<strong>添加账户…</strong> (Add Account…)）、设置 › 账户（<strong>+</strong>、<strong>编辑…</strong> (Edit…) 或连按某一行）或账户弹出菜单（<strong>账户设置…</strong> (Account Settings…)，⌘,）打开编辑器。</p>
-<p dir="auto">通常只需填写基本字段：</p>
-<markdown-accessiblity-table><div class="tablewrap"><table role="table">
-<thead>
-<tr>
-<th>字段</th>
-<th>含义</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>账户名称</strong> (Account name)</td>
-<td>在账户弹出菜单、状态栏、通话面板和菜单栏中使用的简短标签，例如“Office”。</td>
-</tr>
-<tr>
-<td><strong>SIP 服务器</strong> (SIP server)</td>
-<td>主机名或 IP 地址，例如 <code class="notranslate">pbx.example.com</code>。值无效时显示“请输入类似 pbx.example.com 的主机名，或一个 IP 地址。”</td>
-</tr>
-<tr>
-<td><strong>用户名</strong> (Username)</td>
-<td>SIP 用户，例如 <code class="notranslate">andrei</code>。</td>
-</tr>
-<tr>
-<td><strong>密码</strong> (Password)</td>
-<td>仅存储在登录钥匙串中，绝不写入文件。</td>
-</tr>
-<tr>
-<td><strong>启用</strong> (Enabled)</td>
-<td>关闭后停止注册和外拨；账户仍以灰显状态留在弹出菜单中，但从状态栏消失。设置和钥匙串项会保留。</td>
-</tr>
-</tbody>
-</table></div></markdown-accessiblity-table>
-<p dir="auto"><strong>存储</strong> (Save) 将密码存入钥匙串并开始注册；按钮旁的状态实时更新（“未存储”、“正在注册…”、“已注册”）。</p>
+<p dir="auto">可从首次启动界面（<strong>添加账户…</strong>）、<strong>设置 › 账户</strong>（<strong>+</strong>、<strong>编辑…</strong> 或双击行）或账户弹出菜单（<strong>账户设置…</strong>，<code class="notranslate">⌘,</code>）打开账户编辑器。大多数配置只需填写<strong>账户名称</strong>、<strong>SIP 服务器</strong>（主机名或 IP）、<strong>用户名</strong>和<strong>密码</strong>（保存在 macOS 登录钥匙串中）。关闭<strong>启用</strong>可在保留配置的情况下暂停注册和通话。</p>
+<p dir="auto">点击<strong>测试</strong>可在不保存的情况下执行一次临时注册，并返回服务器延迟（<code class="notranslate">120 ms</code>）、拒绝状态码（<code class="notranslate">401</code>、<code class="notranslate">403</code>）或超时信息。在<strong>设置 › 账户</strong>中拖动行可调整弹出菜单和状态栏的显示顺序（账户达到 8 个及以上时会出现<strong>过滤账户</strong>输入框）；点击<strong>−</strong>会删除账户及其钥匙串密码，同时保留通话记录。</p>
 <h2 dir="auto">“高级”组</h2>
-<p dir="auto">其他所有内容都折叠在<strong>高级</strong> (Advanced) 展开组中。只要其中任何一个值与默认值不同，该组就会自动展开，这样您就能看出账户为何表现如此。</p>
+<p dir="auto">只要任意字段偏离默认值，默认折叠的<strong>高级</strong>组就会自动展开。</p>
 <markdown-accessiblity-table><div class="tablewrap"><table role="table">
 <thead>
 <tr>
-<th>行</th>
-<th>含义</th>
+<th>设置项</th>
+<th>用途</th>
 <th>默认值</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>显示名称</strong> (Display name)</td>
-<td>“显示给您呼叫的对方。”发送给远端的来电显示名。</td>
+<td><strong>显示名称</strong></td>
+<td>外拨通话 <code class="notranslate">From</code> 头中发送的主叫姓名（自 26.3.3 起支持）。</td>
 <td>空</td>
 </tr>
 <tr>
-<td><strong>认证用户名</strong> (Auth username)</td>
-<td>“仅在与用户名不同时填写。”用于摘要认证。</td>
+<td><strong>认证用户名</strong></td>
+<td>与<strong>用户名</strong>不同的摘要认证登录名。</td>
 <td>空</td>
 </tr>
 <tr>
-<td><strong>域</strong> (Domain)</td>
-<td>“留空则使用 SIP 服务器。”用于从拨号字符串构建 SIP URI。</td>
+<td><strong>域</strong></td>
+<td>用于构建 SIP URI 的域名（留空时使用<strong>SIP 服务器</strong>）。</td>
 <td>空</td>
 </tr>
 <tr>
-<td><strong>出站代理</strong> (Outgoing proxy)</td>
-<td>路由集，例如 <code class="notranslate">sip:proxy.example.com;lr</code>。</td>
+<td><strong>出站代理</strong></td>
+<td>信令路由地址，例如 <code class="notranslate">sip:proxy.example.com;lr</code>。</td>
 <td>空</td>
 </tr>
 <tr>
-<td><strong>传输</strong> (Transport)</td>
-<td>UDP、TCP 或 TLS。</td>
-<td>UDP</td>
+<td><strong>传输</strong></td>
+<td><code class="notranslate">UDP</code>、<code class="notranslate">TCP</code> 或 <code class="notranslate">TLS</code>。</td>
+<td><code class="notranslate">UDP</code></td>
 </tr>
 <tr>
-<td><strong>媒体加密 (SRTP)</strong> (Media encryption (SRTP))</td>
-<td>禁用、可选或强制。SRTP 与信令传输方式相互独立。</td>
+<td><strong>IP 协议</strong></td>
+<td><strong>自动</strong>、<strong>仅 IPv4</strong> 或 <strong>仅 IPv6</strong>。</td>
+<td>自动</td>
+</tr>
+<tr>
+<td><strong>媒体加密 (SRTP)</strong></td>
+<td><strong>禁用</strong>、<strong>可选</strong>或<strong>强制</strong>（独立于信令传输协议）。</td>
 <td>禁用</td>
 </tr>
 <tr>
-<td><strong>注册有效期</strong> (Registration expiry)</td>
-<td>60 到 3600 秒。</td>
-<td>300</td>
+<td><strong>注册有效期</strong></td>
+<td><code class="notranslate">REGISTER</code> 刷新间隔，60–3600 秒。</td>
+<td><code class="notranslate">300</code></td>
 </tr>
 <tr>
-<td><strong>验证服务器证书</strong> (Verify server certificate)</td>
-<td>仅 TLS。“仅对使用自签名证书的服务器关闭。”</td>
+<td><strong>验证服务器证书</strong></td>
+<td>使用 macOS 系统根证书校验 TLS 证书链。</td>
 <td>开</td>
 </tr>
 <tr>
-<td><strong>语音信箱号码</strong> (Voicemail number)</td>
-<td>“从菜单栏和状态栏拨打。”语音信箱项所呼叫的号码或 SIP URI，例如 <code class="notranslate">*97</code>。位于“语音信箱”组中。</td>
+<td><strong>语音信箱号码</strong></td>
+<td>从菜单栏和状态栏拨打的号码或 URI（例如 <code class="notranslate">*97</code>）。</td>
 <td>空</td>
 </tr>
 <tr>
-<td><strong>语音信箱指示 (MWI)</strong> (Voicemail indicator (MWI))</td>
-<td>“显示服务器报告的新留言数量。”订阅服务器的 message-summary；新留言在状态栏显示为信封标记，在菜单栏显示为“语音信箱”项（见 <a href="incoming-calls.html">来电</a>）。服务器未经订阅直接推送的指示也会显示。</td>
+<td><strong>语音信箱指示 (MWI)</strong></td>
+<td>订阅 <code class="notranslate">message-summary</code> 并接受未经订阅的 MWI 通知（<a href="incoming-calls.html">来电</a>）。</td>
 <td>开</td>
 </tr>
 <tr>
-<td><strong>向服务器注册</strong> (Register with server)</td>
-<td>关闭后该账户<strong>仅用于外拨</strong>：从不注册，不接收来电，并在设置 › 账户中显示“仅外拨”。</td>
+<td><strong>向服务器注册</strong></td>
+<td>关闭后设为<strong>仅外拨</strong>模式（跳过 <code class="notranslate">REGISTER</code> 与来电接收）。</td>
 <td>开</td>
 </tr>
 <tr>
-<td><strong>默认用于外拨</strong> (Default for outgoing calls)</td>
-<td>只能有一个默认账户；开启此项会清除之前的默认账户。</td>
-<td>第一个账户为开</td>
+<td><strong>默认用于外拨</strong></td>
+<td>指定主要外拨账户（自动取消原默认账户）。</td>
+<td>首个账户为开</td>
 </tr>
 <tr>
-<td><strong>发布我的在线状态</strong> (Publish my presence)</td>
-<td>“让关注您的联系人看到在线 / 离开 / 勿扰。”</td>
+<td><strong>发布我的在线状态</strong></td>
+<td>向关注者发布<strong>在线</strong>、<strong>离开</strong>或<strong>勿扰</strong>状态。</td>
 <td>关</td>
 </tr>
 </tbody>
 </table></div></markdown-accessiblity-table>
-<p dir="auto">STUN、ICE、本地 SIP 端口和保活不是按账户设置的；它们位于设置 › 网络（见 <a href="audio.html">设置</a>）。</p>
-<p dir="auto">**私有服务器不使用 STUN。**服务器使用私有 IP 地址（10.x、172.16–31.x、192.168.x 或 100.64–127.x，例如局域网内或通过 VPN 访问的办公室 PBX）的账户，不使用设置 › 网络中的 STUN 服务器。首次注册改为携带 Mac 自己的地址，而不是 STUN 会找到的公网地址，因为网络内部的服务器无法通过那个公网地址访问。服务器不必再更正地址，来电也能从不改写该地址的服务器送达。无需任何设置：自 26.2 起自动生效。</p>
-<h2 dir="auto">“测试”按钮</h2>
-<p dir="auto">填写 SIP 服务器、用户名和密码后，<strong>测试</strong> (Test) 按钮即可用。它用一个临时账户注册，并在原位显示结果：</p>
-<markdown-accessiblity-table><div class="tablewrap"><table role="table">
-<thead>
-<tr>
-<th>结果</th>
-<th>文本</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>成功</td>
-<td>“注册成功 (120 ms)”</td>
-</tr>
-<tr>
-<td>被拒绝</td>
-<td>“测试失败：401 Unauthorized”（或 403 等），附带“服务器拒绝了用户名或密码。未存储任何内容。”和<strong>重新测试</strong> (Test Again) 按钮。</td>
-</tr>
-<tr>
-<td>无应答</td>
-<td>“测试失败：无响应”，附带“服务器未及时应答。未存储任何内容。”</td>
-</tr>
-</tbody>
-</table></div></markdown-accessiblity-table>
-<h2 dir="auto">多个账户</h2>
-<p dir="auto">设置 › 账户列出所有账户，包括状态圆点、名称（蓝色的<strong>默认</strong> (Default) 标记表示默认外拨账户）、地址、传输和状态。拖移行可重新排序；此顺序用于账户弹出菜单和状态栏。账户达到八个或更多时会出现<strong>过滤账户</strong> (Filter accounts) 字段来缩小列表。</p>
-<p dir="auto"><strong>−</strong> 在确认“删除账户‘Office’？”——“其密码将从钥匙串中移除。通话记录会保留。”后移除所选账户。</p>
-<h2 dir="auto">从 MicroSIP 导入</h2>
-<p dir="auto">在 Settings › Accounts 中点击 <strong>Import from MicroSIP…</strong>，即可导入 MicroSIP 安装中的账户和联系人。MacroSIP 不读取 MicroSIP 的其他任何内容。</p>
-<ol dir="auto">
-<li><strong>找到 MicroSIP.ini。</strong> 在 Windows 上，MicroSIP 通常将它放在 MicroSIP.exe 旁边，或放在 <code class="notranslate">%APPDATA%\MicroSIP</code> 中。将该文件复制到您的 Mac，并在文件选择器中选中它。</li>
-<li><strong>检查预览。</strong> 同一文件夹中的 <strong>Contacts.xml</strong> 会被自动使用；<strong>Contacts file</strong> 一行可以选择其他文件，或选择 <strong>Don't import contacts</strong>。预览列出待导入的账户、联系人数量、<strong>Skipped</strong>（MacroSIP 中已存在，或在文件中重复列出）以及 <strong>Warnings</strong>。点按 <strong>Import</strong> 之前不会写入任何内容。</li>
-<li><strong>输入密码。</strong> 账户以停用状态导入。MicroSIP 以 MacroSIP 无法读取的形式保存密码，因此请为每个账户输入一次密码以启用它。<strong>Enter Password…</strong> 会在编辑器中打开第一个导入的账户。其余账户在保存密码之前，会在 Settings › Accounts 列表中显示 <strong>Needs password</strong>。</li>
-</ol>
-<p dir="auto">文件中没有服务器的账户不会注册，因此不需要密码：它以“仅外拨”账户导入，无需密码即可启用。既没有服务器也没有域的账户会被跳过并给出警告。</p>
-<p dir="auto">对于脚本和管理员，同样的导入也可以在命令行中执行：</p>
-<pre class="notranslate"><code class="notranslate">/Applications/MacroSIP.app/Contents/MacOS/MacroSIP --import-microsip MicroSIP.ini [--contacts Contacts.xml] [--dry-run]
-</code></pre>
-<p dir="auto"><code class="notranslate">--dry-run</code> 只打印报告，不写入任何内容。该命令会添加账户（停用、无密码）和联系人。MacroSIP 运行期间它拒绝写入，因此请先退出 MacroSIP。退出码：0 表示导入完成，1 表示被拒绝或失败，2 表示参数错误。</p>
-<h2 dir="auto">账户弹出菜单</h2>
-<p dir="auto">主窗口号码栏上方的按钮显示外拨账户及其注册圆点。点按它打开弹出菜单：</p>
+<h2 dir="auto">IPv6、TLS 1.3 与 STUN 绕过</h2>
 <ul dir="auto">
-<li>每个账户一行：所选外拨账户带有勾号，然后是圆点、名称以及其下方的 SIP 地址（“<a href="mailto:andrei@pbx.example.com">andrei@pbx.example.com</a>”；注册失败的账户以红色显示“403 Forbidden · <a href="mailto:andrei@pbx.example.com">andrei@pbx.example.com</a>”），右侧是一个<strong>开关</strong>。</li>
-<li>点按名称将其选为<strong>仅下一次通话</strong>的外拨账户并关闭菜单。初始值是默认外拨账户。</li>
-<li>开关可在不关闭菜单的情况下启用或停用账户。它与编辑器中的<strong>启用</strong>和设置 › 账户中的“已停用”是同一个状态。两次点按即可让一个失败的账户安静下来。</li>
-<li>账户达到八个或更多时，最上方会出现<strong>搜索账户</strong> (Search accounts) 字段，已启用的账户排在已停用的账户之前。</li>
-<li><strong>账户设置…</strong>（⌘,）打开设置并定位到“账户”。</li>
+<li><strong>IPv6。</strong> <strong>自动</strong>模式会依据 IP 字面量或 <code class="notranslate">getaddrinfo</code> 顺序选择地址族（启用 DNS SRV 且未指定端口时优先尝试 IPv4），超时后自动回退到另一地址族。网络切换时，MacroSIP 会重新评估并优先注销旧绑定，且不中断当前通话。目前仅在 <code class="notranslate">loopback</code> 环境完成测试。</li>
+<li><strong>TLS 1.3 与后量子加密（PQC）。</strong> 仅允许 TLS 1.2 和 1.3（禁用 TLS 1.0/1.1）。在 TLS 1.3 中，OpenSSL 3.5 默认提供混合后量子密钥交换组 <code class="notranslate">X25519MLKEM768</code>，并使用 macOS 系统根证书包（<code class="notranslate">ca-roots.pem</code>）验证服务器证书。仅针对受信任的自签名服务器关闭<strong>验证服务器证书</strong>。</li>
+<li><strong>STUN 绕过。</strong> 对所有 IPv6 账户，以及注册服务器（及已设置的出站代理）使用私有 IPv4 字面量（<code class="notranslate">10.0.0.0/8</code>、<code class="notranslate">172.16.0.0/12</code>、<code class="notranslate">192.168.0.0/16</code>、<code class="notranslate">100.64.0.0/10</code>、<code class="notranslate">127.0.0.0/8</code>、<code class="notranslate">169.254.0.0/16</code>）的账户，系统会自动绕过<strong>设置 › 网络</strong>中的 STUN 服务器（<a href="settings.html">设置</a>）。使用主机名配置的服务器仍会正常使用 STUN。</li>
 </ul>
-<h2 dir="auto">状态栏与状态</h2>
-<p dir="auto">主窗口底部的状态栏按账户顺序为每个已启用账户显示一项。点按某项会打开设置 › 账户并选中该账户。状态栏右端依次是显示新语音留言数量的信封标记（只要有任何账户报告有留言等待就会显示；点按它拨打语音信箱号码，见 <a href="incoming-calls.html">来电</a>）、快捷键按钮和一个齿轮按钮，后者打开设置并定位到上次使用的标签页（工具提示“设置…”）。</p>
+<h2 dir="auto">从 MicroSIP 导入</h2>
+<p dir="auto"><strong>设置 › 账户 › 从 MicroSIP 导入…可读取 <code class="notranslate">MicroSIP.ini</code>（最大 1 MB / 1000 个账户；在 Windows 上通常位于 <code class="notranslate">MicroSIP.exe</code> 旁或 <code class="notranslate">%APPDATA%\MicroSIP</code>）以及同目录的 <code class="notranslate">Contacts.xml</code>（最大 10 MB / 20000 位联系人；可替换或跳过），并在保存前预览重复项与警告。由于无法解密 MicroSIP 中的密码，账户将以停用状态导入并标记为需要密码</strong>（无服务器的条目作为<strong>仅外拨</strong>账户导入且无需密码；同时缺少服务器和域的条目会被跳过）。</p>
+<p dir="auto">命令行导入（写入默认配置目录前请先退出 MacroSIP；指定自定义 <code class="notranslate">--data-dir</code> 时不会影响正在运行的应用）：</p>
+<div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate">/Applications/MacroSIP.app/Contents/MacOS/MacroSIP --import-microsip <span class="pl-k">&lt;</span>MicroSIP.ini<span class="pl-k">&gt;</span> [--contacts <span class="pl-k">&lt;</span>Contacts.xml<span class="pl-k">&gt;</span>] [--data-dir <span class="pl-k">&lt;</span>dir<span class="pl-k">&gt;</span>] [--dry-run]</pre></div>
+<p dir="auto"><code class="notranslate">--dry-run</code> 仅输出导入报告，不写入文件。退出码：<code class="notranslate">0</code> 表示成功，<code class="notranslate">1</code> 表示出错或 MacroSIP 正在运行，<code class="notranslate">2</code> 表示参数无效。</p>
+<h2 dir="auto">状态栏与状态说明</h2>
+<p dir="auto">在拨号栏上方的账户弹出菜单中，点击账户名会将其设为<strong>仅下一次通话</strong>的外拨账户，右侧开关则可就地启用或停用账户（账户达到 8 个及以上时会出现<strong>搜索账户</strong>框，已启用账户排在前面）。主窗口底部的状态栏会单独显示 1–3 个已启用账户；从 4 个起合并为一条摘要（如“6 个中 4 个在线 · 2 个失败”），右侧依次为语音信箱信封标记（<a href="incoming-calls.html">来电</a>）、快捷键按钮（<a href="quick-keys.html">快捷键</a>）和<strong>设置</strong>齿轮图标。</p>
 <markdown-accessiblity-table><div class="tablewrap"><table role="table">
 <thead>
 <tr>
-<th>圆点</th>
-<th>状态文本</th>
+<th>指示器</th>
+<th>状态</th>
 <th>含义</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>绿色</td>
-<td>账户名称，“已注册”</td>
-<td>REGISTER 被接受。</td>
+<td>绿点</td>
+<td><code class="notranslate">已注册</code></td>
+<td>服务器已接受 <code class="notranslate">REGISTER</code>。</td>
 </tr>
 <tr>
-<td>橙色</td>
-<td>“正在注册…”</td>
-<td>已发送 REGISTER，尚无最终应答。持续一两秒属正常。</td>
+<td>橙点</td>
+<td><code class="notranslate">正在注册…</code></td>
+<td>已发送请求，等待服务器响应。</td>
 </tr>
 <tr>
-<td>红色</td>
-<td>“Office: 403”；设置 › 账户显示“403 Forbidden — REGISTER 于 14:52 被拒绝。请检查用户名和密码。”并提供<strong>重试</strong> (Retry)</td>
-<td>服务器拒绝了注册。403 和 401 几乎总是意味着用户名、认证用户名或密码有误。</td>
+<td>橙点</td>
+<td><code class="notranslate">8 秒后重试</code>、<code class="notranslate">正在重新连接…</code></td>
+<td>临时故障（超时、<code class="notranslate">5xx</code>、断网）；按退避策略重试。</td>
 </tr>
 <tr>
-<td>橙色</td>
-<td>“Office · 8 秒后重试”、“Office · 正在重试…”、“正在重新连接…”</td>
-<td>临时故障（超时、5xx、连接中断）；引擎按退避策略重试。</td>
+<td>红点</td>
+<td><code class="notranslate">403</code>、<code class="notranslate">401</code> 等</td>
+<td>服务器拒绝注册（通常为凭据错误）；<strong>设置</strong>中提供<strong>重试</strong>按钮。</td>
 </tr>
 <tr>
-<td>灰色空心</td>
-<td>灰色账户名称，“仅外拨”</td>
-<td>已启用，但<strong>向服务器注册</strong>已关闭。</td>
+<td>空心灰点</td>
+<td><code class="notranslate">仅外拨</code> / <code class="notranslate">已停用</code></td>
+<td>注册已关闭（<code class="notranslate">已停用</code>仅在<strong>设置</strong>中显示）。</td>
 </tr>
 <tr>
-<td>灰色空心</td>
-<td>“已停用”（仅在设置中显示；账户从状态栏消失）</td>
-<td>已关闭。</td>
+<td>橙点</td>
+<td><code class="notranslate">需要密码</code></td>
+<td>从 MicroSIP 导入的账户，等待保存密码（仅<strong>设置</strong>中显示）。</td>
 </tr>
 <tr>
-<td>橙色</td>
-<td><strong>Needs password</strong>（仅在设置中显示；从 MicroSIP 导入）</td>
-<td>在保存密码之前保持停用。</td>
-</tr>
-<tr>
-<td>灰色图形</td>
-<td>“无网络”</td>
-<td>Mac 没有可用的网络路径；账户会自行恢复。</td>
+<td>灰色图标</td>
+<td><code class="notranslate">无网络</code></td>
+<td>当前无可用网络路径；网络恢复后自动重新注册。</td>
 </tr>
 </tbody>
 </table></div></markdown-accessiblity-table>
-<p dir="auto">已启用账户为一到三个时，每个账户各占一项。从四个起，状态栏只显示一条摘要“6 个中 4 个在线 · 2 个失败”，有账户失败时为红色，仍有账户在连接时为橙色，其余情况为绿色；点按它打开账户弹出菜单。没有任何账户时显示“无账户”，没有账户启用时显示“所有账户已关闭”。</p>
-<p dir="auto">其他页面：<a href="index.html">首页</a> · <a href="../en/index.html">Home</a> (English)</p>
 <footer><a href="https://github.com/HSMM/MacroSIP">github.com/HSMM/MacroSIP</a> · © HSMM</footer>
 </main>
 </div>
