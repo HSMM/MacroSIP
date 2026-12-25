@@ -92,6 +92,8 @@ App:
 
 `26.4.2` (2026-12-14): UI animations ([#13](https://github.com/HSMM/MacroSIP/issues/13)) — tactile press feedback, smooth state, panel and disclosure transitions, active-call and reconnecting pulse indicators, incoming-call animations, and full Reduce Motion support.
 
+`26.4.3` (2026-12-25): ringing, event sounds and audio previews play on the output device alone while macOS microphone permission is undetermined, so an incoming call rings without a permission prompt, `CANCEL` stops it at once, and the prompt appears only on Answer ([#28](https://github.com/HSMM/MacroSIP/pull/28)); TLS tests stop the `openssl s_server` output handler cleanly at EOF ([#29](https://github.com/HSMM/MacroSIP/pull/29)).
+
 ## Later
 
 - Developer ID signing and notarization, so the first launch needs no workaround (when the signing identity is available).
