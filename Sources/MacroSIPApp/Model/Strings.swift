@@ -269,7 +269,7 @@ enum L {
     }
     static func menuAbout(_ name: String) -> String { loc("menu.about", "About \(name)") }
     static var aboutCredits: String {
-        loc("about.credits", "Built on PJSIP 2.17 (GPLv2+). MacroSIP is free software under the GNU GPL v2 or later.")
+        loc("about.credits", "Built on PJSIP 2.18 (GPLv2+). MacroSIP is free software under the GNU GPL v2 or later.")
     }
 
     static var accountsFooter: String { loc("accounts.list.footer", "Double-click an account to edit it. Drag to reorder; the order is used in the account picker and the status bar.") }

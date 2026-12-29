@@ -8,11 +8,11 @@
 [![License: GPL v2](https://img.shields.io/badge/license-GPLv2%2B-blue.svg)](LICENSE)
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-lightgrey)
 ![Universal: Apple Silicon and Intel](https://img.shields.io/badge/arch-universal-lightgrey)
-![PJSIP 2.17](https://img.shields.io/badge/PJSIP-2.17-green)
+![PJSIP 2.18](https://img.shields.io/badge/PJSIP-2.18-green)
 ![Release 26.4.3](https://img.shields.io/badge/release-26.4.3-brightgreen)
 
 A MicroSIP-style SIP softphone for macOS on Apple Silicon and Intel, built with native
-Swift, SwiftUI, and [PJSIP](https://github.com/pjsip/pjproject) 2.17. One small window, a menu bar icon, and everything a desk
+Swift, SwiftUI, and [PJSIP](https://github.com/pjsip/pjproject) 2.18. One small window, a menu bar icon, and everything a desk
 phone does: several accounts, calls with transfer and conference, recording, contacts with
 presence, quick keys, global hotkeys, English and Russian interface.
 
@@ -198,7 +198,7 @@ cross-compiled on the same Mac.
 ```sh
 git clone https://github.com/HSMM/MacroSIP.git
 cd MacroSIP
-scripts/build-pjsip.sh      # builds OpenSSL, Opus and PJSIP 2.17 for arm64 and x86_64 once (about 5 minutes)
+scripts/build-pjsip.sh      # builds OpenSSL, Opus and PJSIP 2.18 for arm64 and x86_64 once (about 5 minutes)
 swift build -c release      # builds the Swift packages (native architecture)
 scripts/make-app.sh         # bundles a universal dist/MacroSIP.app (ad-hoc signed)
 open dist/MacroSIP.app

@@ -23,7 +23,7 @@ jobs:
         shell: bash
     steps:
       - name: Check out
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0      # make-app.sh derives version and build number from git
 
@@ -37,7 +37,7 @@ jobs:
       # OpenSSL, Opus and PJSIP for arm64 and x86_64 plus the universal archives. The script
       # skips every component whose stamp matches, so a cache hit makes it a no-op.
       - name: Cache PJSIP and dependencies (arm64 + x86_64)
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             third_party/pjsip
@@ -79,7 +79,7 @@ jobs:
           ditto -c -k --keepParent "$GITHUB_WORKSPACE/dist/MacroSIP.app" "$RUNNER_TEMP/MacroSIP-app.zip"
 
       - name: Upload the app
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: MacroSIP-app
           path: ${{ runner.temp }}/MacroSIP-app.zip
@@ -96,7 +96,7 @@ jobs:
             third_party/pjsip third_party/deps/universal
 
       - name: Upload the universal PJSIP build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: pjsip-universal
           path: ${{ runner.temp }}/pjsip-universal.tgz
@@ -105,7 +105,7 @@ jobs:
 
       - name: Upload PJSIP build logs on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: pjsip-build-logs
           path: third_party/build-logs
@@ -121,7 +121,7 @@ jobs:
         shell: bash
     steps:
       - name: Check out
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Toolchain
         run: |
@@ -131,13 +131,13 @@ jobs:
           swift --version
 
       - name: Download the universal PJSIP build
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: pjsip-universal
           path: ${{ runner.temp }}
 
       - name: Download the app
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: MacroSIP-app
           path: ${{ runner.temp }}

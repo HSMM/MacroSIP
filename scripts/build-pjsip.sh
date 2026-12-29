@@ -26,14 +26,14 @@
 set -euo pipefail
 
 # ----------------------------------------------------------------- settings ---
-PJ_VERSION="2.17"
+PJ_VERSION="2.18"
 PJ_URL="https://github.com/pjsip/pjproject/archive/refs/tags/${PJ_VERSION}.tar.gz"
-PJ_SHA256="065fe06c06788d97c35f563796d59f00ce52fe9558a52d7b490a042a966facce"
+PJ_SHA256="3b5e875d6023e608b3230901cc50b08582d8483a647d0c11578ac29f39101634"
 
 # OpenSSL 3.5 is the LTS series (supported until April 2030).
-OPENSSL_VERSION="3.5.9"
+OPENSSL_VERSION="3.5.10"
 OPENSSL_URL="https://github.com/openssl/openssl/releases/download/openssl-${OPENSSL_VERSION}/openssl-${OPENSSL_VERSION}.tar.gz"
-OPENSSL_SHA256="603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a"
+OPENSSL_SHA256="809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03"
 
 OPUS_VERSION="1.6.1"
 OPUS_URL="https://downloads.xiph.org/releases/opus/opus-${OPUS_VERSION}.tar.gz"

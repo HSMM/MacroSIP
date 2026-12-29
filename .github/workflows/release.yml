@@ -29,7 +29,7 @@ jobs:
         shell: bash
     steps:
       - name: Check out
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0      # make-app.sh derives version and build number from git
 
@@ -53,7 +53,7 @@ jobs:
       # Same cache as ci.yml: OpenSSL, Opus and PJSIP for arm64 and x86_64 plus the universal
       # archives; build-pjsip.sh skips every component whose stamp matches.
       - name: Cache PJSIP and dependencies (arm64 + x86_64)
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             third_party/pjsip
@@ -99,7 +99,7 @@ jobs:
           ls -l "$GITHUB_WORKSPACE/dist/MacroSIP-$GITHUB_REF_NAME.dmg"
 
       - name: Upload the DMG for the cask job
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: MacroSIP-dmg
           path: dist/MacroSIP-${{ github.ref_name }}.dmg
@@ -170,13 +170,13 @@ jobs:
 
       - name: Check out MacroSIP (cask template and scripts)
         if: env.HAS_TAP_TOKEN == 'true'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: macrosip
 
       - name: Check out the tap
         if: env.HAS_TAP_TOKEN == 'true'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: HSMM/homebrew-tap
           token: ${{ secrets.TAP_TOKEN }}
@@ -184,7 +184,7 @@ jobs:
 
       - name: Download the DMG
         if: env.HAS_TAP_TOKEN == 'true'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: MacroSIP-dmg
           path: ${{ runner.temp }}/dmg

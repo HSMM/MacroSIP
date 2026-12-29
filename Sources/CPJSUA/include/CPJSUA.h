@@ -1,5 +1,5 @@
 /*
- * CPJSUA - umbrella header exposing PJSUA (pjproject 2.17) to Swift.
+ * CPJSUA - umbrella header exposing PJSUA (pjproject 2.18) to Swift.
  *
  * This is the only place in MacroSIP that includes PJSIP headers.
  * The headers come from third_party/pjsip/include (see scripts/build-pjsip.sh).
@@ -43,7 +43,7 @@ const char *cpjsua_strerror(pj_status_t status, char *buf, size_t buf_len);
 
 /* ----------------------------------------------------------- version --- */
 
-/** PJ_VERSION string, e.g. "2.17". */
+/** PJ_VERSION string, e.g. "2.18". */
 const char *cpjsua_version(void);
 
 /* ---------------------------------------------- compiled-in features --- */

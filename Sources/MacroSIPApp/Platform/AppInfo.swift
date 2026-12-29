@@ -48,7 +48,7 @@ extension AppModel {
         var lines: [String] = []
         lines.append("\(Product.name) \(AppInfo.versionLine)")
         lines.append("macOS \(os), \(Self.machineArchitecture)")
-        lines.append("PJSIP 2.17, engine: \(isMockEngine ? "mock" : "pjsua"), log level \(effectiveLogLevel)\(settings.general.debugMode ? " (debug mode)" : "")")
+        lines.append("PJSIP 2.18, engine: \(isMockEngine ? "mock" : "pjsua"), log level \(effectiveLogLevel)\(settings.general.debugMode ? " (debug mode)" : "")")
         lines.append("Generated: \(ISO8601DateFormatter().string(from: Date()))")
         lines.append("Log file: \((fileLog?.fileURL ?? FileLog.defaultDirectory.appendingPathComponent("MacroSIP.log")).path)")
         lines.append("")

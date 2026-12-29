@@ -19,7 +19,7 @@ MacroSIP: applied by scripts/build-pjsip.sh (ADR 0014).
 
 --- a/pjsip/src/pjsua-lib/pjsua_media.c
 +++ b/pjsip/src/pjsua-lib/pjsua_media.c
-@@ -1230,7 +1230,11 @@
+@@ -1241,7 +1241,11 @@
          }
  
          for (i = 0; i < ice_cfg.stun_tp_cnt; ++i) {
@@ -32,7 +32,7 @@ MacroSIP: applied by scripts/build-pjsip.sh (ADR 0014).
  
              /* Configure STUN server */
              if (pjsua_media_acc_is_using_stun(call_med->call->acc_id) &&
-@@ -1252,8 +1256,16 @@
+@@ -1263,8 +1267,16 @@
              pj_sockaddr_init(ice_cfg.stun_tp[i].af,
                               &ice_cfg.stun_tp[i].cfg.bound_addr,
                               (ice_cfg.stun_tp[i].af == pj_AF_INET()?
@@ -50,8 +50,8 @@ MacroSIP: applied by scripts/build-pjsip.sh (ADR 0014).
              ice_cfg.stun_tp[i].cfg.port_range = (pj_uint16_t)cfg->port_range;
              if (cfg->port != 0 && ice_cfg.stun_tp[i].cfg.port_range == 0) {
                  ice_cfg.stun_tp[i].cfg.port_range = 
-@@ -1317,7 +1329,9 @@
-             ice_cfg.turn_tp[0].port = 3479;
+@@ -1339,7 +1351,9 @@
+         }
  
          for (i = 0; i < ice_cfg.turn_tp_cnt; i++) {
 -            pj_str_t IN6_ADDR_ANY = {"0", 1};
@@ -60,8 +60,8 @@ MacroSIP: applied by scripts/build-pjsip.sh (ADR 0014).
 +                                     &cfg->bound_addr : &IN6_ADDR_ANY;
  
              /* Configure TURN connection settings and credential */
-             ice_cfg.turn_tp[i].server    = ice_cfg.turn_tp[0].server;
-@@ -1336,7 +1350,7 @@
+             ice_cfg.turn_tp[i].server    = turn_server;
+@@ -1358,7 +1372,7 @@
              pj_sockaddr_init(ice_cfg.turn_tp[i].af,
                               &ice_cfg.turn_tp[i].cfg.bound_addr,
                               (ice_cfg.turn_tp[i].af == pj_AF_INET()?

@@ -8,11 +8,11 @@
 [![License: GPL v2](https://img.shields.io/badge/license-GPLv2%2B-blue.svg)](LICENSE)
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-lightgrey)
 ![Universal: Apple Silicon and Intel](https://img.shields.io/badge/arch-universal-lightgrey)
-![PJSIP 2.17](https://img.shields.io/badge/PJSIP-2.17-green)
+![PJSIP 2.18](https://img.shields.io/badge/PJSIP-2.18-green)
 ![Release 26.4.3](https://img.shields.io/badge/release-26.4.3-brightgreen)
 
 SIP-софтфон для macOS на Apple Silicon и Intel в духе MicroSIP. Нативный интерфейс на
-Swift и SwiftUI с движком [PJSIP](https://github.com/pjsip/pjproject) 2.17.
+Swift и SwiftUI с движком [PJSIP](https://github.com/pjsip/pjproject) 2.18.
 Одно небольшое окно, значок в строке меню и всё, что умеет
 настольный телефон: несколько аккаунтов, переводы и конференции, запись разговоров,
 контакты со статусами, быстрые клавиши, глобальные горячие клавиши, интерфейс на английском и русском.
@@ -200,7 +200,7 @@ brew install --cask hsmm/tap/macrosip
 ```sh
 git clone https://github.com/HSMM/MacroSIP.git
 cd MacroSIP
-scripts/build-pjsip.sh      # один раз собирает OpenSSL, Opus и PJSIP 2.17 для arm64 и x86_64 (около 5 минут)
+scripts/build-pjsip.sh      # один раз собирает OpenSSL, Opus и PJSIP 2.18 для arm64 и x86_64 (около 5 минут)
 swift build -c release      # собирает Swift-пакеты (родная архитектура)
 scripts/make-app.sh         # собирает универсальное dist/MacroSIP.app (подпись ad hoc)
 open dist/MacroSIP.app

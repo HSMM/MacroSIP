@@ -1,6 +1,6 @@
 # Building PJSIP for MacroSIP
 
-`scripts/build-pjsip.sh` builds OpenSSL 3, Opus and pjproject 2.17 as static libraries for
+`scripts/build-pjsip.sh` builds OpenSSL 3, Opus and pjproject 2.18 as static libraries for
 arm64 and x86_64 and merges them into universal archives, which `Package.swift` links through
 the `CPJSUA` target. Decision record: `docs/adr/0012-universal-build.md`.
 
@@ -28,8 +28,8 @@ Pinned sources (version, URL and SHA-256 at the top of the script):
 
 | Component | Version | Notes |
 |---|---|---|
-| pjproject | 2.17 | `config_site.h` from `third_party/pjsip/`, same for both architectures; patches from `scripts/pjsip-patches/` |
-| OpenSSL | 3.5.9 (LTS) | `no-shared no-module no-tests`, only `build_libs` + `install_dev` |
+| pjproject | 2.18 | `config_site.h` from `third_party/pjsip/`, same for both architectures; patches from `scripts/pjsip-patches/` |
+| OpenSSL | 3.5.10 (LTS) | `no-shared no-module no-tests`, only `build_libs` + `install_dev` |
 | Opus | 1.6.1 | `--disable-shared --disable-doc --disable-extra-programs` |
 
 Every slice is built with `-arch <arch> -mmacosx-version-min=14.0`, and the script checks the

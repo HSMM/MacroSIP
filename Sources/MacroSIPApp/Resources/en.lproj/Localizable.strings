@@ -172,7 +172,7 @@
 "settings.general.archive.created" = "Diagnostics archive saved: %@";
 "settings.general.archive.failed" = "Could not create the diagnostics archive: %@";
 "menu.about" = "About %@";
-"about.credits" = "Built on PJSIP 2.17 (GPLv2+). MacroSIP is free software under the GNU GPL v2 or later.";
+"about.credits" = "Built on PJSIP 2.18 (GPLv2+). MacroSIP is free software under the GNU GPL v2 or later.";
 "accounts.list.footer" = "Double-click an account to edit it. Drag to reorder; the order is used in the account picker and the status bar.";
 "accounts.column.name" = "Name";
 "accounts.column.address" = "Address";

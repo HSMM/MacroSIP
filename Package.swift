@@ -65,7 +65,7 @@ let package = Package(
         .executable(name: "macrosip-cli", targets: ["macrosip-cli"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.7.3"),
+        .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.11.1"),
     ],
     targets: [
         .target(
