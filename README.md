@@ -90,7 +90,7 @@ Messages: the conversation list, and a conversation open:
 
 **Accounts and network**
 
-- Several SIP accounts registered at once; UDP, TCP and TLS with certificate verification; SRTP; STUN and ICE; outgoing-only accounts; each account switched on or off in the account pop-up; search and a status summary when there are many. Passwords are kept in the Keychain.
+- Several SIP accounts registered at once; UDP, TCP and TLS with certificate verification; SRTP; STUN and ICE; per-account dialing prefix; outgoing-only accounts; each account switched on or off in the account pop-up; search and a status summary when there are many. Passwords are kept in the Keychain.
 - An account on a server addressed by a private IP address (10.x, 172.16-31.x, 192.168.x, 100.64-127.x, on the LAN or over a VPN) does not use STUN, so the first REGISTER carries the Mac's own address.
 - IPv6 next to IPv4: SIP over UDP, TCP and TLS and the audio over IPv6, for a server given by an IPv6 address or by a host name with IPv6 (AAAA) records. Per account, IP protocol Auto (an IP address picks its own protocol, a host name follows the order macOS returns and tries the other protocol when the server does not answer), IPv4 only or IPv6 only. Over IPv6 there is no STUN; ICE works over IPv6 too.
 - After a network drop, an IP change or sleep the accounts register again at once, with backoff while the network is down; a running call survives an IP change. The status bar and the call window show "No network" and "Reconnecting…".
@@ -116,7 +116,7 @@ Messages: the conversation list, and a conversation open:
 
 **Import from MicroSIP**
 
-- Settings › Accounts › Import from MicroSIP…: accounts and contacts from `MicroSIP.ini` and `Contacts.xml` with a preview first. Imported accounts come in switched off and wait for their passwords (MicroSIP's cannot be read).
+- Settings › Accounts › Import from MicroSIP…: accounts (including dialing prefixes) and contacts from `MicroSIP.ini` and `Contacts.xml` with a preview first. Imported accounts come in switched off and wait for their passwords (MicroSIP's cannot be read).
 - For scripts and MDM: `/Applications/MacroSIP.app/Contents/MacOS/MacroSIP --import-microsip MicroSIP.ini [--contacts Contacts.xml] [--data-dir DIR] [--dry-run]`.
 
 **Menu bar, Do Not Disturb, links**
