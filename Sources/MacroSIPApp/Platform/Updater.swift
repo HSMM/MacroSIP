@@ -55,15 +55,21 @@ final class Updater: NSObject {
         self.controller = controller
         isRunning = true
         let updater = controller.updater
-        // KVO handlers are @Sendable and may run off the main thread: hop to the main actor.
+        canCheck = updater.canCheckForUpdates
+        lastCheck = updater.lastUpdateCheckDate
+        // KVO handlers are @Sendable and may run off the main thread: hop to the main actor before reading SPUUpdater.
         observations = [
-            updater.observe(\.canCheckForUpdates, options: [.initial, .new]) { [weak self] updater, _ in
-                let value = updater.canCheckForUpdates
-                Task { @MainActor in self?.canCheck = value }
+            updater.observe(\.canCheckForUpdates, options: [.new]) { [weak self] _, _ in
+                Task { @MainActor in
+                    guard let self, let u = self.controller?.updater else { return }
+                    self.canCheck = u.canCheckForUpdates
+                }
             },
-            updater.observe(\.lastUpdateCheckDate, options: [.initial, .new]) { [weak self] updater, _ in
-                let value = updater.lastUpdateCheckDate
-                Task { @MainActor in self?.lastCheck = value }
+            updater.observe(\.lastUpdateCheckDate, options: [.new]) { [weak self] _, _ in
+                Task { @MainActor in
+                    guard let self, let u = self.controller?.updater else { return }
+                    self.lastCheck = u.lastUpdateCheckDate
+                }
             },
         ]
         observeContinuously { [weak self] in
