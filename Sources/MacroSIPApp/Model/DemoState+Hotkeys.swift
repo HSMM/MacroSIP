@@ -95,6 +95,7 @@ extension DemoState {
         displayName=Home
         transport=sctp
         dialingPrefix=00
+        dialPlan=(00x.|[1-9]xx)
         password=DEADBEEF
         [Account3]
         username=7000
@@ -370,7 +371,8 @@ extension DemoState {
         let work = added.first { $0.username == "2001" }, home = added.first { $0.username == "andrei2" }
         check("caller names stored like the editor stores them", work.map { model.callerName(for: $0.id) } == "Andrei K" && home.map { model.callerName(for: $0.id) } == "Home")
         check("fields mapped", work?.transport == .tls && work?.srtp == .optional && work?.voicemailNumber == "*98"
-              && home?.transport == .udp && home?.registrar == "sip.provider.org:5070" && home?.outboundProxy == "edge.provider.org",
+              && home?.transport == .udp && home?.registrar == "sip.provider.org:5070" && home?.outboundProxy == "edge.provider.org"
+              && home?.dialingPrefix == "00",
               "\(String(describing: work)) \(String(describing: home))")
         check("no password anywhere", added.allSatisfy { model.vault.password(for: $0.id) == nil })
         check("imported accounts need a password", added.allSatisfy { model.accountNeedsPassword($0.id) } && !model.accountNeedsPassword(officeID))

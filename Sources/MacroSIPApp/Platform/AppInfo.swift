@@ -62,6 +62,7 @@ extension AppModel {
             if let r = a.registrar { parts.append("registrar=\(r)") }
             if let p = a.outboundProxy { parts.append("proxy=\(p)") }
             if let id = a.authID { parts.append("authID=\(id)") }
+            if let dp = a.dialingPrefix { parts.append("dialingPrefix=\(dp)") }
             parts.append("state=\(state)")
             lines.append("- \(a.displayName): " + parts.joined(separator: " "))
         }

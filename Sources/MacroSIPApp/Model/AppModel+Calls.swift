@@ -27,13 +27,13 @@ extension AppModel {
         placeCall(to: text, account: nil)
     }
 
-    func placeCall(to text: String, account explicit: AccountID? = nil, contact: Contact? = nil) {
+    func placeCall(to text: String, account explicit: AccountID? = nil, contact: Contact? = nil, applyPrefix: Bool = true) {
         let target = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !target.isEmpty else { return }
         guard let acct = accountForDial(explicit: explicit, contact: contact) else {
             showBanner(L.bannerNoAccount); return
         }
-        guard let dial = DialString.parse(target, account: acct) else { return }
+        guard let dial = DialString.parse(target, account: acct, applyPrefix: applyPrefix) else { return }
         guard calls.count < 4 else { showBanner(L.bannerTooManyCalls); return }
         run {
             await self.ensureMicrophone()

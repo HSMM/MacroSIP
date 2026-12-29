@@ -35,6 +35,7 @@ public struct AccountConfig: Codable, Identifiable, Equatable {
     public var mwi: Bool                    // true: subscribe to the voicemail indicator (RFC 3842); see "Voicemail indicator"
     public var voicemailNumber: String?     // what the UI dials to listen to voicemail; nil = not set
     public var ipProtocol: IPProtocol       // .auto; missing in older files = .auto (see "IPv6")
+    public var dialingPrefix: String?       // optional outgoing prefix; missing in older files = nil (see "Dial strings")
     // password is NOT here; it lives in Keychain under id
 }
 
@@ -215,10 +216,11 @@ public actor Engine {
 ```
 
 ## Dial strings
-`DialString.parse(_ raw: String, account: AccountConfig) -> DialString` yields a full SIP URI:
+`DialString.parse(_ raw: String, account: AccountConfig, applyPrefix: Bool = true) -> DialString` yields a full SIP URI and the clean display number:
 - `sip:user@host` / `sips:` → used as is.
-- `tel:+7495...` → digits only, then `sip:<digits>@<domain>`.
-- `100`, `+7 (495) 123-45-67`, `*72` → strip spaces, parens, dashes; `sip:<result>@<domain>`; transport parameter appended if the account uses TCP/TLS.
+- `tel:+7495...` → digits and a leading `+` only, then `sip:<dialled>@<domain>`.
+- `100`, `+7 (495) 123-45-67`, `*72` → strip spaces, parens, dashes and dots; `sip:<dialled>@<domain>`; `#` in the user part is escaped as `%23`; transport parameter appended if the account uses TCP/TLS.
+- **Dialing prefix** (`account.cleanDialingPrefix`, when `applyPrefix` is true): applied to plain and `tel:` numbers with more than 3 characters (not counting a leading `+`) that do not start with `*` or `#`. If the number starts with `+`, it stays as is when the prefix also starts with `+` (already E.164), and replaces `+` with the prefix otherwise (`+375...` with `00` → `00375...`). `DialString.display` keeps the unprefixed normalized number, and `Engine.makeCall` preserves `dial.display` as `CallInfo.remote.number` for outgoing calls so active-call display, contact matching, Call Log and Redial never double-prefix. Presence/BLF watches, quick-key call pickup and voicemail pass `applyPrefix: false`.
 - Anything containing `@` without a scheme → prefix `sip:`.
 Pure Swift, tested.
 

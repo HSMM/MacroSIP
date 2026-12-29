@@ -653,6 +653,37 @@ struct EngineTests {
         let back = AccountMapping.withPJConfig(s) { AccountMapping.readBack($0) }
         #expect(back.bindAddress == "127.0.0.1")
     }
+
+    @Test func outgoingCallWithDialingPrefixKeepsCleanDisplayNumber() async throws {
+        let engine = await makeEngine()
+        let log = EventLog()
+        let consumer = log.consume(engine)
+        defer { consumer.cancel() }
+        try await engine.start(network: Self.network)
+        let port = await engine.localPort(of: .udp)
+        let account = AccountConfig(displayName: "L", username: "loop", domain: "127.0.0.1",
+                                    outboundProxy: "127.0.0.1:\(port)", enabled: false, dialingPrefix: "00")
+        try await engine.addAccount(account, password: "")
+        let dial = try #require(DialString.parse("+375 (29) 123-45-67", account: account))
+        #expect(dial.uri == "sip:00375291234567@127.0.0.1" && dial.display == "+375291234567")
+        let out = try await engine.makeCall(to: dial, from: account.id)
+        #expect(await waitUntil {
+            log.all.contains { if case .incomingCall = $0 { return true }; return false }
+        })
+        let liveOut = await engine.calls().first { $0.id == out }
+        #expect(liveOut?.remote.number == "+375291234567")
+        #expect(liveOut?.remote.uri == "sip:00375291234567@127.0.0.1")
+        try await engine.hangup(out)
+        #expect(await waitUntil {
+            log.all.contains { if case let .callEnded(c, _) = $0, c.id == out { return true }; return false }
+        })
+        let endedOut = log.all.compactMap { e -> CallInfo? in
+            if case let .callEnded(c, _) = e, c.id == out { return c }
+            return nil
+        }.first
+        #expect(endedOut?.remote.number == "+375291234567")
+        await engine.stop()
+    }
 }
 
 // MARK: - pure Swift parts of the engine (no pjsua)
@@ -805,5 +836,14 @@ struct EngineHelperTests {
         let endedInfo = EngineBridge.makeInfo(snapshot(outgoing: true, state: .disconnected, status: 200), ended)
         #expect(endedInfo.codec == "PCMA/8000" && endedInfo.isSecure)
         #expect(EngineBridge.makeInfo(snapshot(outgoing: true, state: .confirmed), ended).codec == nil)
+
+        // Outgoing call with a dialing prefix keeps the clean display number while preserving the wire URI.
+        var prefixedSnap = snapshot(outgoing: true, state: .confirmed, media: .active)
+        prefixedSnap.remoteInfo = "<sip:00375291234567@example.com>"
+        var prefixedRec = outRec
+        prefixedRec.dialedNumber = "+375291234567"
+        let prefixedInfo = EngineBridge.makeInfo(prefixedSnap, prefixedRec)
+        #expect(prefixedInfo.remote.number == "+375291234567")
+        #expect(prefixedInfo.remote.uri == "sip:00375291234567@example.com")
     }
 }

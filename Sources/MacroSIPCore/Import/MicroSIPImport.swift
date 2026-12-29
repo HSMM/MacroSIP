@@ -42,8 +42,10 @@ public enum MicroSIPImport {
         case unknownTransport(section: String, value: String)
         /// The value is read as SRTP disabled.
         case unknownSRTP(section: String, value: String)
-        /// The account has a dialing prefix or dial plan, which MacroSIP does not have.
+        /// The account has a dial plan, which MacroSIP does not have (the dialing prefix is imported).
         case dialRulesNotImported(section: String)
+        /// The account's dialing prefix contains characters that are not valid in a SIP user prefix and is skipped.
+        case invalidDialingPrefix(section: String, value: String)
         /// The Contacts.xml that was named does not exist.
         case contactsFileNotFound
         case contactsFileUnreadable
@@ -324,7 +326,17 @@ public enum MicroSIPImport {
                 srtp = .disabled
                 warnings.append(.unknownSRTP(section: name, value: v("srtp")))
             }
-            if !v("dialingprefix").isEmpty || !v("dialplan").isEmpty { warnings.append(.dialRulesNotImported(section: name)) }
+            let rawPrefix = v("dialingprefix")
+            let dialingPrefix: String?
+            if rawPrefix.isEmpty {
+                dialingPrefix = nil
+            } else if AccountConfig.isValidDialingPrefix(rawPrefix) {
+                dialingPrefix = rawPrefix
+            } else {
+                dialingPrefix = nil
+                warnings.append(.invalidDialingPrefix(section: name, value: rawPrefix))
+            }
+            if !v("dialplan").isEmpty { warnings.append(.dialRulesNotImported(section: name)) }
 
             let proxy = normalizeAddress(v("proxy"))
             let authID = v("authid")
@@ -347,7 +359,8 @@ public enum MicroSIPImport {
                 registerWithServer: !server.isEmpty,   // MicroSIP sends no REGISTER without a server
                 registrationInterval: interval,
                 publishPresence: v("publish") == "1",
-                voicemailNumber: voicemail.isEmpty ? nil : voicemail)
+                voicemailNumber: voicemail.isEmpty ? nil : voicemail,
+                dialingPrefix: dialingPrefix)
             out.append(Account(config: config, callerName: v("displayname"), isActiveInSource: number == active, section: name))
         }
         return (out, warnings)

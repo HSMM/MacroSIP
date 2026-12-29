@@ -233,6 +233,7 @@ struct MicroSIPImportSheet: View {
         case let .unknownTransport(section, value): return L.importWarnTransport(section, value)
         case let .unknownSRTP(section, value): return L.importWarnSRTP(section, value)
         case let .dialRulesNotImported(section): return L.importWarnDialRules(section)
+        case let .invalidDialingPrefix(section, value): return L.importWarnDialingPrefix(section, value)
         case .contactsFileNotFound: return L.importWarnContactsNotFound
         case .contactsFileUnreadable: return L.importWarnContactsUnreadable
         case .contactsFileTooLarge: return L.importWarnContactsTooLarge

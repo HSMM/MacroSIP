@@ -130,7 +130,7 @@ extension AppModel {
         guard messagesEnabled, !target.isEmpty else { return }
         let chosen = explicit.flatMap { self.account($0) }.flatMap { $0.enabled ? $0 : nil } ?? effectiveAccount
         guard let acct = chosen else { showBanner(L.bannerNoAccount); return }
-        let address = DialString.parse(target, account: acct)?.uri ?? target
+        let address = DialString.parse(target, account: acct, applyPrefix: false)?.uri ?? target
         if let existing = conversation(account: acct.id, address: address) { openConversation(existing.id, focus: true) }
         else { newMessage(to: NewMessagePrefill(number: target, name: name, account: explicit.flatMap { $0 == acct.id ? $0 : nil })) }
     }
@@ -215,9 +215,10 @@ extension AppModel {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard canSend(trimmed), let acct = account.flatMap({ self.account($0) }) ?? effectiveAccount, acct.enabled,
               let dial = DialString.parse(rawAddress, account: acct) else { return nil }
+        let peer = DialString.parse(rawAddress, account: acct, applyPrefix: false) ?? dial
         let stored: (Conversation, Message)
         do {
-            stored = try messageStore.conversation(account: acct.id, remoteNumber: dial.display, remoteURI: dial.uri, displayName: name,
+            stored = try messageStore.conversation(account: acct.id, remoteNumber: peer.display, remoteURI: peer.uri, displayName: name,
                                                    accountDomain: acct.domain) {
                 Message(conversationID: $0, direction: .outgoing, text: trimmed, at: Date(), state: .sending)
             }
@@ -227,10 +228,26 @@ extension AppModel {
         return stored.0.id
     }
 
+    /// For a plain number on the account's own domain (`remoteHost == nil`, no custom port), returns the bare
+    /// `remoteNumber` so `DialString.parse` applies the account's current dialing prefix while keeping `display`
+    /// unprefixed; for `sip:` users or foreign hosts/ports, returns `remoteURI`.
+    private func conversationDialTarget(_ conv: Conversation, account acct: AccountConfig) -> String {
+        if conv.remoteHost == nil, !conv.remoteNumber.isEmpty {
+            if conv.remoteURI.isEmpty { return conv.remoteNumber }
+            if let at = conv.remoteURI.lastIndex(of: "@") {
+                let uriHostPort = conv.remoteURI[conv.remoteURI.index(after: at)...].prefix { !";?>".contains($0) }
+                if uriHostPort.caseInsensitiveCompare(acct.domain) == .orderedSame {
+                    return conv.remoteNumber
+                }
+            }
+        }
+        return conv.remoteURI.isEmpty ? conv.remoteNumber : conv.remoteURI
+    }
+
     /// Hands the message to the engine. The status comes back as `.messageStatus` under a fresh id; a request that could
     /// not even be made fails here.
     private func transmit(_ message: Message, in conv: Conversation, through acct: AccountConfig) {
-        let target = conv.remoteURI.isEmpty ? conv.remoteNumber : conv.remoteURI
+        let target = conversationDialTarget(conv, account: acct)
         guard let dial = DialString.parse(target, account: acct) else {
             finish(message.id, .failed(code: 0, reason: "invalid address"))
             return
@@ -348,9 +365,8 @@ extension AppModel {
 
     /// Call through the conversation's own account.
     func call(_ conversation: Conversation) {
-        guard accountState(of: conversation) == .ready else { return }
-        // The URI the peer was last seen at: right for `sip:` users and for hosts other than the account's own.
-        placeCall(to: conversation.remoteURI.isEmpty ? conversation.remoteNumber : conversation.remoteURI, account: conversation.accountID)
+        guard accountState(of: conversation) == .ready, let acct = account(conversation.accountID) else { return }
+        placeCall(to: conversationDialTarget(conversation, account: acct), account: conversation.accountID)
     }
 
     func addToContacts(_ conversation: Conversation) {

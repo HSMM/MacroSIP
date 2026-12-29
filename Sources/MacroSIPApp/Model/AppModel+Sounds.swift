@@ -167,7 +167,7 @@ extension AppModel {
     /// Calls the account's voicemail number through that account (menu bar item, status bar badge).
     func callVoicemail(for id: AccountID) {
         guard let acct = account(id), let number = acct.voicemailNumber?.trimmingCharacters(in: .whitespaces), !number.isEmpty else { return }
-        placeCall(to: number, account: id)
+        placeCall(to: number, account: id, applyPrefix: false)
     }
 
     /// The badge: the first account with messages waiting and a number, else the first with a number.

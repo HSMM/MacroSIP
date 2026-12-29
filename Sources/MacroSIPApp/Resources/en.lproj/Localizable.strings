@@ -277,6 +277,10 @@
 "account.test.again" = "Test Again";
 "account.error.server" = "Enter a host name like pbx.example.com, or an IP address.";
 "account.error.expiry" = "Registration expiry must be 60 to 3600 seconds.";
+"account.group.dialing" = "Dialing";
+"account.field.dialingPrefix" = "Dialing prefix";
+"account.field.dialingPrefix.help" = "Added before outgoing numbers.";
+"account.error.dialingPrefix" = "Use only letters, digits, +, *, #, -, . or _ (up to 32 characters).";
 "firstrun.title" = "Add a SIP account to start calling";
 "firstrun.body" = "You need the server address, username and password from your phone provider or PBX administrator.";
 "firstrun.addAccount" = "Add Account…";
@@ -715,7 +719,8 @@
 "import.microsip.warn.noDomain" = "[%@]: no server or domain, account skipped";
 "import.microsip.warn.transport" = "[%1$@]: unknown transport “%2$@”, UDP is used";
 "import.microsip.warn.srtp" = "[%1$@]: unknown SRTP setting “%2$@”, SRTP is off";
-"import.microsip.warn.dialRules" = "[%@]: the dialing prefix and dial plan are not imported";
+"import.microsip.warn.dialRules" = "[%@]: the dial plan is not imported";
+"import.microsip.warn.dialingPrefix" = "[%1$@]: invalid dialing prefix “%2$@”, skipped";
 "import.microsip.warn.contactsNotFound" = "The contacts file was not found, so no contacts are imported.";
 "import.microsip.warn.contactsUnreadable" = "The contacts file could not be read, so no contacts are imported.";
 "import.microsip.warn.contactsTooLarge" = "The contacts file is too large (over 10 MB), so no contacts are imported.";

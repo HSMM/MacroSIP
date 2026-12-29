@@ -69,10 +69,10 @@ extension AppModel {
     // MARK: - State of a key
 
     /// The URI a BLF key is watched at: its number on the default outgoing account (not the one picked for
-    /// the next call in the main window).
+    /// the next call in the main window), without dialing prefix.
     func quickKeyURI(_ key: QuickKey) -> String? {
         guard key.blf, !key.trimmedNumber.isEmpty, let acct = defaultAccount else { return nil }
-        return DialString.parse(key.trimmedNumber, account: acct)?.uri
+        return DialString.parse(key.trimmedNumber, account: acct, applyPrefix: false)?.uri
     }
 
     /// nil = the key has no dot (BLF off).

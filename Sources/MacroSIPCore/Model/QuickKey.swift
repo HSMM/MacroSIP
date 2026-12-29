@@ -166,7 +166,7 @@ public struct QuickKeysSettings: Codable, Equatable, Sendable {
         let code = cleanPickupCode
         var user = ""
         var host = account.domain
-        if !key.trimmedNumber.isEmpty, let target = DialString.parse(key.trimmedNumber, account: account) {
+        if !key.trimmedNumber.isEmpty, let target = DialString.parse(key.trimmedNumber, account: account, applyPrefix: false) {
             user = DialString.userPart(of: target.uri)
             var rest = target.uri
             if let colon = rest.firstIndex(of: ":") { rest = String(rest[rest.index(after: colon)...]) }

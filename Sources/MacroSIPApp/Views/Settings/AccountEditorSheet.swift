@@ -26,6 +26,7 @@ struct AccountEditorSheet: View {
     @Local private var isDefault = false
     @Local private var publishPresence = false
     @Local private var verifyTLS = true
+    @Local private var dialingPrefix = ""
     @Local private var voicemailNumber = ""
     @Local private var mwi = true
     @Local private var serverTouched = false
@@ -50,6 +51,7 @@ struct AccountEditorSheet: View {
 
     private var serverValid: Bool { Self.isValidHost(server.trimmingCharacters(in: .whitespaces)) }
     private var expiryValid: Bool { (60...3600).contains(expiry) }
+    private var prefixValid: Bool { AccountConfig.isValidDialingPrefix(dialingPrefix) }
     /// IPv4 only with an IPv6 server address, or the other way round (`IPFamilyPolicy.conflict`): the engine
     /// would refuse the account, so Save and Test are off and the Connection group says why.
     private var ipConflict: IPFamily? { serverValid ? IPFamilyPolicy.conflict(in: makeConfig()) : nil }
@@ -58,7 +60,7 @@ struct AccountEditorSheet: View {
     }
     private var canSave: Bool {
         serverValid && !username.trimmingCharacters(in: .whitespaces).isEmpty && Self.passwordSufficient(password, registers: register)
-            && !name.trimmingCharacters(in: .whitespaces).isEmpty && expiryValid && ipConflict == nil && !saving
+            && !name.trimmingCharacters(in: .whitespaces).isEmpty && expiryValid && prefixValid && ipConflict == nil && !saving
     }
     private var connectionError: String? {
         if !expiryValid { return L.accountErrorExpiry }
@@ -123,6 +125,9 @@ struct AccountEditorSheet: View {
         .onAppear(perform: load)
         .onChange(of: expiryValid) { _, valid in
             if !valid { advancedOpen = true }       // Save is off because of a field in the Advanced section: show it
+        }
+        .onChange(of: prefixValid) { _, valid in
+            if !valid { advancedOpen = true }
         }
         .onChange(of: ipConflict) { _, conflict in
             if conflict != nil { advancedOpen = true }
@@ -194,6 +199,13 @@ struct AccountEditorSheet: View {
                 }
             }
         }
+        FormGroup(header: L.accountGroupDialing, footer: prefixValid ? nil : L.accountErrorDialingPrefix) {
+            row(L.accountDialingPrefix, help: L.accountDialingPrefixHelp) {
+                TextField(L.accountOptional, text: $dialingPrefix)
+                    .textFieldStyle(.roundedBorder).frame(width: 210)
+                    .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(prefixValid ? .clear : Theme.red, lineWidth: 1))
+            }
+        }
         FormGroup(header: L.accountGroupVoicemail) {
             row(L.accountVoicemailNumber, help: L.accountVoicemailNumberHelp) {
                 TextField("*97", text: $voicemailNumber).textFieldStyle(.roundedBorder).frame(width: 210)
@@ -242,6 +254,7 @@ struct AccountEditorSheet: View {
             || a.registerWithServer != d.registerWithServer || a.publishPresence != d.publishPresence
             || (a.transport == .tls && a.verifyTLSCertificate != d.verifyTLSCertificate)
             || (a.isDefaultOutgoing && accountCount > 1)
+            || a.dialingPrefix != nil
             || a.voicemailNumber != nil || a.mwi != d.mwi
     }
 
@@ -351,6 +364,7 @@ struct AccountEditorSheet: View {
             isDefault = a.isDefaultOutgoing
             publishPresence = a.publishPresence
             verifyTLS = a.verifyTLSCertificate
+            dialingPrefix = a.dialingPrefix ?? ""
             voicemailNumber = a.voicemailNumber ?? ""
             mwi = a.mwi
         } else {
@@ -380,6 +394,8 @@ struct AccountEditorSheet: View {
         cfg.registrationInterval = expiry
         cfg.publishPresence = publishPresence
         cfg.verifyTLSCertificate = verifyTLS
+        let dp = dialingPrefix.trimmingCharacters(in: .whitespaces)
+        cfg.dialingPrefix = dp.isEmpty ? nil : dp
         let vm = voicemailNumber.trimmingCharacters(in: .whitespaces)
         cfg.voicemailNumber = vm.isEmpty ? nil : vm
         cfg.mwi = mwi

@@ -10,11 +10,11 @@ extension AppModel {
     /// Key for `AppModel.presence`: lower case, no scheme, no URI parameters ("102@pbx.example.com").
     static func presenceKey(_ uri: String) -> String { PresenceRegistry.key(uri) }
 
-    /// The URI the contact is watched at: the dial string on the preferred or the default account.
+    /// The URI the contact is watched at: the dial string on the preferred or the default account (without dialing prefix).
     func presenceURI(for contact: Contact) -> String? {
         guard let acct = contact.preferredAccountID.flatMap(account(_:)) ?? defaultAccount else { return nil }
         guard let number = contact.defaultNumber?.value else { return nil }
-        return DialString.parse(number, account: acct)?.uri
+        return DialString.parse(number, account: acct, applyPrefix: false)?.uri
     }
 
     /// nil = not watched, or no answer yet.

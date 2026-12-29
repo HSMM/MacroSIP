@@ -25,6 +25,8 @@ struct CallRecord: Sendable {
     var direction: CallDirection
     /// Outgoing calls are announced at once; incoming calls once `.incomingCall` was emitted.
     var announced: Bool
+    /// Unprefixed number shown for an outgoing call (`DialString.display`), when known.
+    var dialedNumber: String? = nil
     var isMuted = false
     var localHold = false
     var startedAt: Date?
@@ -132,6 +134,8 @@ final class EngineBridge: Sendable {
         /// Ordered queue of follow-up work for the engine (see `hop`).
         var hops: AsyncStream<@Sendable (Engine) async -> Void>.Continuation?
         var calls: [Int32: CallRecord] = [:]                    // pjsua_call_id -> record
+        /// Display numbers of outgoing calls being placed, keyed by call serial until their `CallRecord` is created.
+        var outgoingNumbers: [UInt64: String] = [:]
         /// `.callEnded` of recorded calls, keyed by call serial, held back until the engine
         /// finalised the recording (see `releaseDeferredEnds`).
         var deferredEnds: [UInt64: EngineEvent] = [:]
@@ -370,11 +374,17 @@ final class EngineBridge: Sendable {
         }
     }
 
-    func allocateSerial() -> UInt64 {
+    func allocateSerial(dialedNumber: String? = nil) -> UInt64 {
         state.withLock { st in
             defer { st.nextSerial += 1 }
-            return st.nextSerial
+            let serial = st.nextSerial
+            if let dialedNumber, !dialedNumber.isEmpty { st.outgoingNumbers[serial] = dialedNumber }
+            return serial
         }
+    }
+
+    func clearOutgoingNumber(_ serial: UInt64) {
+        _ = state.withLock { $0.outgoingNumbers.removeValue(forKey: serial) }
     }
 
     func record(_ slot: Int32) -> CallRecord? {
@@ -421,11 +431,13 @@ final class EngineBridge: Sendable {
                         serial: serial,
                         accountID: st.accounts[snap.accIndex]?.id ?? .unknown,
                         direction: snap.isOutgoing ? .outgoing : .incoming,
-                        announced: snap.isOutgoing
+                        announced: snap.isOutgoing,
+                        dialedNumber: snap.isOutgoing ? st.outgoingNumbers.removeValue(forKey: serial) : nil
                     )
                 }
             }
 
+            if mode == .remove { st.outgoingNumbers.removeValue(forKey: serial) }
             mutate?(&rec)
             rec.inviteState = snap.state
             if let codec = snap.codec {
@@ -492,12 +504,16 @@ final class EngineBridge: Sendable {
                 state = .disconnected(code: s.lastStatus, reason: s.lastStatusText)
             }
         }
+        var remote = RemoteParty.parse(s.remoteInfo)
+        if r.direction == .outgoing, let dialed = r.dialedNumber, !dialed.isEmpty {
+            remote.number = dialed
+        }
         return CallInfo(
             id: CallID(raw: s.slot, serial: r.serial),
             accountID: r.accountID,
             direction: r.direction,
             state: state,
-            remote: RemoteParty.parse(s.remoteInfo),
+            remote: remote,
             startedAt: r.startedAt,
             isMuted: r.isMuted,
             isOnHold: onHold,

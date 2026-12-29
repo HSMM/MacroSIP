@@ -93,6 +93,10 @@ import Testing
         #expect(bad.0.transport == .udp && bad.0.srtp == .disabled)
         #expect(bad.1 == [.unknownTransport(section: "Account1", value: "ws"), .unknownSRTP(section: "Account1", value: "dtls")])
         #expect(try one("dialPlan=x").1 == [.dialRulesNotImported(section: "Account1")])
+        let withPrefix = try one("dialingPrefix=00")
+        #expect(withPrefix.0.dialingPrefix == "00" && withPrefix.1.isEmpty)
+        let badPrefix = try one("dialingPrefix=1@evil.example")
+        #expect(badPrefix.0.dialingPrefix == nil && badPrefix.1 == [.invalidDialingPrefix(section: "Account1", value: "1@evil.example")])
     }
 
     @Test func registerRefreshLimits() throws {

@@ -888,6 +888,10 @@ enum L {
     static var recordingNoticeEnable: String { loc("settings.recording.notice.enable", "Play a notice tone while recording") }
     static var recordingNoticeInterval: String { loc("settings.recording.notice.interval", "Every") }
     static func recordingNoticeFooter(_ seconds: Int) -> String { loc("settings.recording.notice.footer", "A short beep every \(seconds) seconds tells both sides that the call is recorded.") }
+    static var accountGroupDialing: String { loc("account.group.dialing", "Dialing") }
+    static var accountDialingPrefix: String { loc("account.field.dialingPrefix", "Dialing prefix") }
+    static var accountDialingPrefixHelp: String { loc("account.field.dialingPrefix.help", "Added before outgoing numbers.") }
+    static var accountErrorDialingPrefix: String { loc("account.error.dialingPrefix", "Use only letters, digits, +, *, #, -, . or _ (up to 32 characters).") }
     static var accountGroupVoicemail: String { loc("account.group.voicemail", "Voicemail") }
     static var accountVoicemailNumber: String { loc("account.field.voicemailNumber", "Voicemail number") }
     static var accountVoicemailNumberHelp: String { loc("account.field.voicemailNumber.help", "Dialled from the menu bar and the status bar.") }
@@ -958,7 +962,8 @@ enum L {
     static func importWarnNoDomain(_ section: String) -> String { loc("import.microsip.warn.noDomain", "[\(section)]: no server or domain, account skipped") }
     static func importWarnTransport(_ section: String, _ value: String) -> String { loc("import.microsip.warn.transport", "[\(section)]: unknown transport “\(value)”, UDP is used") }
     static func importWarnSRTP(_ section: String, _ value: String) -> String { loc("import.microsip.warn.srtp", "[\(section)]: unknown SRTP setting “\(value)”, SRTP is off") }
-    static func importWarnDialRules(_ section: String) -> String { loc("import.microsip.warn.dialRules", "[\(section)]: the dialing prefix and dial plan are not imported") }
+    static func importWarnDialRules(_ section: String) -> String { loc("import.microsip.warn.dialRules", "[\(section)]: the dial plan is not imported") }
+    static func importWarnDialingPrefix(_ section: String, _ value: String) -> String { loc("import.microsip.warn.dialingPrefix", "[\(section)]: invalid dialing prefix “\(value)”, skipped") }
     static var importWarnContactsNotFound: String { loc("import.microsip.warn.contactsNotFound", "The contacts file was not found, so no contacts are imported.") }
     static var importWarnContactsUnreadable: String { loc("import.microsip.warn.contactsUnreadable", "The contacts file could not be read, so no contacts are imported.") }
     static var importWarnContactsTooLarge: String { loc("import.microsip.warn.contactsTooLarge", "The contacts file is too large (over 10 MB), so no contacts are imported.") }

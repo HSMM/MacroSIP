@@ -53,6 +53,8 @@ public struct AccountConfig: Codable, Identifiable, Equatable, Sendable {
     public var voicemailNumber: String?
     /// IP family of signalling and media; `.auto` decides from the server address.
     public var ipProtocol: IPProtocol
+    /// Prefix added before outgoing numbers on this account; nil = none.
+    public var dialingPrefix: String?
 
     public init(
         id: AccountID = AccountID(),
@@ -72,7 +74,8 @@ public struct AccountConfig: Codable, Identifiable, Equatable, Sendable {
         verifyTLSCertificate: Bool = true,
         mwi: Bool = true,
         voicemailNumber: String? = nil,
-        ipProtocol: IPProtocol = .auto
+        ipProtocol: IPProtocol = .auto,
+        dialingPrefix: String? = nil
     ) {
         self.id = id
         self.displayName = displayName
@@ -92,6 +95,25 @@ public struct AccountConfig: Codable, Identifiable, Equatable, Sendable {
         self.mwi = mwi
         self.voicemailNumber = voicemailNumber
         self.ipProtocol = ipProtocol
+        let trimmedPrefix = dialingPrefix?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        self.dialingPrefix = trimmedPrefix.isEmpty ? nil : trimmedPrefix
+    }
+
+    /// Characters allowed in a dialing prefix: SIP user characters that cannot alter the URI host,
+    /// scheme or parameters (ASCII letters and digits, `+`, `*`, `#`, `-`, `.`, `_`), up to 32 chars.
+    public static func isValidDialingPrefix(_ raw: String) -> Bool {
+        let s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard s.count <= 32 else { return false }
+        return s.allSatisfy { ch in
+            ch.isASCII && (ch.isLetter || ch.isNumber || "+*#-._".contains(ch))
+        }
+    }
+
+    /// Trimmed dialing prefix when valid and non-empty; nil otherwise.
+    public var cleanDialingPrefix: String? {
+        guard let raw = dialingPrefix?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !raw.isEmpty, Self.isValidDialingPrefix(raw) else { return nil }
+        return raw
     }
 
     /// The engine sends REGISTER for this account.
@@ -123,12 +145,12 @@ extension AccountConfig {
     private enum CodingKeys: String, CodingKey {
         case id, displayName, username, domain, registrar, outboundProxy, authID, transport, srtp
         case enabled, registerWithServer, isDefaultOutgoing, registrationInterval, publishPresence, verifyTLSCertificate
-        case mwi, voicemailNumber, ipProtocol
+        case mwi, voicemailNumber, ipProtocol, dialingPrefix
     }
 
     /// Decodes JSON written before `verifyTLSCertificate`, `registerWithServer`, `mwi`,
-    /// `voicemailNumber` and `ipProtocol` existed (missing: verify on, MWI on, no voicemail number,
-    /// IP protocol Auto).
+    /// `voicemailNumber`, `ipProtocol` and `dialingPrefix` existed (missing: verify on, MWI on,
+    /// no voicemail number, IP protocol Auto, no dialing prefix).
     /// Before `registerWithServer`, `enabled == false` meant "do not register"; that becomes an
     /// enabled, outgoing-only account so nothing silently turns into a disabled one.
     public init(from decoder: Decoder) throws {
@@ -136,6 +158,8 @@ extension AccountConfig {
         var enabled = try c.decode(Bool.self, forKey: .enabled)
         var register = try c.decodeIfPresent(Bool.self, forKey: .registerWithServer)
         if register == nil { register = enabled; enabled = true }
+        let decodedPrefix = (try? c.decodeIfPresent(String.self, forKey: .dialingPrefix))
+            .flatMap { AccountConfig.isValidDialingPrefix($0) ? $0 : nil }
         self.init(
             id: try c.decode(AccountID.self, forKey: .id),
             displayName: try c.decode(String.self, forKey: .displayName),
@@ -154,7 +178,8 @@ extension AccountConfig {
             verifyTLSCertificate: try c.decodeIfPresent(Bool.self, forKey: .verifyTLSCertificate) ?? true,
             mwi: (try? c.decodeIfPresent(Bool.self, forKey: .mwi)) ?? true,
             voicemailNumber: try? c.decodeIfPresent(String.self, forKey: .voicemailNumber),
-            ipProtocol: (try? c.decodeIfPresent(IPProtocol.self, forKey: .ipProtocol)) ?? .auto
+            ipProtocol: (try? c.decodeIfPresent(IPProtocol.self, forKey: .ipProtocol)) ?? .auto,
+            dialingPrefix: decodedPrefix
         )
     }
 }

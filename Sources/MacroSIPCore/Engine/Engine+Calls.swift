@@ -15,9 +15,15 @@ extension Engine {
         let escaped = name.replacingOccurrences(of: "\\", with: "\\\\")
             .replacingOccurrences(of: "\"", with: "\\\"")
         let localURI = name.isEmpty ? "" : "\"\(escaped)\" <\(entry.config.uri)>"
-        let serial = bridge.allocateSerial()
+        let cleanDisplay = dial.display.split(separator: ";", maxSplits: 1, omittingEmptySubsequences: false).first.map(String.init) ?? dial.display
+        let serial = bridge.allocateSerial(dialedNumber: cleanDisplay)
         var slot = PJ.invalidID
-        try PJ.check(cpjsua_call_make(entry.index, dial.uri, localURI, serial, &slot), "call \(dial.uri)")
+        do {
+            try PJ.check(cpjsua_call_make(entry.index, dial.uri, localURI, serial, &slot), "call \(dial.uri)")
+        } catch {
+            bridge.clearOutgoingNumber(serial)
+            throw error
+        }
         return CallID(raw: slot, serial: serial)
     }
 

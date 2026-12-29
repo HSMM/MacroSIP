@@ -203,7 +203,7 @@ struct NewMessageView: View {
     /// The address already has a conversation on the outgoing account: show it, with the typed text in its composer.
     @discardableResult
     private func switchToExisting() -> Bool {
-        guard let account = composeAccount, let dial = DialString.parse(address, account: account),
+        guard let account = composeAccount, let dial = DialString.parse(address, account: account, applyPrefix: false),
               let existing = model.conversation(account: account.id, address: dial.uri) else { return false }
         if !text.isEmpty { model.messageDrafts[existing.id] = text }
         model.openConversation(existing.id, focus: true)

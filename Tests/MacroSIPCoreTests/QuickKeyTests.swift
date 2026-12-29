@@ -88,6 +88,11 @@ struct QuickKeyTests {
         #expect(s.pickupURI(for: QuickKey(name: "Group", number: ""), account: udp)?.uri == "sip:*8@pbx.example.com")
         s.pickupCode = "**#"
         #expect(s.pickupURI(for: QuickKey(number: "101"), account: udp)?.uri == "sip:**%23101@pbx.example.com")
+        // An account's dialing prefix never alters call pickup, even for 4+ digit extensions.
+        var prefixed = udp
+        prefixed.dialingPrefix = "00"
+        s.pickupCode = "*8"
+        #expect(s.pickupURI(for: QuickKey(number: "1001"), account: prefixed)?.uri == "sip:*81001@pbx.example.com")
         s.pickupCode = "x*8 "          // only digits, * and # are dialled
         #expect(s.pickupURI(for: QuickKey(number: "101"), account: udp)?.uri == "sip:*8101@pbx.example.com")
         s.pickupCode = ""

@@ -89,6 +89,20 @@ struct SettingsCompatTests {
         let back = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(s))
         #expect(back.codecOptions == s.codecOptions && back.audio == s.audio)
     }
+
+    @Test func accountConfigDialingPrefixCompatAndRoundTrip() throws {
+        let old = #"{"id":{"raw":"00000000-0000-0000-0000-000000000001"},"displayName":"Office","username":"1001","domain":"pbx.example.com","transport":"udp","srtp":"disabled","enabled":true,"registerWithServer":true,"isDefaultOutgoing":true,"registrationInterval":300,"publishPresence":false}"#
+        let decodedOld = try JSONDecoder().decode(AccountConfig.self, from: Data(old.utf8))
+        #expect(decodedOld.dialingPrefix == nil)
+
+        let cfg = AccountConfig(displayName: "Office", username: "1001", domain: "pbx.example.com", dialingPrefix: " 00 ")
+        #expect(cfg.dialingPrefix == "00" && cfg.cleanDialingPrefix == "00")
+        let roundTrip = try JSONDecoder().decode(AccountConfig.self, from: JSONEncoder().encode(cfg))
+        #expect(roundTrip.dialingPrefix == "00")
+
+        let unsafe = #"{"id":{"raw":"00000000-0000-0000-0000-000000000001"},"displayName":"Office","username":"1001","domain":"pbx.example.com","transport":"udp","srtp":"disabled","enabled":true,"registerWithServer":true,"isDefaultOutgoing":true,"registrationInterval":300,"publishPresence":false,"dialingPrefix":"1@evil.example"}"#
+        #expect(try JSONDecoder().decode(AccountConfig.self, from: Data(unsafe.utf8)).dialingPrefix == nil)
+    }
 }
 
 @Suite("26.1 calls, timed DND, recordings")

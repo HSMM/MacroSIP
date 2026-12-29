@@ -277,6 +277,10 @@
 "account.test.again" = "Проверить снова";
 "account.error.server" = "Введите имя хоста, например pbx.example.com, или IP-адрес.";
 "account.error.expiry" = "Срок регистрации — от 60 до 3600 секунд.";
+"account.group.dialing" = "Набор номера";
+"account.field.dialingPrefix" = "Префикс набора";
+"account.field.dialingPrefix.help" = "Добавляется перед исходящими номерами.";
+"account.error.dialingPrefix" = "Используйте только буквы, цифры, +, *, #, -, . или _ (до 32 символов).";
 "firstrun.title" = "Добавьте аккаунт SIP, чтобы звонить";
 "firstrun.body" = "Понадобятся адрес сервера, имя пользователя и пароль от оператора связи или администратора АТС.";
 "firstrun.addAccount" = "Добавить аккаунт…";
@@ -715,7 +719,8 @@
 "import.microsip.warn.noDomain" = "[%@]: нет сервера и домена, аккаунт пропущен";
 "import.microsip.warn.transport" = "[%1$@]: неизвестный транспорт «%2$@», используется UDP";
 "import.microsip.warn.srtp" = "[%1$@]: неизвестная настройка SRTP «%2$@», SRTP выключен";
-"import.microsip.warn.dialRules" = "[%@]: префикс набора и план набора не импортируются";
+"import.microsip.warn.dialRules" = "[%@]: план набора не импортируется";
+"import.microsip.warn.dialingPrefix" = "[%1$@]: недопустимый префикс набора «%2$@», пропущен";
 "import.microsip.warn.contactsNotFound" = "Файл контактов не найден, контакты не импортируются.";
 "import.microsip.warn.contactsUnreadable" = "Файл контактов не удалось прочитать, контакты не импортируются.";
 "import.microsip.warn.contactsTooLarge" = "Файл контактов слишком большой (больше 10 МБ), контакты не импортируются.";
