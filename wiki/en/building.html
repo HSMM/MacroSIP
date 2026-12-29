@@ -40,7 +40,7 @@ JOBS=4 KEEP_BUILD=1 scripts/build-pjsip.sh</pre></div>
 <tbody>
 <tr>
 <td>OpenSSL</td>
-<td>3.5.9 (LTS)</td>
+<td>3.5.10 (LTS)</td>
 <td>Static <code class="notranslate">libssl.a</code> and <code class="notranslate">libcrypto.a</code> (<code class="notranslate">no-shared no-module no-tests</code>, <code class="notranslate">build_libs</code> and <code class="notranslate">install_dev</code> targets).</td>
 </tr>
 <tr>
@@ -50,7 +50,7 @@ JOBS=4 KEEP_BUILD=1 scripts/build-pjsip.sh</pre></div>
 </tr>
 <tr>
 <td>pjproject</td>
-<td>2.17</td>
+<td>2.18</td>
 <td>Applies <code class="notranslate">scripts/pjsip-patches/0001-ipv6-ice-bind-any.patch</code> (replaces IPv6 ICE bind address <code class="notranslate">"0"</code> with <code class="notranslate">"::"</code>) and <code class="notranslate">third_party/pjsip/config_site.h</code>: <code class="notranslate">PJ_HAS_IPV6=1</code>, <code class="notranslate">PJSUA_MAX_CALLS=8</code>, <code class="notranslate">PJSUA_MAX_ACC=8</code>, TLS via OpenSSL (<code class="notranslate">--disable-darwin-ssl</code>), SRTP (SDES), WebRTC AEC, audio-only (<code class="notranslate">--disable-video</code>), and G.711, G.722, G.722.1, GSM, iLBC, Speex, and Opus codecs.</td>
 </tr>
 </tbody>
@@ -60,7 +60,7 @@ JOBS=4 KEEP_BUILD=1 scripts/build-pjsip.sh</pre></div>
 <div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate">swift build                                        <span class="pl-c"><span class="pl-c">#</span> debug, native architecture</span>
 swift build --arch arm64 --arch x86_64 -c release  <span class="pl-c"><span class="pl-c">#</span> universal release build</span>
 .build/debug/pjsip-smoke                           <span class="pl-c"><span class="pl-c">#</span> prints PJSIP version, codecs, and audio devices</span></pre></div>
-<p dir="auto"><code class="notranslate">Package.swift</code> links the 18 PJSIP archives in <code class="notranslate">pjsipLibraries</code> (kept in sync with <code class="notranslate">third_party/pjsip/LINKFLAGS</code>), <code class="notranslate">libopus.a</code>, <code class="notranslate">libssl.a</code>, <code class="notranslate">libcrypto.a</code>, and <code class="notranslate">-lc++</code> (for <code class="notranslate">libwebrtc</code>), passes header paths via <code class="notranslate">-Xcc -I</code>, and sets the <code class="notranslate">@executable_path/../Frameworks</code> <code class="notranslate">rpath</code> for <code class="notranslate">Sparkle 2.7.3</code>. Universal builds write products to <code class="notranslate">.build/out/Products/&lt;Config&gt;</code> (query the exact path with <code class="notranslate">--show-bin-path</code>). Because SwiftPM does not track changes inside prebuilt <code class="notranslate">.a</code> archives, run <code class="notranslate">rm -rf .build</code> after rebuilding PJSIP.</p>
+<p dir="auto"><code class="notranslate">Package.swift</code> links the 18 PJSIP archives in <code class="notranslate">pjsipLibraries</code> (kept in sync with <code class="notranslate">third_party/pjsip/LINKFLAGS</code>), <code class="notranslate">libopus.a</code>, <code class="notranslate">libssl.a</code>, <code class="notranslate">libcrypto.a</code>, and <code class="notranslate">-lc++</code> (for <code class="notranslate">libwebrtc</code>), passes header paths via <code class="notranslate">-Xcc -I</code>, and sets the <code class="notranslate">@executable_path/../Frameworks</code> <code class="notranslate">rpath</code> for <code class="notranslate">Sparkle 2.11.1</code>. Universal builds write products to <code class="notranslate">.build/out/Products/&lt;Config&gt;</code> (query the exact path with <code class="notranslate">--show-bin-path</code>). Because SwiftPM does not track changes inside prebuilt <code class="notranslate">.a</code> archives, run <code class="notranslate">rm -rf .build</code> after rebuilding PJSIP.</p>
 <h2 dir="auto">Step 3: Package <code class="notranslate">MacroSIP.app</code> and DMG</h2>
 <div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate">scripts/make-app.sh                <span class="pl-c"><span class="pl-c">#</span> release: universal dist/MacroSIP.app</span>
 scripts/make-app.sh debug          <span class="pl-c"><span class="pl-c">#</span> debug: native slice with --mock-engine and --demo-state enabled</span>

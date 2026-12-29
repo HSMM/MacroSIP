@@ -78,6 +78,11 @@
 <td>on</td>
 </tr>
 <tr>
+<td><strong>Dialing prefix</strong></td>
+<td>Prefix added before outgoing numbers (&gt; 3 digits, excluding <code class="notranslate">*</code>/<code class="notranslate">#</code> codes, voicemail, pickup, and BLF).</td>
+<td>empty</td>
+</tr>
+<tr>
 <td><strong>Voicemail number</strong></td>
 <td>Number or URI (such as <code class="notranslate">*97</code>) dialed from the menu bar and status bar.</td>
 <td>empty</td>
@@ -111,7 +116,7 @@
 <li><strong>STUN bypass.</strong> The STUN server from <strong>Settings › Network</strong> (<a href="settings.html">Settings</a>) is bypassed automatically for all IPv6 accounts and for private IPv4 servers when the registrar (and outgoing proxy, if set) is an IP literal in <code class="notranslate">10.0.0.0/8</code>, <code class="notranslate">172.16.0.0/12</code>, <code class="notranslate">192.168.0.0/16</code>, <code class="notranslate">100.64.0.0/10</code>, <code class="notranslate">127.0.0.0/8</code>, or <code class="notranslate">169.254.0.0/16</code>. Hostname-addressed servers continue to use STUN.</li>
 </ul>
 <h2 dir="auto">Importing from MicroSIP</h2>
-<p dir="auto"><strong>Settings › Accounts › Import from MicroSIP…</strong> reads <code class="notranslate">MicroSIP.ini</code> (up to 1 MB / 1,000 accounts; on Windows, stored next to <code class="notranslate">MicroSIP.exe</code> or in <code class="notranslate">%APPDATA%\MicroSIP</code>) and an adjacent <code class="notranslate">Contacts.xml</code> (up to 10 MB / 20,000 contacts; replaceable or optional), previewing duplicates and warnings before saving. Passwords cannot be decrypted from MicroSIP, so accounts are imported disabled with status <strong>Needs password</strong> (entries without a server become <strong>Outgoing only</strong> without a password; entries missing both server and domain are skipped).</p>
+<p dir="auto"><strong>Settings › Accounts › Import from MicroSIP…</strong> reads <code class="notranslate">MicroSIP.ini</code> (up to 1 MB / 1,000 accounts, including per-account <code class="notranslate">dialingPrefix</code>; on Windows, stored next to <code class="notranslate">MicroSIP.exe</code> or in <code class="notranslate">%APPDATA%\MicroSIP</code>) and an adjacent <code class="notranslate">Contacts.xml</code> (up to 10 MB / 20,000 contacts; replaceable or optional), previewing duplicates and warnings (such as unsupported <code class="notranslate">dialPlan</code> rules) before saving. Passwords cannot be decrypted from MicroSIP, so accounts are imported disabled with status <strong>Needs password</strong> (entries without a server become <strong>Outgoing only</strong> without a password; entries missing both server and domain are skipped).</p>
 <p dir="auto">Command-line import (quit MacroSIP first when writing to the default profile; passing a custom <code class="notranslate">--data-dir</code> leaves the running app untouched):</p>
 <div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate">/Applications/MacroSIP.app/Contents/MacOS/MacroSIP --import-microsip <span class="pl-k">&lt;</span>MicroSIP.ini<span class="pl-k">&gt;</span> [--contacts <span class="pl-k">&lt;</span>Contacts.xml<span class="pl-k">&gt;</span>] [--data-dir <span class="pl-k">&lt;</span>dir<span class="pl-k">&gt;</span>] [--dry-run]</pre></div>
 <p dir="auto"><code class="notranslate">--dry-run</code> prints the import report without writing files. Exit codes: <code class="notranslate">0</code> on success, <code class="notranslate">1</code> on error or if MacroSIP is running, <code class="notranslate">2</code> on invalid arguments.</p>

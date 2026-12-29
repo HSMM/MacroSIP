@@ -78,6 +78,11 @@
 <td>开</td>
 </tr>
 <tr>
+<td><strong>拨号前缀</strong></td>
+<td>外拨号码前自动添加的前缀（超过 3 位数字，不含 <code class="notranslate">*</code>/<code class="notranslate">#</code> 功能码、语音信箱、代接与 BLF）。</td>
+<td>空</td>
+</tr>
+<tr>
 <td><strong>语音信箱号码</strong></td>
 <td>从菜单栏和状态栏拨打的号码或 URI（例如 <code class="notranslate">*97</code>）。</td>
 <td>空</td>
@@ -111,7 +116,7 @@
 <li><strong>STUN 绕过。</strong> 对所有 IPv6 账户，以及注册服务器（及已设置的出站代理）使用私有 IPv4 字面量（<code class="notranslate">10.0.0.0/8</code>、<code class="notranslate">172.16.0.0/12</code>、<code class="notranslate">192.168.0.0/16</code>、<code class="notranslate">100.64.0.0/10</code>、<code class="notranslate">127.0.0.0/8</code>、<code class="notranslate">169.254.0.0/16</code>）的账户，系统会自动绕过<strong>设置 › 网络</strong>中的 STUN 服务器（<a href="settings.html">设置</a>）。使用主机名配置的服务器仍会正常使用 STUN。</li>
 </ul>
 <h2 dir="auto">从 MicroSIP 导入</h2>
-<p dir="auto"><strong>设置 › 账户 › 从 MicroSIP 导入…可读取 <code class="notranslate">MicroSIP.ini</code>（最大 1 MB / 1000 个账户；在 Windows 上通常位于 <code class="notranslate">MicroSIP.exe</code> 旁或 <code class="notranslate">%APPDATA%\MicroSIP</code>）以及同目录的 <code class="notranslate">Contacts.xml</code>（最大 10 MB / 20000 位联系人；可替换或跳过），并在保存前预览重复项与警告。由于无法解密 MicroSIP 中的密码，账户将以停用状态导入并标记为需要密码</strong>（无服务器的条目作为<strong>仅外拨</strong>账户导入且无需密码；同时缺少服务器和域的条目会被跳过）。</p>
+<p dir="auto"><strong>设置 › 账户 › 从 MicroSIP 导入…可读取 <code class="notranslate">MicroSIP.ini</code>（最大 1 MB / 1000 个账户，包含各账户的 <code class="notranslate">dialingPrefix</code>；在 Windows 上通常位于 <code class="notranslate">MicroSIP.exe</code> 旁或 <code class="notranslate">%APPDATA%\MicroSIP</code>）以及同目录的 <code class="notranslate">Contacts.xml</code>（最大 10 MB / 20000 位联系人；可替换或跳过），并在保存前预览重复项与警告（如不支持的 <code class="notranslate">dialPlan</code> 规则）。由于无法解密 MicroSIP 中的密码，账户将以停用状态导入并标记为需要密码</strong>（无服务器的条目作为<strong>仅外拨</strong>账户导入且无需密码；同时缺少服务器和域的条目会被跳过）。</p>
 <p dir="auto">命令行导入（写入默认配置目录前请先退出 MacroSIP；指定自定义 <code class="notranslate">--data-dir</code> 时不会影响正在运行的应用）：</p>
 <div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate">/Applications/MacroSIP.app/Contents/MacOS/MacroSIP --import-microsip <span class="pl-k">&lt;</span>MicroSIP.ini<span class="pl-k">&gt;</span> [--contacts <span class="pl-k">&lt;</span>Contacts.xml<span class="pl-k">&gt;</span>] [--data-dir <span class="pl-k">&lt;</span>dir<span class="pl-k">&gt;</span>] [--dry-run]</pre></div>
 <p dir="auto"><code class="notranslate">--dry-run</code> 仅输出导入报告，不写入文件。退出码：<code class="notranslate">0</code> 表示成功，<code class="notranslate">1</code> 表示出错或 MacroSIP 正在运行，<code class="notranslate">2</code> 表示参数无效。</p>

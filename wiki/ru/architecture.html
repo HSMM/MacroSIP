@@ -18,7 +18,7 @@
 <h1 dir="auto">Устройство</h1>
 <p dir="auto">MacroSIP — единый пакет SwiftPM (<code class="notranslate">Package.swift</code>, <code class="notranslate">swift-tools-version: 6.0</code>, Swift 6, macOS 14+). Код на Swift обращается к PJSIP только через C-таргет <code class="notranslate">CPJSUA</code>, а <code class="notranslate">MacroSIPApp</code> работает исключительно поверх <code class="notranslate">MacroSIPCore</code>.</p>
 <pre class="notranslate"><code class="notranslate">+----------------------------------------------------------------------+
-|  MacroSIPApp  (SwiftUI + AppKit, Sparkle 2.7.3)                      |
+|  MacroSIPApp  (SwiftUI + AppKit, Sparkle 2.11.1)                     |
 |  AppModel · Views (@Local) · Platform (HID, Hotkeys, Menu) · Mocks   |
 +----------------------------------------------------------------------+
 |  MacroSIPCore  (Swift 6, без UI-импортов)                            |
@@ -26,7 +26,7 @@
 +-----------------------------------+----------------------------------+
 |  CPJSUA  (C-прослойка к pjsua)    |  CLDAP  (C-прослойка к libldap)  |
 +-----------------------------------+----------------------------------+
-|  PJSIP 2.17 + OpenSSL 3.5.9 + Opus 1.6.1 |  libldap из macOS SDK     |
+|  PJSIP 2.18 + OpenSSL 3.5.10 + Opus 1.6.1 |  libldap из macOS SDK    |
 |  универсальные статические архивы        |                           |
 +-----------------------------------+----------------------------------+
    macrosip-cli -&gt; MacroSIPCore      pjsip-smoke -&gt; CPJSUA
@@ -60,7 +60,7 @@
 <tr>
 <td><code class="notranslate">MacroSIPApp</code></td>
 <td><code class="notranslate">Sources/MacroSIPApp</code></td>
-<td>Приложение: <code class="notranslate">AppModel</code>, <code class="notranslate">Views/</code> (с обёрткой <code class="notranslate">@Local</code> вместо <code class="notranslate">@State</code>), <code class="notranslate">Platform/</code>, <code class="notranslate">MockEngine</code>/<code class="notranslate">MockDirectory</code> и <code class="notranslate">{en,ru}.lproj</code>. Зависит от бинарного XCFramework <code class="notranslate">Sparkle 2.7.3</code>.</td>
+<td>Приложение: <code class="notranslate">AppModel</code>, <code class="notranslate">Views/</code> (с обёрткой <code class="notranslate">@Local</code> вместо <code class="notranslate">@State</code>), <code class="notranslate">Platform/</code>, <code class="notranslate">MockEngine</code>/<code class="notranslate">MockDirectory</code> и <code class="notranslate">{en,ru}.lproj</code>. Зависит от бинарного XCFramework <code class="notranslate">Sparkle 2.11.1</code>.</td>
 </tr>
 <tr>
 <td><code class="notranslate">macrosip-cli</code></td>

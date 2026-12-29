@@ -40,7 +40,7 @@ JOBS=4 KEEP_BUILD=1 scripts/build-pjsip.sh</pre></div>
 <tbody>
 <tr>
 <td>OpenSSL</td>
-<td>3.5.9 (LTS)</td>
+<td>3.5.10 (LTS)</td>
 <td>静态 <code class="notranslate">libssl.a</code> 和 <code class="notranslate">libcrypto.a</code>（<code class="notranslate">no-shared no-module no-tests</code>，仅执行 <code class="notranslate">build_libs</code> 与 <code class="notranslate">install_dev</code>）。</td>
 </tr>
 <tr>
@@ -50,7 +50,7 @@ JOBS=4 KEEP_BUILD=1 scripts/build-pjsip.sh</pre></div>
 </tr>
 <tr>
 <td>pjproject</td>
-<td>2.17</td>
+<td>2.18</td>
 <td>应用 <code class="notranslate">scripts/pjsip-patches/0001-ipv6-ice-bind-any.patch</code>（将 IPv6 ICE 绑定地址 <code class="notranslate">"0"</code> 改为 <code class="notranslate">"::"</code>）和 <code class="notranslate">third_party/pjsip/config_site.h</code>：<code class="notranslate">PJ_HAS_IPV6=1</code>、<code class="notranslate">PJSUA_MAX_CALLS=8</code>、<code class="notranslate">PJSUA_MAX_ACC=8</code>、OpenSSL TLS（<code class="notranslate">--disable-darwin-ssl</code>）、SRTP（SDES）、WebRTC AEC、纯音频（<code class="notranslate">--disable-video</code>），以及 G.711、G.722、G.722.1、GSM、iLBC、Speex 和 Opus 编解码器。</td>
 </tr>
 </tbody>
@@ -60,7 +60,7 @@ JOBS=4 KEEP_BUILD=1 scripts/build-pjsip.sh</pre></div>
 <div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate">swift build                                        <span class="pl-c"><span class="pl-c">#</span> debug，原生架构</span>
 swift build --arch arm64 --arch x86_64 -c release  <span class="pl-c"><span class="pl-c">#</span> 通用 release 构建</span>
 .build/debug/pjsip-smoke                           <span class="pl-c"><span class="pl-c">#</span> 打印 PJSIP 版本、编解码器与音频设备</span></pre></div>
-<p dir="auto"><code class="notranslate">Package.swift</code> 链接 <code class="notranslate">pjsipLibraries</code> 中的 18 个 PJSIP 归档（与 <code class="notranslate">third_party/pjsip/LINKFLAGS</code> 同步）、<code class="notranslate">libopus.a</code>、<code class="notranslate">libssl.a</code>、<code class="notranslate">libcrypto.a</code> 以及 <code class="notranslate">-lc++</code>（供 <code class="notranslate">libwebrtc</code> 使用），通过 <code class="notranslate">-Xcc -I</code> 传入头文件路径，并为 <code class="notranslate">Sparkle 2.7.3</code> 设置 <code class="notranslate">rpath</code> <code class="notranslate">@executable_path/../Frameworks</code>。通用构建将产物输出到 <code class="notranslate">.build/out/Products/&lt;Config&gt;</code>（可用 <code class="notranslate">--show-bin-path</code> 查询精确路径）。SwiftPM 不会追踪预编译 <code class="notranslate">.a</code> 归档的变化，重新构建 PJSIP 后请执行 <code class="notranslate">rm -rf .build</code>。</p>
+<p dir="auto"><code class="notranslate">Package.swift</code> 链接 <code class="notranslate">pjsipLibraries</code> 中的 18 个 PJSIP 归档（与 <code class="notranslate">third_party/pjsip/LINKFLAGS</code> 同步）、<code class="notranslate">libopus.a</code>、<code class="notranslate">libssl.a</code>、<code class="notranslate">libcrypto.a</code> 以及 <code class="notranslate">-lc++</code>（供 <code class="notranslate">libwebrtc</code> 使用），通过 <code class="notranslate">-Xcc -I</code> 传入头文件路径，并为 <code class="notranslate">Sparkle 2.11.1</code> 设置 <code class="notranslate">rpath</code> <code class="notranslate">@executable_path/../Frameworks</code>。通用构建将产物输出到 <code class="notranslate">.build/out/Products/&lt;Config&gt;</code>（可用 <code class="notranslate">--show-bin-path</code> 查询精确路径）。SwiftPM 不会追踪预编译 <code class="notranslate">.a</code> 归档的变化，重新构建 PJSIP 后请执行 <code class="notranslate">rm -rf .build</code>。</p>
 <h2 dir="auto">第 3 步：打包 <code class="notranslate">MacroSIP.app</code> 与 DMG</h2>
 <div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate">scripts/make-app.sh                <span class="pl-c"><span class="pl-c">#</span> release：通用 dist/MacroSIP.app</span>
 scripts/make-app.sh debug          <span class="pl-c"><span class="pl-c">#</span> debug：原生架构，支持 --mock-engine 与 --demo-state</span>

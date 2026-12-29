@@ -78,6 +78,11 @@
 <td>вкл.</td>
 </tr>
 <tr>
+<td><strong>Префикс набора</strong></td>
+<td>Префикс перед исходящими номерами (&gt; 3 цифр, кроме кодов <code class="notranslate">*</code>/<code class="notranslate">#</code>, голосовой почты, перехвата и BLF).</td>
+<td>пусто</td>
+</tr>
+<tr>
 <td><strong>Номер голосовой почты</strong></td>
 <td>Номер или URI (<code class="notranslate">*97</code>) для вызова из строки меню и строки состояния.</td>
 <td>пусто</td>
@@ -111,7 +116,7 @@
 <li><strong>Обход STUN.</strong> STUN из <strong>Настроек › Сеть</strong> (<a href="settings.html">Настройки</a>) автоматически отключается для всех аккаунтов IPv6 и для частных серверов IPv4 — когда сервер регистрации (и исходящий прокси, если задан) указан IP-литералом из <code class="notranslate">10.0.0.0/8</code>, <code class="notranslate">172.16.0.0/12</code>, <code class="notranslate">192.168.0.0/16</code>, <code class="notranslate">100.64.0.0/10</code>, <code class="notranslate">127.0.0.0/8</code> или <code class="notranslate">169.254.0.0/16</code>. Если сервер задан доменным именем, STUN сохраняется.</li>
 </ul>
 <h2 dir="auto">Импорт из MicroSIP</h2>
-<p dir="auto"><strong>Настройки › Аккаунты › Импорт из MicroSIP…</strong> читает <code class="notranslate">MicroSIP.ini</code> (до 1 МБ / 1000 аккаунтов; в Windows — рядом с <code class="notranslate">MicroSIP.exe</code> или в <code class="notranslate">%APPDATA%\MicroSIP</code>) и соседний <code class="notranslate">Contacts.xml</code> (до 10 МБ / 20 000 контактов; файл можно заменить или пропустить) с предпросмотром дубликатов и предупреждений до записи. Пароли отбрасываются: аккаунты добавляются выключенными со статусом <strong>Нужен пароль</strong> (записи без сервера становятся «Только исходящие» без пароля; без сервера и домена — пропускаются).</p>
+<p dir="auto"><strong>Настройки › Аккаунты › Импорт из MicroSIP…</strong> читает <code class="notranslate">MicroSIP.ini</code> (до 1 МБ / 1000 аккаунтов, включая <code class="notranslate">dialingPrefix</code>; в Windows — рядом с <code class="notranslate">MicroSIP.exe</code> или в <code class="notranslate">%APPDATA%\MicroSIP</code>) и соседний <code class="notranslate">Contacts.xml</code> (до 10 МБ / 20 000 контактов; файл можно заменить или пропустить) с предпросмотром дубликатов и предупреждений (например, о неимпортируемом <code class="notranslate">dialPlan</code>) до записи. Пароли отбрасываются: аккаунты добавляются выключенными со статусом <strong>Нужен пароль</strong> (записи без сервера становятся «Только исходящие» без пароля; без сервера и домена — пропускаются).</p>
 <p dir="auto">Импорт из терминала (для стандартного профиля сначала закройте MacroSIP; свой <code class="notranslate">--data-dir</code> настройки приложения не затрагивает):</p>
 <div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate">/Applications/MacroSIP.app/Contents/MacOS/MacroSIP --import-microsip <span class="pl-k">&lt;</span>MicroSIP.ini<span class="pl-k">&gt;</span> [--contacts <span class="pl-k">&lt;</span>Contacts.xml<span class="pl-k">&gt;</span>] [--data-dir <span class="pl-k">&lt;</span>dir<span class="pl-k">&gt;</span>] [--dry-run]</pre></div>
 <p dir="auto"><code class="notranslate">--dry-run</code> печатает отчёт без записи. Коды выхода: <code class="notranslate">0</code> — успех, <code class="notranslate">1</code> — ошибка или приложение запущено, <code class="notranslate">2</code> — неверные аргументы.</p>

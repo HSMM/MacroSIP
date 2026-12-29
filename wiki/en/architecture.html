@@ -18,7 +18,7 @@
 <h1 dir="auto">Architecture</h1>
 <p dir="auto">MacroSIP is a single SwiftPM package (<code class="notranslate">Package.swift</code>, <code class="notranslate">swift-tools-version: 6.0</code>, Swift 6, macOS 14+). Swift targets access PJSIP exclusively through the <code class="notranslate">CPJSUA</code> C target, and <code class="notranslate">MacroSIPApp</code> builds strictly on top of <code class="notranslate">MacroSIPCore</code>.</p>
 <pre class="notranslate"><code class="notranslate">+----------------------------------------------------------------------+
-|  MacroSIPApp  (SwiftUI + AppKit, Sparkle 2.7.3)                      |
+|  MacroSIPApp  (SwiftUI + AppKit, Sparkle 2.11.1)                     |
 |  AppModel · Views (@Local) · Platform (HID, Hotkeys, Menu) · Mocks   |
 +----------------------------------------------------------------------+
 |  MacroSIPCore  (Swift 6, UI-independent)                             |
@@ -26,7 +26,7 @@
 +-----------------------------------+----------------------------------+
 |  CPJSUA  (C shim to pjsua)        |  CLDAP  (C shim to libldap)      |
 +-----------------------------------+----------------------------------+
-|  PJSIP 2.17 + OpenSSL 3.5.9 + Opus 1.6.1 |  libldap from macOS SDK   |
+|  PJSIP 2.18 + OpenSSL 3.5.10 + Opus 1.6.1 |  libldap from macOS SDK  |
 |  universal static archives               |                           |
 +-----------------------------------+----------------------------------+
    macrosip-cli -&gt; MacroSIPCore      pjsip-smoke -&gt; CPJSUA
@@ -60,7 +60,7 @@
 <tr>
 <td><code class="notranslate">MacroSIPApp</code></td>
 <td><code class="notranslate">Sources/MacroSIPApp</code></td>
-<td>Application target: <code class="notranslate">AppModel</code>, <code class="notranslate">Views/</code> (using <code class="notranslate">@Local</code> in place of <code class="notranslate">@State</code>), <code class="notranslate">Platform/</code>, <code class="notranslate">MockEngine</code>/<code class="notranslate">MockDirectory</code>, and <code class="notranslate">{en,ru}.lproj</code>. Links the binary <code class="notranslate">Sparkle 2.7.3</code> XCFramework.</td>
+<td>Application target: <code class="notranslate">AppModel</code>, <code class="notranslate">Views/</code> (using <code class="notranslate">@Local</code> in place of <code class="notranslate">@State</code>), <code class="notranslate">Platform/</code>, <code class="notranslate">MockEngine</code>/<code class="notranslate">MockDirectory</code>, and <code class="notranslate">{en,ru}.lproj</code>. Links the binary <code class="notranslate">Sparkle 2.11.1</code> XCFramework.</td>
 </tr>
 <tr>
 <td><code class="notranslate">macrosip-cli</code></td>

@@ -40,7 +40,7 @@ JOBS=4 KEEP_BUILD=1 scripts/build-pjsip.sh</pre></div>
 <tbody>
 <tr>
 <td>OpenSSL</td>
-<td>3.5.9 (LTS)</td>
+<td>3.5.10 (LTS)</td>
 <td>Статические <code class="notranslate">libssl.a</code> и <code class="notranslate">libcrypto.a</code> (<code class="notranslate">no-shared no-module no-tests</code>, цели <code class="notranslate">build_libs</code> и <code class="notranslate">install_dev</code>).</td>
 </tr>
 <tr>
@@ -50,7 +50,7 @@ JOBS=4 KEEP_BUILD=1 scripts/build-pjsip.sh</pre></div>
 </tr>
 <tr>
 <td>pjproject</td>
-<td>2.17</td>
+<td>2.18</td>
 <td>Патч <code class="notranslate">scripts/pjsip-patches/0001-ipv6-ice-bind-any.patch</code> (заменяет адрес привязки IPv6 ICE с <code class="notranslate">"0"</code> на <code class="notranslate">"::"</code>) и <code class="notranslate">third_party/pjsip/config_site.h</code>: <code class="notranslate">PJ_HAS_IPV6=1</code>, <code class="notranslate">PJSUA_MAX_CALLS=8</code>, <code class="notranslate">PJSUA_MAX_ACC=8</code>, TLS на OpenSSL (<code class="notranslate">--disable-darwin-ssl</code>), SRTP (SDES, без DTLS), WebRTC AEC, видео отключено, кодеки G.711, G.722, G.722.1, GSM, iLBC, Speex и Opus.</td>
 </tr>
 </tbody>
@@ -60,7 +60,7 @@ JOBS=4 KEEP_BUILD=1 scripts/build-pjsip.sh</pre></div>
 <div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate">swift build                                        <span class="pl-c"><span class="pl-c">#</span> debug, нативная архитектура</span>
 swift build --arch arm64 --arch x86_64 -c release  <span class="pl-c"><span class="pl-c">#</span> универсальная release-сборка</span>
 .build/debug/pjsip-smoke                           <span class="pl-c"><span class="pl-c">#</span> выводит версию PJSIP, кодеки и аудиоустройства</span></pre></div>
-<p dir="auto"><code class="notranslate">Package.swift</code> подключает 18 архивов PJSIP из <code class="notranslate">pjsipLibraries</code> (список синхронизирован с <code class="notranslate">third_party/pjsip/LINKFLAGS</code>), <code class="notranslate">libopus.a</code>, <code class="notranslate">libssl.a</code>, <code class="notranslate">libcrypto.a</code> и <code class="notranslate">-lc++</code> (для <code class="notranslate">libwebrtc</code>), передаёт пути к заголовкам через <code class="notranslate">-Xcc -I</code> и задаёт <code class="notranslate">rpath</code> <code class="notranslate">@executable_path/../Frameworks</code> для <code class="notranslate">Sparkle 2.7.3</code>. Универсальная сборка помещает бинарники в <code class="notranslate">.build/out/Products/&lt;Config&gt;</code> (точный путь возвращает <code class="notranslate">--show-bin-path</code>). SwiftPM не отслеживает изменения готовых <code class="notranslate">.a</code>-архивов, поэтому после пересборки PJSIP очищайте <code class="notranslate">.build</code> (<code class="notranslate">rm -rf .build</code>).</p>
+<p dir="auto"><code class="notranslate">Package.swift</code> подключает 18 архивов PJSIP из <code class="notranslate">pjsipLibraries</code> (список синхронизирован с <code class="notranslate">third_party/pjsip/LINKFLAGS</code>), <code class="notranslate">libopus.a</code>, <code class="notranslate">libssl.a</code>, <code class="notranslate">libcrypto.a</code> и <code class="notranslate">-lc++</code> (для <code class="notranslate">libwebrtc</code>), передаёт пути к заголовкам через <code class="notranslate">-Xcc -I</code> и задаёт <code class="notranslate">rpath</code> <code class="notranslate">@executable_path/../Frameworks</code> для <code class="notranslate">Sparkle 2.11.1</code>. Универсальная сборка помещает бинарники в <code class="notranslate">.build/out/Products/&lt;Config&gt;</code> (точный путь возвращает <code class="notranslate">--show-bin-path</code>). SwiftPM не отслеживает изменения готовых <code class="notranslate">.a</code>-архивов, поэтому после пересборки PJSIP очищайте <code class="notranslate">.build</code> (<code class="notranslate">rm -rf .build</code>).</p>
 <h2 dir="auto">Шаг 3. Упаковка <code class="notranslate">MacroSIP.app</code> и DMG</h2>
 <div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate">scripts/make-app.sh                <span class="pl-c"><span class="pl-c">#</span> release: универсальный dist/MacroSIP.app</span>
 scripts/make-app.sh debug          <span class="pl-c"><span class="pl-c">#</span> debug: нативная сборка с флагами --mock-engine и --demo-state</span>
