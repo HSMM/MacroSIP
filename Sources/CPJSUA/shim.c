@@ -1737,11 +1737,16 @@ void cpjsua_acc_prepare_ip_change(pjsua_acc_id acc_id, int register_it)
             acc->regc = NULL;
         }
     }
-    /* handle_ip_change_on_acc() (pjsua_core.c): an account without a registration
-     * session is re-registered when its last REGISTER status was 200 or a temporary
-     * failure (408, 500, 502, 503, 504, 480), and skipped otherwise. */
-    if (acc->valid && acc->regc == NULL)
-        acc->reg_last_code = register_it ? PJSIP_SC_OK : 0;
+    /* handle_ip_change_on_acc() (pjsua_core.c) and pjsua_acc_update_contact_on_ip_change()
+     * (pjsua_acc.c): an account without a registration session is re-registered when its
+     * last REGISTER status was 200 or a temporary failure (408, 500, 502, 503, 504, 480)
+     * and app_unreg is false, and skipped otherwise. Sleep un-REGISTERs through
+     * pjsua_acc_set_registration(..., PJ_FALSE), which sets app_unreg = PJ_TRUE. */
+    if (acc->valid) {
+        acc->app_unreg = register_it ? PJ_FALSE : PJ_TRUE;
+        if (acc->regc == NULL)
+            acc->reg_last_code = register_it ? PJSIP_SC_OK : 0;
+    }
     PJSUA_UNLOCK();
 }
 

@@ -479,11 +479,12 @@ unsigned cpjsua_ip_change_reinvite_flags(void);
 pj_status_t cpjsua_handle_ip_change(int restart_listener, unsigned restart_delay_ms,
                                     int shutdown_transport);
 
-/** Before pjsua_handle_ip_change: decides whether pjsua re-REGISTERs an account that has
- *  no registration session right now (pjsua decides by the last REGISTER status code).
- *  register_it != 0: it is re-registered (last code set to 200); 0: it is left alone
- *  (last code cleared, pjsua treats it as a permanent failure and skips it, including its
- *  calls). Accounts with a registration session are always re-registered by pjsua. */
+/** Before pjsua_handle_ip_change: decides whether pjsua re-REGISTERs an account (pjsua
+ *  checks app_unreg and, when no registration session exists right now, the last REGISTER
+ *  status code). register_it != 0: app_unreg is cleared and a missing session's last code is
+ *  set to 200 so pjsua re-registers it (including after handleSleep's un-REGISTER); 0:
+ *  app_unreg is set and a missing session's last code is cleared so pjsua leaves registration
+ *  alone. */
 void cpjsua_acc_prepare_ip_change(pjsua_acc_id acc_id, int register_it);
 
 /* ------------------------------------------------- moving an account between IP families --- */
