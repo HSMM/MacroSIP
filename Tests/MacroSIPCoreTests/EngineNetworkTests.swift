@@ -377,19 +377,21 @@ final class NetworkStub: Sendable {
             stats.withLock { $0.infos.append(body) }
             reply("200 OK")
         case "REFER":
-            stats.withLock { $0.refers.append(referTo) }
+            stats.withLock { [referTo] in $0.refers.append(referTo) }
             reply("202 Accepted", extra: ["Contact: <sip:stub@127.0.0.1:\(port)>"])
             let frags = referSipfrags
             let toHeaderValue = toLine.firstIndex(of: ":").map {
                 toLine[toLine.index(after: $0)...].trimmingCharacters(in: .whitespaces)
             } ?? "<sip:stub@127.0.0.1:\(port)>"
             let peerPort = UInt16(bigEndian: from.sin_port)
-            var remoteURI = "sip:1001@127.0.0.1:\(peerPort)"
-            if let firstContact = contacts.first,
-               let lt = firstContact.firstIndex(of: "<"),
-               let gt = firstContact.firstIndex(of: ">") {
-                remoteURI = String(firstContact[firstContact.index(after: lt)..<gt])
-            }
+            let remoteURI: String = {
+                if let firstContact = contacts.first,
+                   let lt = firstContact.firstIndex(of: "<"),
+                   let gt = firstContact.firstIndex(of: ">") {
+                    return String(firstContact[firstContact.index(after: lt)..<gt])
+                }
+                return "sip:1001@127.0.0.1:\(peerPort)"
+            }()
             let fromVal = fromLine
             let callIDVal = callIDValue
             let dest = from
