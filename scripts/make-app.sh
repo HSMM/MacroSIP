@@ -95,6 +95,8 @@ done
 if [ -f "$ROOT/packaging/AppIcon.icns" ]; then
   cp "$ROOT/packaging/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
 fi
+[ -f "$ROOT/THIRD_PARTY_NOTICES.txt" ] || { echo "error: THIRD_PARTY_NOTICES.txt missing" >&2; exit 1; }
+cp "$ROOT/THIRD_PARTY_NOTICES.txt" "$APP/Contents/Resources/THIRD_PARTY_NOTICES.txt"
 
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>

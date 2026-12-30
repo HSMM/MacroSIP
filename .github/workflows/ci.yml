@@ -34,6 +34,12 @@ jobs:
           sw_vers
           swift --version
 
+      - name: Check localization strings and supply-chain metadata
+        run: |
+          set -euo pipefail
+          "$GITHUB_WORKSPACE/scripts/check-strings.sh"
+          python3 "$GITHUB_WORKSPACE/scripts/make-supply-chain.py" --check
+
       # OpenSSL, Opus and PJSIP for arm64 and x86_64 plus the universal archives. The script
       # skips every component whose stamp matches, so a cache hit makes it a no-op.
       - name: Cache PJSIP and dependencies (arm64 + x86_64)
@@ -75,6 +81,7 @@ jobs:
           set -euo pipefail
           "$GITHUB_WORKSPACE/scripts/make-app.sh" release
           lipo -info "$GITHUB_WORKSPACE/dist/MacroSIP.app/Contents/MacOS/MacroSIP"
+          test -f "$GITHUB_WORKSPACE/dist/MacroSIP.app/Contents/Resources/THIRD_PARTY_NOTICES.txt"
           defaults read "$GITHUB_WORKSPACE/dist/MacroSIP.app/Contents/Info" CFBundleShortVersionString
           ditto -c -k --keepParent "$GITHUB_WORKSPACE/dist/MacroSIP.app" "$RUNNER_TEMP/MacroSIP-app.zip"
 
@@ -129,6 +136,12 @@ jobs:
           uname -m
           sw_vers
           swift --version
+
+      - name: Check localization strings and supply-chain metadata
+        run: |
+          set -euo pipefail
+          "$GITHUB_WORKSPACE/scripts/check-strings.sh"
+          python3 "$GITHUB_WORKSPACE/scripts/make-supply-chain.py" --check
 
       - name: Download the universal PJSIP build
         uses: actions/download-artifact@v8

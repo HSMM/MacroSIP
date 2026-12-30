@@ -50,6 +50,12 @@ jobs:
             exit 1
           fi
 
+      - name: Check localization strings and supply-chain metadata
+        run: |
+          set -euo pipefail
+          "$GITHUB_WORKSPACE/scripts/check-strings.sh"
+          python3 "$GITHUB_WORKSPACE/scripts/make-supply-chain.py" --check
+
       # Same cache as ci.yml: OpenSSL, Opus and PJSIP for arm64 and x86_64 plus the universal
       # archives; build-pjsip.sh skips every component whose stamp matches.
       - name: Cache PJSIP and dependencies (arm64 + x86_64)
@@ -151,6 +157,22 @@ jobs:
           fi
           NOTES_HTML="$RUNNER_TEMP/notes.html" \
             "$GITHUB_WORKSPACE/scripts/publish-appcast.sh" "$TAG" "$GITHUB_WORKSPACE/dist/MacroSIP-$TAG.dmg"
+
+      - name: Generate and upload supply-chain artifacts (SBOM, notices, SHA256SUMS)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          python3 "$GITHUB_WORKSPACE/scripts/make-supply-chain.py" --release "$TAG" "$GITHUB_WORKSPACE/dist" \
+            "$GITHUB_WORKSPACE/dist/MacroSIP-$TAG.dmg" \
+            "$GITHUB_WORKSPACE/dist/appcast.xml"
+          (cd "$GITHUB_WORKSPACE/dist" && shasum -a 256 -c SHA256SUMS)
+          gh release upload "$TAG" \
+            "$GITHUB_WORKSPACE/dist/MacroSIP-$TAG.cdx.json" \
+            "$GITHUB_WORKSPACE/dist/THIRD_PARTY_NOTICES.txt" \
+            "$GITHUB_WORKSPACE/dist/SHA256SUMS" \
+            --clobber
 
   homebrew:
     name: Update the Homebrew cask

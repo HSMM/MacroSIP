@@ -1,0 +1,318 @@
+MacroSIP — Third-Party Software Notices and Licenses
+====================================================
+
+MacroSIP is licensed under the GNU General Public License version 2 or (at your
+option) any later version (GPL-2.0-or-later); see LICENSE in the MacroSIP
+repository (https://github.com/HSMM/MacroSIP).
+
+This file lists the third-party open-source components statically linked or
+bundled in MacroSIP.app, together with their copyright notices and license
+terms. Generated from scripts/build-pjsip.sh and Package.resolved by
+scripts/make-supply-chain.py.
+
+Summary of Bundled Components
+-----------------------------
+1. PJSIP (pjproject) 2.18 — GPL-2.0-or-later
+   Source: https://github.com/pjsip/pjproject/archive/refs/tags/2.18.tar.gz
+   SHA-256: 3b5e875d6023e608b3230901cc50b08582d8483a647d0c11578ac29f39101634
+   Local patches: 0001-ipv6-ice-bind-any.patch
+   Bundled PJSIP third_party libraries statically linked into MacroSIP:
+   - libsrtp 2.5.0 (BSD-3-Clause, Cisco Systems, Inc.)
+   - WebRTC Audio Processing / AEC (BSD-3-Clause, The WebRTC project authors)
+   - Speex codec (BSD-3-Clause, Xiph.org Foundation)
+   - GSM 06.10 codec 1.0.12 (TU Berlin permissive notice)
+   - iLBC codec (RFC 3951 / The Internet Society / Global IP Sound)
+   - ITU-T G.722.1 (Siren7 / Siren14) Release 2.1 (Polycom, Inc.)
+   - libresample 1.7 (LGPL-2.1-or-later, Free Software Foundation / CCRMA)
+2. OpenSSL 3.5.10 — Apache-2.0
+   Source: https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz
+   SHA-256: 809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03
+3. Opus 1.6.1 — BSD-3-Clause
+   Source: https://downloads.xiph.org/releases/opus/opus-1.6.1.tar.gz
+   SHA-256: 6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1
+4. Sparkle 2.11.1 — MIT (with bspatch BSD-2-Clause, sais-lite MIT, ed25519 Zlib)
+   Source: https://github.com/sparkle-project/Sparkle
+   Revision: 7653e0fd5fedeac1951de8059ca891396f8b808c
+
+Note: MacroSIP also dynamically links against macOS system frameworks and
+/usr/lib/libldap.dylib provided by Apple as part of macOS (>= 14.0).
+
+================================================================================
+1. PJSIP (pjproject) 2.18
+================================================================================
+
+Copyright (C) 2008-2026 Teluu Inc. (http://www.teluu.com)
+Copyright (C) 2003-2008 Benny Prijono <benny@prijono.org>
+
+PJSIP is free software; you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation; either version 2 of the License, or (at your option) any later
+version.
+
+PJSIP is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR
+A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+--------------------------------------------------------------------------------
+1a. libSRTP 2.5.0 (pjproject/third_party/srtp) — BSD-3-Clause
+--------------------------------------------------------------------------------
+
+Copyright (c) 2001-2017 Cisco Systems, Inc.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+  Redistributions of source code must retain the above copyright
+  notice, this list of conditions and the following disclaimer.
+
+  Redistributions in binary form must reproduce the above
+  copyright notice, this list of conditions and the following
+  disclaimer in the documentation and/or other materials provided
+  with the distribution.
+
+  Neither the name of the Cisco Systems, Inc. nor the names of its
+  contributors may be used to endorse or promote products derived
+  from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+COPYRIGHT HOLDERS OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+OF THE POSSIBILITY OF SUCH DAMAGE.
+
+--------------------------------------------------------------------------------
+1b. WebRTC Audio Processing / AEC (pjproject/third_party/webrtc) — BSD-3-Clause
+--------------------------------------------------------------------------------
+
+Copyright (c) 2011, The WebRTC project authors. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+  * Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+
+  * Redistributions in binary form must reproduce the above copyright
+    notice, this list of conditions and the following disclaimer in
+    the documentation and/or other materials provided with the
+    distribution.
+
+  * Neither the name of Google nor the names of its contributors may
+    be used to endorse or promote products derived from this software
+    without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+--------------------------------------------------------------------------------
+1c. Speex Codec (pjproject/third_party/speex) — BSD-3-Clause
+--------------------------------------------------------------------------------
+
+Copyright 2002-2008 Xiph.org Foundation
+Copyright 2002-2008 Jean-Marc Valin
+Copyright 2005-2007 Analog Devices Inc.
+Copyright 2005-2008 Commonwealth Scientific and Industrial Research Organisation (CSIRO)
+Copyright 1993, 2002, 2006 David Rowe
+Copyright 2003 EpicGames
+Copyright 1992-1994 Jutta Degener, Carsten Bormann
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+- Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+
+- Redistributions in binary form must reproduce the above copyright
+notice, this list of conditions and the following disclaimer in the
+documentation and/or other materials provided with the distribution.
+
+- Neither the name of the Xiph.org Foundation nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+``AS IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE FOUNDATION OR
+CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+--------------------------------------------------------------------------------
+1d. GSM 06.10 1.0.12 (pjproject/third_party/gsm)
+--------------------------------------------------------------------------------
+
+Copyright 1992, 1993, 1994 by Jutta Degener and Carsten Bormann,
+Technische Universitaet Berlin
+
+Permission to use, copy, modify, and distribute this software for any purpose
+with or without fee is hereby granted, provided that this notice is not removed
+and that neither the authors nor the Technische Universitaet Berlin are deemed
+to have made any representations as to the suitability of this software for any
+purpose nor are held responsible for any defects of this software. THERE IS
+ABSOLUTELY NO WARRANTY FOR THIS SOFTWARE.
+
+--------------------------------------------------------------------------------
+1e. iLBC Speech Coder (pjproject/third_party/ilbc)
+--------------------------------------------------------------------------------
+
+iLBC Speech Coder ANSI-C Source Code (RFC 3951).
+Copyright (C) The Internet Society (2004). All Rights Reserved.
+
+--------------------------------------------------------------------------------
+1f. ITU-T G.722.1 / Annex C Release 2.1 (pjproject/third_party/g7221)
+--------------------------------------------------------------------------------
+
+ITU-T G.722.1 (2005-05) - Fixed point implementation for main body and Annex C
+Software Release 2.1 (2008-06).
+Copyright (c) 2004 Polycom, Inc. All rights reserved.
+
+--------------------------------------------------------------------------------
+1g. libresample 1.7 (pjproject/third_party/resample) — LGPL-2.1-or-later
+--------------------------------------------------------------------------------
+
+Sampling-rate conversion and FIR digital filter design library (CCRMA,
+Stanford University; SNDLIB portions Copyright 2000 Bill Schottstaedt).
+Distributed under the GNU Lesser General Public License, Version 2.1
+(February 1999) or later; full text at https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt.
+
+================================================================================
+2. OpenSSL 3.5.10 — Apache License 2.0
+================================================================================
+
+Copyright (c) 1998-2026 The OpenSSL Project Authors. All rights reserved.
+Copyright (c) 1995-1998 Eric A. Young, Tim J. Hudson. All rights reserved.
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+OpenSSL except in compliance with the License. You may obtain a copy of the
+License at:
+
+    https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed
+under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
+CONDITIONS OF ANY KIND, either express or implied. See the License for the
+specific language governing permissions and limitations under the License.
+
+(Note: MacroSIP is licensed under GPL-2.0-or-later, allowing redistribution of
+the combined work with Apache-2.0 components under the terms of GPLv3 as
+permitted by the "or any later version" clause of MacroSIP and PJSIP.)
+
+================================================================================
+3. Opus 1.6.1 — BSD-3-Clause
+================================================================================
+
+Copyright 2001-2023 Xiph.Org, Skype Limited, Octasic,
+                    Jean-Marc Valin, Timothy B. Terriberry,
+                    CSIRO, Gregory Maxwell, Mark Borgerding,
+                    Erik de Castro Lopo, Mozilla, Amazon
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+- Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+
+- Redistributions in binary form must reproduce the above copyright
+notice, this list of conditions and the following disclaimer in the
+documentation and/or other materials provided with the distribution.
+
+- Neither the name of Internet Society, IETF or IETF Trust, nor the
+names of specific contributors, may be used to endorse or promote
+products derived from this software without specific prior written
+permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+``AS IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER
+OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+Opus is subject to the royalty-free patent licenses specified at:
+- Xiph.Org Foundation: https://datatracker.ietf.org/ipr/1524/
+- Microsoft Corporation: https://datatracker.ietf.org/ipr/1914/
+- Broadcom Corporation: https://datatracker.ietf.org/ipr/1526/
+
+================================================================================
+4. Sparkle 2.11.1 — MIT License (and embedded external licenses)
+================================================================================
+
+Copyright (c) 2006-2013 Andy Matuschak.
+Copyright (c) 2009-2013 Elgato Systems GmbH.
+Copyright (c) 2011-2014 Kornel Lesinski.
+Copyright (c) 2015-2017 Mayur Pawashe.
+Copyright (c) 2014 C.W. Betts.
+Copyright (c) 2014 Petroules Corporation.
+Copyright (c) 2014 Big Nerd Ranch.
+All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Sparkle External Licenses:
+--------------------------
+
+1) bspatch.c and bsdiff.c, from bsdiff 4.3 <http://www.daemonology.net/bsdiff/>:
+Copyright 2003-2005 Colin Percival. All rights reserved.
+Redistribution and use in source and binary forms, with or without modification,
+are permitted providing that the copyright notice, this list of conditions and
+the following disclaimer are retained in source and binary redistributions.
+THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR IMPLIED
+WARRANTIES ARE DISCLAIMED.
+
+2) sais.c and sais.h, from sais-lite (2010/08/07):
+Copyright (c) 2008-2010 Yuta Mori. All Rights Reserved.
+Licensed under the MIT License.
+
+3) Portable C implementation of Ed25519 <https://github.com/orlp/ed25519>:
+Copyright (c) 2015 Orson Peters <orsonpeters@gmail.com>.
+Licensed under the zlib/libpng-style permissive license.
+
+4) SUSignatureVerifier.m:
+Copyright (c) 2011 Mark Hamlin. All rights reserved.
+Licensed under the BSD 2-Clause License.
