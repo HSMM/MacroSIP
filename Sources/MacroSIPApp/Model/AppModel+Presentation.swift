@@ -7,17 +7,18 @@ extension AppModel {
     // MARK: - Windows
 
     var mainWindowIsFrontmost: Bool {
-        guard let w = mainWindow else { return false }
-        return NSApp.isActive && !NSApp.isHidden && w.isVisible && !w.isMiniaturized && w.occlusionState.contains(.visible)
+        guard !isHeadlessTest, let app = NSApp, let w = mainWindow else { return false }
+        return app.isActive && !app.isHidden && w.isVisible && !w.isMiniaturized && w.occlusionState.contains(.visible)
     }
 
     func showMainWindow() {
-        if NSApp.activationPolicy() != .regular && settings.general.showDockIcon { applyActivationPolicy() }
-        NSApp.activate(ignoringOtherApps: true)
+        guard !isHeadlessTest, let app = NSApp else { return }
+        if app.activationPolicy() != .regular && settings.general.showDockIcon { applyActivationPolicy() }
+        app.activate(ignoringOtherApps: true)
         if let w = mainWindow {
             if w.isMiniaturized { w.deminiaturize(nil) }
             w.makeKeyAndOrderFront(nil)
-        } else if let w = NSApp.windows.first(where: { $0.title == L.mainTitle }) {
+        } else if let w = app.windows.first(where: { $0.title == L.mainTitle }) {
             w.makeKeyAndOrderFront(nil)
         }
     }
@@ -27,8 +28,9 @@ extension AppModel {
     /// window is not the key window of the active app, keys that act on calls (keypad digits, Return in the
     /// call log, Return to answer) are ignored until the user clicks into the window.
     func bringMainWindowForward() {
-        guard let w = mainWindow ?? NSApp.windows.first(where: { $0.title == L.mainTitle }) else { return }
-        let alreadyKey = NSApp.isActive && w.isKeyWindow
+        guard !isHeadlessTest, let app = NSApp else { return }
+        guard let w = mainWindow ?? app.windows.first(where: { $0.title == L.mainTitle }) else { return }
+        let alreadyKey = app.isActive && w.isKeyWindow
         if w.isMiniaturized { w.deminiaturize(nil) }
         w.orderFrontRegardless()
         guard !alreadyKey else { return }
@@ -52,10 +54,11 @@ extension AppModel {
     }
 
     func applyActivationPolicy() {
+        guard !isHeadlessTest, let app = NSApp else { return }
         let wanted: NSApplication.ActivationPolicy = settings.general.showDockIcon ? .regular : .accessory
-        guard NSApp.activationPolicy() != wanted else { return }
-        NSApp.setActivationPolicy(wanted)
-        if wanted == .regular { NSApp.activate(ignoringOtherApps: true) }
+        guard app.activationPolicy() != wanted else { return }
+        app.setActivationPolicy(wanted)
+        if wanted == .regular { app.activate(ignoringOtherApps: true) }
     }
 
     private var canUseLoginItem: Bool { Bundle.main.bundleURL.pathExtension == "app" && !launch.isDemo }
@@ -99,6 +102,7 @@ extension AppModel {
     /// Floating panel and notification only when the main window is not visible or not frontmost;
     /// otherwise the call shows inside the main window.
     func refreshIncomingPresentation() {
+        guard !isHeadlessTest else { return }
         guard let call = incomingCall else {
             IncomingCallPanelController.shared.hide()
             CallNotifications.shared.removeAll()
@@ -119,6 +123,7 @@ extension AppModel {
     }
 
     func dismissIncomingPresentation(for id: CallID) {
+        guard !isHeadlessTest else { presentedIncoming.remove(id); return }
         CallNotifications.shared.remove(id)
         presentedIncoming.remove(id)
         refreshIncomingPresentation()

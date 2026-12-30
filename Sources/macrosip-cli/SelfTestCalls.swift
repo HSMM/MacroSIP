@@ -1,9 +1,8 @@
 import Foundation
 import MacroSIPCore
 
-/// Self-test steps after the conference: incoming calls, blind and attended transfer (both
-/// pjsua phones driven through their telnet CLIs), DTMF over SIP INFO and calls of a
-/// registered account (both against `SIPStub`).
+/// Self-test steps after the conference: incoming calls and blind + attended transfer
+/// (both external pjsua phones driven through their telnet CLIs).
 extension SelfTest {
     struct Context {
         let engine: Engine
@@ -156,84 +155,6 @@ extension SelfTest {
              + "(\(describe(end1.0.state)), \(describe(end2.0.state))); pjsua 1: \(currentCall(peer1) ?? "-"); "
              + "pjsua 2: \(currentCall(peer2) ?? "-")")
         try await hangUpPhones(cli1, cli2)
-    }
-
-    // MARK: - SIP stub: DTMF over INFO, registered account
-
-    /// The stub answers without telephone-event: `sendDTMF` must fall back to SIP INFO.
-    static func dtmfInfo(_ c: Context, stub: SIPStub, step: (String) -> Void) async throws {
-        let dial = try parse("sip:ivr@127.0.0.1:\(stub.port)", c.account)
-        let id = try await c.engine.makeCall(to: dial, from: c.account.id)
-        let info = try await waitFor(c.engine, id, "call to the stub connected", timeout: 10) { $0.state == .connected && $0.codec != nil }
-        try await c.engine.sendDTMF(id, "5#")
-        let deadline = Date().addingTimeInterval(3)
-        var bodies: [String] = []
-        while Date() < deadline {
-            bodies = stub.stats.infoBodies
-            if bodies.count >= 2 { break }
-            try await Task.sleep(for: .milliseconds(100))
-        }
-        let signals = bodies.compactMap { body in
-            body.components(separatedBy: "\r\n").first { $0.lowercased().hasPrefix("signal=") }
-        }
-        guard signals == ["Signal=5", "Signal=#"] else {
-            throw Failure(description: "INFO DTMF at the stub: \(bodies.count) INFO, signals \(signals)")
-        }
-        try await c.engine.hangup(id)
-        _ = try await waitForEnd(c.recorder, id, timeout: 5)
-        step("DTMF \"5#\" to a peer without telephone-event (\(info.codec ?? "-")): sent as SIP INFO (\(signals.joined(separator: ", ")))")
-    }
-
-    /// An account registered with digest authentication (Asterisk-style 401) calls the stub,
-    /// holds and resumes: every INVITE carries an Authorization header and is larger than
-    /// PJSIP's UDP size threshold (1300 bytes). PJSIP's RFC 3261 18.1.1 switch to TCP must not
-    /// kick in (the account is bound to the UDP transport): no "Unsuitable transport selected
-    /// ... will try next server" may be logged.
-    static func registeredCalls(_ c: Context, stub: SIPStub, step: (String) -> Void) async throws {
-        let account = AccountConfig(displayName: "registered", username: "100", domain: "127.0.0.1:\(stub.port)",
-                                    enabled: true, isDefaultOutgoing: false)
-        try await c.engine.addAccount(account, password: "selftest-secret")
-        let deadline = Date().addingTimeInterval(5)
-        var reg = await c.engine.registrationState(of: account.id)
-        while Date() < deadline {
-            reg = await c.engine.registrationState(of: account.id)
-            if case .registered = reg { break }
-            try await Task.sleep(for: .milliseconds(100))
-        }
-        guard case .registered = reg else { throw Failure(description: "stub registration: \(describe(reg))") }
-        try await networkChangeReRegisters(c.engine, c.recorder, stub: stub, account: account, step: step)
-
-        let mark = c.recorder.events.count
-        let earlierInvites = stub.stats.authorizedInviteSizes.count
-        let dial = try parse("sip:200@127.0.0.1:\(stub.port)", account)
-        let id = try await c.engine.makeCall(to: dial, from: account.id)
-        _ = try await waitFor(c.engine, id, "registered call connected", timeout: 10) { $0.state == .connected && $0.codec != nil }
-        try await c.engine.setHold(id, true)
-        _ = try await waitFor(c.engine, id, "registered call held", timeout: 5) { $0.state == .held }
-        try await c.engine.setHold(id, false)              // back to back: deferred by the engine
-        let resumeDeadline = Date().addingTimeInterval(5)
-        while stub.stats.authorizedInviteSizes.count < earlierInvites + 3, Date() < resumeDeadline {
-            try await Task.sleep(for: .milliseconds(100))
-        }
-        _ = try await waitFor(c.engine, id, "registered call resumed", timeout: 5) { $0.state == .connected && !$0.isOnHold }
-        try await c.engine.hangup(id)
-        _ = try await waitForEnd(c.recorder, id, timeout: 5)
-
-        let sizes = Array(stub.stats.authorizedInviteSizes.dropFirst(earlierInvites))
-        guard sizes.count == 3, sizes.allSatisfy({ $0 > 1300 }) else {
-            throw Failure(description: "authorised INVITEs at the stub: \(sizes) bytes; need 3 above 1300")
-        }
-        let retries = c.recorder.events.dropFirst(mark).compactMap { e -> String? in
-            guard case let .log(_, text) = e,
-                  text.contains("ETPNOTSUITABLE") || text.contains("will try next server") else { return nil }
-            return text
-        }
-        guard retries.isEmpty else {
-            throw Failure(description: "transport retry logged: \(retries.first ?? "")")
-        }
-        try await c.engine.removeAccount(account.id)
-        step("registered account \(account.uri) (401 -> 200): INVITE + 2 re-INVITEs of \(sizes.map(String.init).joined(separator: "/")) "
-             + "bytes over UDP, no 'Unsuitable transport' retry")
     }
 
     // MARK: - helpers

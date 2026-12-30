@@ -140,9 +140,17 @@ final class AppModel {
     @ObservationIgnored var ringtoneTask: Task<Void, Never>?                // applies `audio.ringtone`, one change after the other
     @ObservationIgnored var ringtoneApplied: (choice: RingtoneChoice, source: RingtoneSource)?    // what the engine last accepted, and for which choice
 
-    private init() {
-        let launch = LaunchOptions.current
+    @ObservationIgnored var isHeadlessTest = false
+
+    init(
+        launch: LaunchOptions = .current,
+        engine customEngine: (any SIPEngine)? = nil,
+        prefs customPrefs: UserDefaults? = nil,
+        vault customVault: PasswordVault? = nil,
+        headlessTest: Bool = false
+    ) {
         self.launch = launch
+        self.isHeadlessTest = headlessTest
         let dir = launch.dataDirectory ?? JSONStore<[Contact]>.appSupportDirectory()
         dataDirectory = dir
         if let d = launch.dataDirectory {
@@ -152,24 +160,27 @@ final class AppModel {
             }
             try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
         }
-        if launch.isDemo, let suite = UserDefaults(suiteName: "com.hsmm.macrosip.demo") {
+        if let customPrefs {
+            prefs = customPrefs
+            vault = customVault ?? PasswordVault(inMemory: true)
+        } else if launch.isDemo, let suite = UserDefaults(suiteName: "com.hsmm.macrosip.demo") {
             suite.removePersistentDomain(forName: "com.hsmm.macrosip.demo")
             prefs = suite
-            vault = PasswordVault(inMemory: true)
+            vault = customVault ?? PasswordVault(inMemory: true)
         } else {
             prefs = .standard
-            vault = PasswordVault(inMemory: false)
+            vault = customVault ?? PasswordVault(inMemory: false)
         }
         accountStore = AccountStore(directory: dir)
         contactStore = ContactStore(directory: dir)
         callLogStore = CallLogStore(directory: dir, contacts: contactStore)
         messageStore = MessageStore(directory: dir, contacts: contactStore)
         settingsStore = SettingsStore(directory: dir)
-        isMockEngine = launch.mockEngine
+        isMockEngine = launch.mockEngine || (customEngine is MockEngine)
         let startLevel = LogLevelPolicy.effectiveLevel(launchLevel: launch.logLevel, explicit: launch.logLevelIsExplicit,
                                                        debugMode: settingsStore.load().general.debugMode)
-        FileLog.shared?.setLevel(startLevel)
-        engine = EngineFactory.make(useMock: launch.mockEngine, logLevel: startLevel)
+        if !headlessTest { FileLog.shared?.setLevel(startLevel) }
+        engine = customEngine ?? EngineFactory.make(useMock: launch.mockEngine, logLevel: startLevel)
         #if DEBUG
         if launch.isDemo {
             DemoState.seed(stores: (accountStore, contactStore, callLogStore, settingsStore), vault: vault)

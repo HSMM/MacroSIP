@@ -48,6 +48,10 @@ final class NetworkStub: Sendable {
         var byes = 0
         /// Bodies of INFO requests (DTMF over SIP INFO: "Signal=5\r\nDuration=...").
         var infos: [String] = []
+        /// Refer-To header values of REFER requests received in order.
+        var refers: [String] = []
+        /// Byte lengths of INVITE requests that carried an Authorization header.
+        var authorizedInviteSizes: [Int] = []
         /// The connection address of each INVITE's SDP offer ("IN IP4 192.0.2.10").
         var offerAddresses: [String] = []
         /// Status lines of responses to requests the stub sent itself (`sendInvite`).
@@ -63,6 +67,11 @@ final class NetworkStub: Sendable {
         var reinvite = "200 OK"
         var options = "200 OK"
         var sendRTCP = false
+        /// Sequential `message/sipfrag` lines sent in NOTIFYs after answering REFER with 202 Accepted.
+        var referSipfrags: [String] = ["SIP/2.0 200 OK"]
+        /// Challenge unauthenticated REGISTER and INVITE requests with 401 Digest auth.
+        var challengeAuth = false
+        var notifyCSeq = 500
     }
 
     let port: UInt16
@@ -115,6 +124,23 @@ final class NetworkStub: Sendable {
     var sendRTCP: Bool {
         get { mode.withLock { $0.sendRTCP } }
         set { mode.withLock { $0.sendRTCP = newValue } }
+    }
+
+    var referSipfrags: [String] {
+        get { mode.withLock { $0.referSipfrags } }
+        set { mode.withLock { $0.referSipfrags = newValue } }
+    }
+
+    var challengeAuth: Bool {
+        get { mode.withLock { $0.challengeAuth } }
+        set { mode.withLock { $0.challengeAuth = newValue } }
+    }
+
+    private func nextNotifyCSeq() -> Int {
+        mode.withLock {
+            $0.notifyCSeq += 1
+            return $0.notifyCSeq
+        }
     }
 
     var snapshot: Stats { stats.withLock { $0 } }
@@ -200,7 +226,10 @@ final class NetworkStub: Sendable {
         var echoed: [String] = []
         var fromLine = ""
         var toLine = ""
+        var callIDValue = ""
         var cseq = ""
+        var referTo = ""
+        var hasAuthorization = false
         var expiresZero = false
         var expiresHeaderZero = false
         var topVia = ""
@@ -216,9 +245,13 @@ final class NetworkStub: Sendable {
             case "from", "f":
                 fromLine = value
                 echoed.append(line)
-            case "call-id", "i": echoed.append(line)
+            case "call-id", "i":
+                callIDValue = value
+                echoed.append(line)
             case "cseq": echoed.append(line); cseq = value
             case "to", "t": toLine = line
+            case "refer-to", "r": referTo = value
+            case "authorization": hasAuthorization = true
             case "expires": if value == "0" { expiresZero = true; expiresHeaderZero = true }
             case "contact", "m":
                 contacts.append(value)
@@ -239,6 +272,12 @@ final class NetworkStub: Sendable {
 
         switch method {
         case "REGISTER":
+            if challengeAuth && !hasAuthorization {
+                reply("401 Unauthorized", extra: [
+                    #"WWW-Authenticate: Digest realm="stub.local", nonce="deadbeef1234567890abcdef", opaque="op123456", algorithm=MD5, qop="auth""#
+                ])
+                return
+            }
             let entry = Register(at: Date(), cseq: cseq, unregister: expiresZero, via: topVia,
                                  contact: contacts.first ?? "")
             stats.withLock { $0.registers.append(entry) }
@@ -279,7 +318,15 @@ final class NetworkStub: Sendable {
                 reply("200 OK", extra: listed + ["Expires: 300"], echo: echo)
             }
         case "INVITE":
-            stats.withLock { [fromLine] in
+            if challengeAuth && !hasAuthorization {
+                reply("401 Unauthorized", extra: [
+                    #"WWW-Authenticate: Digest realm="stub.local", nonce="deadbeef1234567890abcdef", opaque="op123456", algorithm=MD5, qop="auth""#
+                ])
+                return
+            }
+            let packetBytes = text.utf8.count
+            stats.withLock { [fromLine, hasAuthorization] in
+                if hasAuthorization { $0.authorizedInviteSizes.append(packetBytes) }
                 if inDialog {
                     $0.reinvites += 1
                 } else {
@@ -329,6 +376,48 @@ final class NetworkStub: Sendable {
         case "INFO":
             stats.withLock { $0.infos.append(body) }
             reply("200 OK")
+        case "REFER":
+            stats.withLock { $0.refers.append(referTo) }
+            reply("202 Accepted", extra: ["Contact: <sip:stub@127.0.0.1:\(port)>"])
+            let frags = referSipfrags
+            let toHeaderValue = toLine.firstIndex(of: ":").map {
+                toLine[toLine.index(after: $0)...].trimmingCharacters(in: .whitespaces)
+            } ?? "<sip:stub@127.0.0.1:\(port)>"
+            let peerPort = UInt16(bigEndian: from.sin_port)
+            var remoteURI = "sip:1001@127.0.0.1:\(peerPort)"
+            if let firstContact = contacts.first,
+               let lt = firstContact.firstIndex(of: "<"),
+               let gt = firstContact.firstIndex(of: ">") {
+                remoteURI = String(firstContact[firstContact.index(after: lt)..<gt])
+            }
+            let fromVal = fromLine
+            let callIDVal = callIDValue
+            let dest = from
+            Thread.detachNewThread { [self] in
+                Thread.sleep(forTimeInterval: 0.025)
+                for (idx, frag) in frags.enumerated() {
+                    let code = Int(frag.split(separator: " ").dropFirst().first ?? "") ?? 0
+                    let isFinal = code >= 200 || idx == frags.count - 1
+                    let subState = isFinal ? "terminated;reason=noresource" : "active;expires=60"
+                    let fragBody = frag + "\r\n"
+                    let branch = "z9hG4bK-ref-\(UInt32.random(in: 1...UInt32.max))"
+                    let seq = self.nextNotifyCSeq()
+                    var notify = "NOTIFY \(remoteURI) SIP/2.0\r\n"
+                    notify += "Via: SIP/2.0/UDP 127.0.0.1:\(self.port);branch=\(branch);rport\r\n"
+                    notify += "Max-Forwards: 70\r\n"
+                    notify += "From: \(toHeaderValue)\r\n"
+                    notify += "To: \(fromVal)\r\n"
+                    notify += "Call-ID: \(callIDVal)\r\n"
+                    notify += "CSeq: \(seq) NOTIFY\r\n"
+                    notify += "Contact: <sip:stub@127.0.0.1:\(self.port)>\r\n"
+                    notify += "Event: refer\r\n"
+                    notify += "Subscription-State: \(subState)\r\n"
+                    notify += "Content-Type: message/sipfrag;version=2.0\r\n"
+                    notify += "Content-Length: \(fragBody.utf8.count)\r\n\r\n" + fragBody
+                    self.send(notify, to: dest)
+                    if !isFinal { Thread.sleep(forTimeInterval: 0.02) }
+                }
+            }
         default:
             reply("200 OK")
         }
@@ -1224,6 +1313,132 @@ extension EngineTests {
         try await Task.sleep(for: .seconds(3))                       // past the debounce
         #expect(await engine.networkState() == .online)
         #expect(log.network().last == .online)
+        await engine.stop()
+    }
+
+    // MARK: transfers (REFER) and large digest-authorized UDP INVITEs
+
+    /// Blind transfer sends REFER (applying dialingPrefix and %23 escaping): a final 4xx/5xx in
+    /// NOTIFY message/sipfrag reports `.transferStatus` and keeps our call alive; a final 200 OK
+    /// reports `.transferStatus` and ends our leg automatically. Attended transfer sends REFER with
+    /// `?Replaces=` of the consultation leg and ends the transferred leg on 200 OK.
+    @Test func blindAndAttendedTransfersHandleNotifyFailureSuccessAndDialingPrefix() async throws {
+        let stub = try NetworkStub()
+        defer { stub.stop() }
+        let engine = await makeEngine()
+        let log = EventLog()
+        let consumer = log.consume(engine)
+        defer { consumer.cancel() }
+        try await engine.start(network: Self.network)
+        let cfg = AccountConfig(displayName: "T", username: "1001", domain: "127.0.0.1:\(stub.port)",
+                                enabled: false, dialingPrefix: "9#")
+        try await engine.addAccount(cfg, password: "")
+
+        let initial = try #require(DialString.parse("300", account: cfg, applyPrefix: false))
+        let callID = try await engine.makeCall(to: initial, from: cfg.id)
+        #expect(await waitUntil { await engine.calls().first { $0.id == callID }?.state == .connected })
+
+        // 1. Blind transfer fails at the far end (180 Ringing -> 486 Busy Here): call stays connected.
+        stub.referSipfrags = ["SIP/2.0 180 Ringing", "SIP/2.0 486 Busy Here"]
+        let blindTarget1 = try #require(DialString.parse("+375291112233", account: cfg))
+        #expect(blindTarget1.display == "+375291112233")
+        let mark1 = log.all.count
+        try await engine.blindTransfer(callID, to: blindTarget1)
+        #expect(await waitUntil {
+            log.all.dropFirst(mark1).contains {
+                if case .transferStatus(callID, 486, true) = $0 { return true }
+                return false
+            }
+        })
+        #expect(stub.snapshot.refers.last?.contains("sip:9%23375291112233@127.0.0.1:\(stub.port)") == true,
+                "Refer-To was \(stub.snapshot.refers)")
+        #expect(log.all.dropFirst(mark1).contains {
+            if case .transferStatus(callID, 180, false) = $0 { return true }
+            return false
+        })
+        try await Task.sleep(for: .milliseconds(150))
+        #expect(await engine.calls().first { $0.id == callID }?.state == .connected,
+                "a failed REFER NOTIFY must not hang up the original call")
+
+        // 2. Retry blind transfer on the same call (180 Ringing -> 200 OK): engine hangs up our leg.
+        stub.referSipfrags = ["SIP/2.0 180 Ringing", "SIP/2.0 200 OK"]
+        let blindTarget2 = try #require(DialString.parse("297778899", account: cfg))
+        let mark2 = log.all.count
+        try await engine.blindTransfer(callID, to: blindTarget2)
+        #expect(await waitUntil {
+            log.all.dropFirst(mark2).contains {
+                if case .transferStatus(callID, 200, true) = $0 { return true }
+                return false
+            }
+        })
+        #expect(stub.snapshot.refers.last?.contains("sip:9%23297778899@127.0.0.1:\(stub.port)") == true)
+        #expect(await waitUntil { await engine.calls().isEmpty })
+
+        // 3. Attended transfer: REFER carries ?Replaces= for the consultation dialog and hangs up leg 1.
+        let leg1 = try await engine.makeCall(to: initial, from: cfg.id)
+        #expect(await waitUntil { await engine.calls().first { $0.id == leg1 }?.state == .connected })
+        try await engine.setHold(leg1, true)
+        #expect(await waitUntil { await engine.calls().first { $0.id == leg1 }?.state == .held })
+        let consultDial = try #require(DialString.parse("301", account: cfg, applyPrefix: false))
+        let leg2 = try await engine.makeCall(to: consultDial, from: cfg.id)
+        #expect(await waitUntil { await engine.calls().first { $0.id == leg2 }?.state == .connected })
+
+        stub.referSipfrags = ["SIP/2.0 200 OK"]
+        let mark3 = log.all.count
+        try await engine.attendedTransfer(leg1, replacing: leg2)
+        #expect(await waitUntil {
+            log.all.dropFirst(mark3).contains {
+                if case .transferStatus(leg1, 200, true) = $0 { return true }
+                return false
+            }
+        })
+        #expect(stub.snapshot.refers.last?.contains("Replaces=") == true,
+                "attended transfer Refer-To: \(stub.snapshot.refers.last ?? "none")")
+        #expect(await waitUntil { await engine.calls().allSatisfy { $0.id != leg1 } })
+        try? await engine.hangup(leg2)
+        #expect(await waitUntil { await engine.calls().isEmpty })
+        await engine.stop()
+    }
+
+    /// Digest-authenticated INVITE and re-INVITEs easily exceed RFC 3261 18.1.1's 1300-byte UDP
+    /// threshold; `disable_tcp_switch = 1` keeps them on UDP with no `ETPNOTSUITABLE` retry.
+    @Test func digestAuthorizedUDPInvitesAbove1300BytesDoNotSwitchToTCP() async throws {
+        let stub = try NetworkStub()
+        defer { stub.stop() }
+        stub.challengeAuth = true
+        let engine = await makeEngine()
+        let log = EventLog()
+        let consumer = log.consume(engine)
+        defer { consumer.cancel() }
+        try await engine.start(network: Self.network)
+
+        let cfg = AccountConfig(displayName: "Auth", username: "1001", domain: "127.0.0.1:\(stub.port)",
+                                enabled: true)
+        try await engine.addAccount(cfg, password: "selftest-secret-password")
+        #expect(await waitUntil { await engine.registrationState(of: cfg.id).isRegistered })
+
+        let mark = log.all.count
+        let dial = try #require(DialString.parse("200", account: cfg))
+        let callID = try await engine.makeCall(to: dial, from: cfg.id)
+        #expect(await waitUntil { await engine.calls().first { $0.id == callID }?.state == .connected })
+        try await engine.setHold(callID, true)
+        #expect(await waitUntil { await engine.calls().first { $0.id == callID }?.state == .held })
+        try await engine.setHold(callID, false)
+        #expect(await waitUntil {
+            let c = await engine.calls().first { $0.id == callID }
+            return c?.state == .connected && c?.isOnHold == false
+        })
+        try await engine.hangup(callID)
+        #expect(await waitUntil { await engine.calls().isEmpty })
+
+        let sizes = stub.snapshot.authorizedInviteSizes
+        #expect(sizes.count == 3 && sizes.allSatisfy { $0 > 1300 }, "authorized INVITE sizes: \(sizes)")
+        let tcpSwitchLogs = log.all.dropFirst(mark).compactMap { e -> String? in
+            guard case let .log(_, text) = e,
+                  text.contains("ETPNOTSUITABLE") || text.contains("will try next server") else { return nil }
+            return text
+        }
+        #expect(tcpSwitchLogs.isEmpty, "unexpected TCP switch logs: \(tcpSwitchLogs)")
         await engine.stop()
     }
 }

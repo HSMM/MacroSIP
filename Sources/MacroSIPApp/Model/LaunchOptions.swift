@@ -24,9 +24,13 @@ struct LaunchOptions {
 
     var isDemo: Bool { demoState != nil }
 
-    static let current: LaunchOptions = {
+    static let current: LaunchOptions = parse(
+        CommandLine.arguments,
+        environment: ProcessInfo.processInfo.environment
+    )
+
+    static func parse(_ args: [String], environment: [String: String] = [:]) -> LaunchOptions {
         var o = LaunchOptions()
-        let args = CommandLine.arguments
         var i = 1
         while i < args.count {
             switch args[i] {
@@ -50,7 +54,7 @@ struct LaunchOptions {
             i += 1
         }
         if !args.contains("--log-level"),
-           let env = ProcessInfo.processInfo.environment["MACROSIP_LOG_LEVEL"], let n = Int(env) {
+           let env = environment["MACROSIP_LOG_LEVEL"], let n = Int(env) {
             o.logLevel = n
             o.logLevelIsExplicit = true
         }
@@ -69,5 +73,5 @@ struct LaunchOptions {
             }
         }
         return o
-    }()
+    }
 }

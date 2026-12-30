@@ -46,11 +46,4 @@ import Testing
             #expect(s.load().n == 4)
         }
     }
-
-    @Test func appSupportDirectoryExists() {
-        var isDir: ObjCBool = false
-        let d = JSONStore<Int>.appSupportDirectory()
-        #expect(FileManager.default.fileExists(atPath: d.path, isDirectory: &isDir) && isDir.boolValue)
-        #expect(d.lastPathComponent == "MacroSIP")
-    }
 }

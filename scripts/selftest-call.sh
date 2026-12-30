@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
 # End-to-end check: macrosip-cli calls two local pjsua phones that auto-answer and play a tone.
-# Verifies two-way RTP, hold/unhold, DTMF, recording (mono WAV, stereo split pair -> stereo M4A), presence (SUBSCRIBE/NOTIFY),
-# a two-leg conference (merge/split), hang-up, incoming calls (answer, reject), blind and
-# attended transfer between the two phones, DTMF over SIP INFO and calls of a registered
-# account (the last two against a SIP stub inside macrosip-cli), and simulated network changes during
-# a call and with the registered account. Needs scripts/build-pjsip.sh done.
+# Verifies two-way RTP, hold/unhold, simulated network change during a call, DTMF, recording
+# (mono WAV -> M4A), presence (SUBSCRIBE/NOTIFY), a two-leg conference (merge/split with recording
+# handoff), hang-up, incoming calls (answer, reject), and blind + attended transfer between the
+# two external phones. Needs scripts/build-pjsip.sh done.
 #   SELFTEST_ARCH=x86_64  build macrosip-cli universal (arm64 + x86_64) and run it and both pjsua
 #                         phones as x86_64 (on Apple Silicon through Rosetta 2; needs Rosetta).
 #   SELFTEST_CLI=<path>   use a prebuilt macrosip-cli instead of building one.

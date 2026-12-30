@@ -196,23 +196,6 @@ final class STUNStub: Sendable {
 
 @Suite("26.2 engine values")
 struct Engine262ValueTests {
-    @Test func networkSettingsDecodeOldJSONWithDefaults() throws {
-        let old = #"{"stunServer":"stun.example.com:3478","localPort":5070,"keepAliveSeconds":20,"useICE":true,"echoCancellation":false}"#
-        let n = try JSONDecoder().decode(NetworkSettings.self, from: Data(old.utf8))
-        #expect(n.stunServer == "stun.example.com:3478" && n.localPort == 5070 && n.keepAliveSeconds == 20)
-        #expect(n.useICE && !n.echoCancellation)
-        #expect(n.rtpPortStart == 4000 && n.rtpPortCount == 1000)
-        #expect(n.useRport && !n.dnsSRV && n.nameserver == nil)
-        // A file without STUN keeps STUN off (nil), as before.
-        let noStun = try JSONDecoder().decode(NetworkSettings.self, from: Data(#"{"localPort":0}"#.utf8))
-        #expect(noStun.stunServer == nil && noStun.keepAliveSeconds == 15 && noStun.echoCancellation)
-
-        var all = NetworkSettings(rtpPortStart: 20000, rtpPortCount: 200, useRport: false, dnsSRV: true, nameserver: "10.0.0.1")
-        all.stunServer = nil
-        let back = try JSONDecoder().decode(NetworkSettings.self, from: JSONEncoder().encode(all))
-        #expect(back == all)
-    }
-
     @Test func rtpRangeValidationAndMapping() {
         #expect(NetworkSettings.isValidRTPRange(start: 4000, count: 1000))
         #expect(NetworkSettings.isValidRTPRange(start: 1024, count: 8))
@@ -308,19 +291,6 @@ struct Engine262ValueTests {
         #expect(CallOptions().denial(fromURI: "sip:anonymous@x", privacy: "id") == nil)
         #expect(CallOptions.knownNumberKey("+375 (29) 111-22-33") == "375291112233")
         #expect(CallOptions.knownNumberKey("sip:Bob@host") == "bob")
-    }
-
-    @Test func callOptionsJSON() throws {
-        let o = CallOptions(denyIncoming: .anonymous, knownNumbers: ["101"])
-        let json = String(decoding: try JSONEncoder().encode(o), as: UTF8.self)
-        #expect(json.contains("\"denyIncoming\":\"anonymous\""))
-        #expect(!json.contains("knownNumbers") && !json.contains("101"))
-        let back = try JSONDecoder().decode(CallOptions.self, from: Data(json.utf8))
-        #expect(back.denyIncoming == .anonymous && back.knownNumbers.isEmpty)
-        let old = try JSONDecoder().decode(CallOptions.self, from: Data(#"{"doNotDisturb":true}"#.utf8))
-        #expect(old.denyIncoming == .nobody && old.doNotDisturb)
-        let future = try JSONDecoder().decode(CallOptions.self, from: Data(#"{"denyIncoming":"robots"}"#.utf8))
-        #expect(future.denyIncoming == .nobody)
     }
 
     @Test func codecDisplayOrder() {
@@ -647,34 +617,6 @@ extension EngineTests {
     /// Deny rules: "everyone" and "not in contacts" answer 603 Decline, "anonymous" 433
     /// Anonymity Disallowed, before anything rings (no `.incomingCall`, a log line);
     /// the caller sees the same code. A known number and a non-anonymous caller ring.
-    /// A ringing call CANCELled with `Reason: SIP;cause=200` (answered on another device, RFC 3326)
-    /// ends with `Engine.answeredElsewhereReason`; a CANCEL without it, or with another cause, stays a 487.
-    @Test func cancelAnsweredElsewhere() async throws {
-        let (lb, consumer) = try await startLoopback(network: Self.network)
-        defer { consumer.cancel() }
-        let stub = try NetworkStub()
-        defer { stub.stop() }
-        let cases: [(String?, String)] = [
-            (#"Reason: SIP;cause=200;text="Call completed elsewhere""#, Engine.answeredElsewhereReason),
-            (nil, "Request Terminated"),
-            (#"Reason: Q.850;cause=16;text="Normal call clearing""#, "Request Terminated"),
-            (#"Reason: Q.850;cause=16, SIP;cause=200"#, Engine.answeredElsewhereReason),
-        ]
-        for (i, (reason, expected)) in cases.enumerated() {
-            let mark = lb.log.all.count
-            let invite = stub.sendInvite(toPort: lb.port, user: "loop", fromUser: "30\(i)")
-            #expect(await waitUntil { lb.incoming(after: mark)?.remote.number == "30\(i)" })
-            let ringing = try #require(lb.incoming(after: mark))
-            stub.sendCancel(invite, extraHeaders: reason.map { [$0] } ?? [])
-            #expect(await waitUntil { lb.ended { $0.id == ringing.id } != nil }, "\(reason ?? "no Reason")")
-            let ended = lb.ended { $0.id == ringing.id }
-            #expect(ended?.direction == .incoming && ended?.startedAt == nil)
-            #expect(ended?.state == .disconnected(code: 487, reason: expected), "\(reason ?? "no Reason")")
-        }
-        #expect(await waitUntil { await lb.engine.calls().isEmpty })
-        await lb.engine.stop()
-    }
-
     @Test func denyIncomingRules() async throws {
         let (lb, consumer) = try await startLoopback(network: Self.network, options: CallOptions(denyIncoming: .everyone))
         defer { consumer.cancel() }

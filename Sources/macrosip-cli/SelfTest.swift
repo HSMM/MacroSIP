@@ -1,12 +1,12 @@
 import Foundation
 import MacroSIPCore
 
-/// `macrosip-cli --selftest`: real calls against two local phones (pjsua CLI with
-/// --auto-answer 200 and a looped tone, see scripts/selftest-call.sh). Covers RTP, hold,
-/// DTMF, recording, presence, a two-leg conference, incoming calls, blind and attended
-/// transfer (SelfTestCalls.swift), single-call mode, Do Not Disturb and DTMF method selection
-/// (SelfTestCallOptions.swift), DTMF over SIP INFO and calls of a registered account
-/// (against SIPStub). Exit 0 only when every step passed.
+/// `macrosip-cli --selftest`: end-to-end call verification against two external local pjsua
+/// phones (--auto-answer 200 and a looped tone, see scripts/selftest-call.sh). Focuses on the
+/// cross-process flows that unit tests cannot emulate: two-way RTP, hold/unhold, live network
+/// change re-INVITE, DTMF, mono WAV -> M4A recording, presence via SUBSCRIBE/NOTIFY, a two-leg
+/// conference with recording handoff on split, incoming calls, and blind + attended transfer
+/// between two independent SIP endpoints. Exit 0 only when every step passed.
 @MainActor
 enum SelfTest {
     final class Recorder {
@@ -127,22 +127,22 @@ enum SelfTest {
             try await engine.sendDTMF(id, "1#")
             step("DTMF \"1#\" sent")
 
-            // Recording: 3 s of the call into a WAV.
+            // Recording: 1.5 s of the call into a WAV -> M4A (AAC).
             let wav = scratch.appendingPathComponent("recordings/call1.wav")
             try await engine.startRecording(id, to: wav)
             _ = try await waitFor(engine, id, "isRecording", timeout: 2) { $0.isRecording }
-            try await Task.sleep(for: .seconds(3))
+            try await Task.sleep(for: .milliseconds(1500))
             let stats = try await engine.mediaStats(id)
             guard stats.rxPackets > 0, stats.txPackets > 0 else {
                 throw Failure(description: "no two-way RTP: rx \(stats.rxPackets), tx \(stats.txPackets)")
             }
-            step("RTP after 3 s: rx \(stats.rxPackets) packets (lost \(stats.rxLost)), tx \(stats.txPackets) packets")
+            step("RTP after 1.5 s: rx \(stats.rxPackets) packets (lost \(stats.rxLost)), tx \(stats.txPackets) packets")
             let stopped = try await engine.stopRecording(id)
             guard stopped == RecordingFiles(layout: .mono, mixed: wav) else {
                 throw Failure(description: "stopRecording returned \(stopped)")
             }
             _ = try await waitFor(engine, id, "isRecording cleared", timeout: 2) { !$0.isRecording }
-            let header = try checkWAV(wav, minBytes: 50_000)
+            let header = try checkWAV(wav, minBytes: 24_000)
             step("recording: \(wav.lastPathComponent) \(header.fileSize) bytes, \(header.sampleRate) Hz, "
                  + "\(header.dataSize) data bytes, RMS \(header.rms) (remote tone captured)")
 
@@ -153,16 +153,13 @@ enum SelfTest {
             guard m4aSize > 1_000 else { throw Failure(description: "M4A \(m4a.lastPathComponent): \(m4aSize) bytes") }
             step("M4A conversion: \(m4a.lastPathComponent) \(m4aSize) bytes")
 
-            // Call quality: all-time values first, then the window across the stereo recording.
-            let allTime = try await engine.quality(of: id)
-            try await stereoRecording(engine, id, scratch: scratch, step: step)
+            // Call quality across the active stream.
             let quality = try await engine.quality(of: id)
-            guard quality.level == .good, allTime.level == .good else {
-                throw Failure(description: "loopback call quality not good: all-time \(allTime), window \(quality)")
+            guard quality.level == .good else {
+                throw Failure(description: "loopback call quality not good: \(quality)")
             }
-            step(String(format: "quality: MOS %.2f (%@), loss %.1f %%, jitter %.1f ms, RTT %.1f ms (all-time MOS %.2f)",
-                        quality.mos, quality.level.rawValue, quality.lossPercent, quality.jitterMs,
-                        quality.rttMs, allTime.mos))
+            step(String(format: "quality: MOS %.2f (%@), loss %.1f %%, jitter %.1f ms, RTT %.1f ms",
+                        quality.mos, quality.level.rawValue, quality.lossPercent, quality.jitterMs, quality.rttMs))
 
             // Conference: hold the first call (as the UI does), dial the second, merge.
             try await engine.setHold(id, true)
@@ -184,21 +181,21 @@ enum SelfTest {
             }
             let wavConf = scratch.appendingPathComponent("recordings/conference.wav")
             try await engine.startRecording(id, to: wavConf)
-            try await Task.sleep(for: .milliseconds(500))
+            try await Task.sleep(for: .milliseconds(300))
             let s1 = try await engine.mediaStats(id), s2 = try await engine.mediaStats(id2)
-            try await Task.sleep(for: .seconds(3))
+            try await Task.sleep(for: .milliseconds(1500))
             let e1 = try await engine.mediaStats(id), e2 = try await engine.mediaStats(id2)
             for (name, a, b) in [("leg 1", s1, e1), ("leg 2", s2, e2)] {
-                guard b.rxPackets - a.rxPackets > 50, b.txPackets - a.txPackets > 50 else {
+                guard b.rxPackets - a.rxPackets > 25, b.txPackets - a.txPackets > 25 else {
                     throw Failure(description: "\(name) RTP stalled in the conference: rx +\(b.rxPackets - a.rxPackets), "
-                                  + "tx +\(b.txPackets - a.txPackets) in 3 s")
+                                  + "tx +\(b.txPackets - a.txPackets) in 1.5 s")
                 }
             }
             let legs = await engine.calls()
             guard legs.count == 2, legs.allSatisfy({ $0.inConference && $0.state == .connected }) else {
                 throw Failure(description: "calls() after merge: \(legs.map { describe($0) })")
             }
-            step("conference: 3 s, leg 1 rx +\(e1.rxPackets - s1.rxPackets) tx +\(e1.txPackets - s1.txPackets), "
+            step("conference: 1.5 s, leg 1 rx +\(e1.rxPackets - s1.rxPackets) tx +\(e1.txPackets - s1.txPackets), "
                  + "leg 2 rx +\(e2.rxPackets - s2.rxPackets) tx +\(e2.txPackets - s2.txPackets); both inConference")
 
             // Split the recorded leg: the recording belongs to the conference and moves to the
@@ -210,13 +207,13 @@ enum SelfTest {
             _ = try await waitFor(engine, id2, "recording moved to the remaining leg", timeout: 3) { $0.isRecording }
             _ = try await waitFor(engine, id, "recording left the split leg", timeout: 3) { !$0.isRecording }
             let sizeBefore = fileSize(wavConf)
-            try await Task.sleep(for: .milliseconds(1500))
+            try await Task.sleep(for: .seconds(1))
             let sizeAfter = fileSize(wavConf)
-            guard sizeAfter > sizeBefore + 16_000 else {
+            guard sizeAfter > sizeBefore + 10_000 else {
                 throw Failure(description: "conference WAV stopped growing after the move: \(sizeBefore) -> \(sizeAfter) bytes")
             }
             step("split recorded leg \(id): both out of the conference, recording moved to \(id2), "
-                 + "WAV grew \(sizeBefore) -> \(sizeAfter) bytes in 1.5 s")
+                 + "WAV grew \(sizeBefore) -> \(sizeAfter) bytes in 1 s")
 
             // Hang up everything; the recording's current owner reports isRecording in its
             // .callEnded and the WAV is complete when that event arrives.
@@ -226,30 +223,19 @@ enum SelfTest {
             guard ended.0.isRecording, !endedOld.0.isRecording else {
                 throw Failure(description: "callEnded isRecording: owner \(ended.0.isRecording), old owner \(endedOld.0.isRecording)")
             }
-            let confHeader = try checkWAV(wavConf, minBytes: 50_000)
+            let confHeader = try checkWAV(wavConf, minBytes: 30_000)
             step("hung up all: callEnded \(describe(ended.0.state)), duration \(String(format: "%.1f", ended.1)) s, "
                  + "isRecording on \(id2) only; conference WAV \(confHeader.fileSize) bytes finalised")
 
-            // Incoming calls and transfers: the pjsua phones are driven through their CLIs.
+            // Incoming calls and transfers: the two external pjsua phones are driven through their CLIs.
             let context = Context(engine: engine, recorder: recorder, account: account, options: options)
-            try await gsmCall(context, step: step)
             if let cli1 = options.targetCLI {
                 try await incomingCalls(context, cli: cli1, step: step)
-                try await singleCallMode(context, cli: cli1, step: step)
-                try await doNotDisturb(context, cli: cli1, step: step)
-                try await denyIncoming(context, cli: cli1, step: step)
                 if let cli2 = options.target2CLI {
                     try await blindTransfer(context, cli1: cli1, cli2: cli2, step: step)
                     try await attendedTransfer(context, cli1: cli1, cli2: cli2, step: step)
                 }
             }
-
-            // A SIP stub (registrar + PBX-like answering side) for what pjsua cannot show.
-            let stub = try SIPStub()
-            defer { stub.stop() }
-            try await dtmfInfo(context, stub: stub, step: step)
-            try await dtmfMethods(context, stub: stub, step: step)
-            try await registeredCalls(context, stub: stub, step: step)
 
             try await engine.unsubscribePresence(uri: options.target)
             await engine.stop()

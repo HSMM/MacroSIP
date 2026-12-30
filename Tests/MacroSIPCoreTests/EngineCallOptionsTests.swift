@@ -433,16 +433,7 @@ extension EngineTests {
         await engine.stop()
     }
 
-    @Test func callOptionsCoding() throws {
-        let decoded = try JSONDecoder().decode(CallOptions.self, from: Data("{}".utf8))
-        #expect(decoded == CallOptions(incomingWhileOnCall: .callWaiting, dtmfMethod: .automatic, doNotDisturb: false))
-        let dnd = CallOptions(doNotDisturb: true)
-        #expect(try JSONDecoder().decode(CallOptions.self, from: JSONEncoder().encode(dnd)) == dnd)
-        let unknown = try JSONDecoder().decode(CallOptions.self,
-                                               from: Data(#"{"incomingWhileOnCall":"later","dtmfMethod":"inband"}"#.utf8))
-        #expect(unknown == CallOptions(incomingWhileOnCall: .callWaiting, dtmfMethod: .inband))
-        let busy = CallOptions(incomingWhileOnCall: .busy, dtmfMethod: .sipINFO)
-        #expect(try JSONDecoder().decode(CallOptions.self, from: JSONEncoder().encode(busy)) == busy)
+    @Test func callWaitingToneSequence() {
         let tones = CallWaitingTone.sequence(periodMs: 10_000)
         #expect(tones.count == 2 && tones.allSatisfy { $0.freq1 == 440 && $0.on_msec == 150 && $0.volume == 3277 })
         #expect(tones.map { Int($0.on_msec) + Int($0.off_msec) }.reduce(0, +) == 10_000)

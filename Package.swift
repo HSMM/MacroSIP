@@ -118,5 +118,17 @@ let package = Package(
             path: "Tests/MacroSIPCoreTests",
             swiftSettings: pjsipSwiftSettings
         ),
+        .testTarget(
+            name: "MacroSIPAppTests",
+            dependencies: ["MacroSIPApp", "MacroSIPCore"],
+            path: "Tests/MacroSIPAppTests",
+            swiftSettings: pjsipSwiftSettings,
+            linkerSettings: [
+                .unsafeFlags([
+                    "-Xlinker", "-rpath", "-Xlinker", "@loader_path",
+                    "-Xlinker", "-rpath", "-Xlinker", "@loader_path/../../..",
+                ]),
+            ]
+        ),
     ]
 )

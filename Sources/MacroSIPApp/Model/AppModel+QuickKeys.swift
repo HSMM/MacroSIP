@@ -176,7 +176,7 @@ extension AppModel {
     }
 
     var quickKeyShortcutsAllowed: Bool {
-        guard let w = NSApp.keyWindow else { return true }
+        guard !isHeadlessTest, let app = NSApp, let w = app.keyWindow else { return true }
         if w.attachedSheet != nil || w.sheetParent != nil || w is NSPanel { return false }
         if w !== mainWindow, w.firstResponder is NSText { return false }
         return true

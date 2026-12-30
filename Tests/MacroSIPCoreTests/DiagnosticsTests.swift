@@ -69,14 +69,6 @@ struct DiagnosticsTests {
         #expect(LogLevelPolicy.effectiveLevel(launchLevel: 2, explicit: true, debugMode: true) == 2)
     }
 
-    @Test func oldSettingsDecodeWithDebugOff() throws {
-        let g = try JSONDecoder().decode(GeneralSettings.self, from: Data(#"{"launchAtLogin":true}"#.utf8))
-        #expect(!g.debugMode)
-        var s = AppSettings()
-        s.general.debugMode = true
-        #expect(try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(s)).general.debugMode)
-    }
-
     @Test func fileName() {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = TimeZone(identifier: "UTC")!

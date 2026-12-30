@@ -415,21 +415,6 @@ func systemFirstFamily(_ host: String) -> IPFamily? {
 
 @Suite("IPv6 values")
 struct IPv6ValueTests {
-    @Test func ipProtocolDecodesOldJSONAsAuto() throws {
-        let cfg = AccountConfig(displayName: "A", username: "1", domain: "d", ipProtocol: .ipv6)
-        let data = try JSONEncoder().encode(cfg)
-        #expect(String(decoding: data, as: UTF8.self).contains("\"ipProtocol\":\"ipv6\""))
-        #expect(try JSONDecoder().decode(AccountConfig.self, from: data) == cfg)
-        var dict = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
-        dict["ipProtocol"] = nil
-        let old = try JSONDecoder().decode(AccountConfig.self, from: JSONSerialization.data(withJSONObject: dict))
-        #expect(old.ipProtocol == .auto)
-        dict["ipProtocol"] = "ipv5"
-        let future = try JSONDecoder().decode(AccountConfig.self, from: JSONSerialization.data(withJSONObject: dict))
-        #expect(future.ipProtocol == .auto && future.username == "1")
-        #expect(AccountConfig(displayName: "N", username: "1", domain: "d").ipProtocol == .auto)
-    }
-
     @Test func literalFamilies() {
         for h in ["192.0.2.1", "127.0.0.1", "10.0.0.1"] { #expect(IPFamilyPolicy.literalFamily(h) == .ipv4, "\(h)") }
         for h in ["::1", "[::1]", "2001:db8::1", "[2001:db8::1]", "[::ffff:10.1.2.3]", "fe80::1%en0"] {

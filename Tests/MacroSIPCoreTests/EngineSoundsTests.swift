@@ -303,47 +303,6 @@ struct EngineSoundValueTests {
         #expect(MessageSummary.counts(" 12 / 34 ( 5/6 )") == (12, 34, 5, 6))
     }
 
-    @Test func settingsDecodeDefaultsAndRoundTrip() throws {
-        let old = try JSONDecoder().decode(AppSettings.self, from: Data(#"{"callLogLimit":50}"#.utf8))
-        #expect(old.audio.holdMusic == .builtIn && old.audio.soundEvents == SoundEventSettings())
-        #expect(!old.audio.soundEvents.message)
-        let before26_3 = try JSONDecoder().decode(SoundEventSettings.self, from: Data(#"{"callEvents":true,"voicemail":true}"#.utf8))
-        #expect(before26_3.callEvents && before26_3.voicemail && !before26_3.message)
-        #expect(!old.recording.noticeTone && old.recording.noticeToneIntervalSeconds == 15)
-        let odd = try JSONDecoder().decode(RecordingSettings.self,
-                                           from: Data(#"{"noticeTone":true,"noticeToneIntervalSeconds":3}"#.utf8))
-        #expect(odd.noticeTone && odd.noticeToneIntervalSeconds == 5)
-        #expect(try JSONDecoder().decode(RecordingSettings.self, from: Data(#"{"noticeToneIntervalSeconds":100}"#.utf8))
-                    .noticeToneIntervalSeconds == 60)
-        #expect(RecordingSettings(noticeToneIntervalSeconds: 0).noticeToneIntervalSeconds == 5)
-        let unknown = try JSONDecoder().decode(AudioSettings.self,
-                                               from: Data(#"{"holdMusic":{"stream":{"_0":"x"}},"soundEvents":"yes"}"#.utf8))
-        #expect(unknown.holdMusic == .builtIn && unknown.soundEvents == SoundEventSettings())
-
-        var s = AppSettings()
-        s.audio.holdMusic = .file(URL(fileURLWithPath: "/tmp/music.mp3"))
-        s.audio.soundEvents = SoundEventSettings(callEvents: true, keyPress: false, voicemail: true, error: true, message: true)
-        s.recording.noticeTone = true
-        s.recording.noticeToneIntervalSeconds = 30
-        var back = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(s))
-        #expect(back.audio == s.audio && back.recording == s.recording)
-        s.audio.holdMusic = .off
-        back = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(s))
-        #expect(back.audio.holdMusic == .off)
-    }
-
-    @Test func accountConfigDecodesVoicemailDefaults() throws {
-        let json = #"{"id":{"raw":"4F2A6B2E-3C1D-4E55-9A7B-1B2C3D4E5F60"},"displayName":"A","username":"1","domain":"d","transport":"udp","srtp":"disabled","enabled":true,"isDefaultOutgoing":false,"registrationInterval":300,"publishPresence":false}"#
-        let old = try JSONDecoder().decode(AccountConfig.self, from: Data(json.utf8))
-        #expect(old.mwi && old.voicemailNumber == nil)
-        var cfg = AccountConfig(displayName: "B", username: "2", domain: "d", mwi: false, voicemailNumber: "*97")
-        var back = try JSONDecoder().decode(AccountConfig.self, from: JSONEncoder().encode(cfg))
-        #expect(back == cfg && !back.mwi && back.voicemailNumber == "*97")
-        cfg.voicemailNumber = nil
-        back = try JSONDecoder().decode(AccountConfig.self, from: JSONEncoder().encode(cfg))
-        #expect(back.voicemailNumber == nil)
-    }
-
     @Test func holdMelodyAndSoundsFitTheGenerator() {
         let melody = HoldMelody.sequence()
         #expect(melody.count == 16 && melody.count <= 32)

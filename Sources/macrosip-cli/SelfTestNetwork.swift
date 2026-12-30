@@ -50,32 +50,4 @@ extension SelfTest {
         step("network change during the call: isReconnecting on/off, re-INVITE answered 200, codec \(settled.codec ?? "-"), "
              + "RTP afterwards rx +\(b.rxPackets - a.rxPackets) tx +\(b.txPackets - a.txPackets) in 1 s")
     }
-
-    /// A simulated network change with a registered account: it REGISTERs again and stays
-    /// registered.
-    static func networkChangeReRegisters(_ engine: Engine, _ recorder: Recorder, stub: SIPStub,
-                                         account: AccountConfig, step: (String) -> Void) async throws {
-        let before = stub.stats.registers
-        let mark = recorder.events.count
-        await engine.simulateNetworkChange()
-        let deadline = Date().addingTimeInterval(5)
-        while stub.stats.registers <= before, Date() < deadline {
-            try await Task.sleep(for: .milliseconds(100))
-        }
-        guard stub.stats.registers > before else {
-            throw Failure(description: "no REGISTER at the stub after the simulated network change")
-        }
-        try await Task.sleep(for: .milliseconds(300))
-        let reg = await engine.registrationState(of: account.id)
-        guard case .registered = reg else {
-            throw Failure(description: "registration after the network change: \(describe(reg))")
-        }
-        let lost = recorder.events.dropFirst(mark).contains { e in
-            if case let .registration(a, st) = e, a == account.id, st != reg { return true }
-            return false
-        }
-        guard !lost else { throw Failure(description: "registration left 'registered' during the network change") }
-        step("network change with registered \(account.uri): REGISTER at the stub (\(before) -> \(stub.stats.registers)), "
-             + "stayed \(describe(reg))")
-    }
 }

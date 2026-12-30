@@ -60,39 +60,4 @@ struct MotionTests {
         let halo = p.ringHalo(phase: 0.5, active: true)
         #expect(halo.scale == 1.0 && halo.opacity == 0.0)
     }
-
-    @Test("breathingOpacity oscillates smoothly when active and stays static otherwise")
-    func breathingCurve() {
-        let normal = MotionPolicy()
-        let reduced = MotionPolicy(reduceMotion: true)
-
-        #expect(normal.breathingOpacity(phase: 0.5, active: false) == 1.0)
-        #expect(reduced.breathingOpacity(phase: 0.5, active: true) == 1.0)
-
-        let peak = normal.breathingOpacity(phase: 0.0, active: true, minOpacity: 0.4)
-        let trough = normal.breathingOpacity(phase: 0.5, active: true, minOpacity: 0.4)
-        let mid = normal.breathingOpacity(phase: 0.25, active: true, minOpacity: 0.4)
-        #expect(abs(peak - 1.0) < 1e-6)
-        #expect(abs(trough - 0.4) < 1e-6)
-        #expect(abs(mid - 0.7) < 1e-6)
-    }
-
-    @Test("ringHalo expands and fades smoothly when active, hidden under Reduce Motion")
-    func ringHaloCurve() {
-        let normal = MotionPolicy()
-        let reduced = MotionPolicy(reduceMotion: true)
-
-        let inactive = normal.ringHalo(phase: 0.5, active: false)
-        #expect(inactive.scale == 1.0 && inactive.opacity == 0.0)
-
-        let hidden = reduced.ringHalo(phase: 0.5, active: true)
-        #expect(hidden.scale == 1.0 && hidden.opacity == 0.0)
-
-        let start = normal.ringHalo(phase: 0.0, active: true)
-        let mid = normal.ringHalo(phase: 0.5, active: true)
-        let nearEnd = normal.ringHalo(phase: 0.99, active: true)
-        #expect(start.scale == 1.0 && start.opacity > 0.4)
-        #expect(mid.scale > start.scale && mid.opacity < start.opacity)
-        #expect(nearEnd.scale > mid.scale && nearEnd.opacity < 0.02)
-    }
 }

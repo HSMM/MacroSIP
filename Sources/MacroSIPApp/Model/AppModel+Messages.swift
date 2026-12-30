@@ -157,7 +157,7 @@ extension AppModel {
     /// (a demo check can pretend).
     var mainWindowIsKey: Bool {
         if let o = messagesWindowKeyOverride { return o }
-        guard NSApp.isActive, !screenLocked, let w = mainWindow else { return false }
+        guard !isHeadlessTest, let app = NSApp, app.isActive, !screenLocked, let w = mainWindow else { return false }
         return w.isKeyWindow && w.occlusionState.contains(.visible)
     }
 

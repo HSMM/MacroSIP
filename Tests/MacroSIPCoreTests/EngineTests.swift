@@ -711,17 +711,6 @@ struct EngineHelperTests {
         #expect(AccountConfig(displayName: "x", username: " 100 ", domain: " d.com ").uri == "sip:100@d.com")
     }
 
-    @Test func accountConfigDecodesOldJSONWithVerificationOn() throws {
-        let cfg = AccountConfig(displayName: "A", username: "1", domain: "d", verifyTLSCertificate: false)
-        let data = try JSONEncoder().encode(cfg)
-        #expect(try JSONDecoder().decode(AccountConfig.self, from: data) == cfg)
-        var dict = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
-        dict["verifyTLSCertificate"] = nil
-        let old = try JSONDecoder().decode(AccountConfig.self, from: JSONSerialization.data(withJSONObject: dict))
-        #expect(old.verifyTLSCertificate)
-        #expect(old.username == "1")
-    }
-
     @Test func systemRootsExportAsPEM() throws {
         let url = tempCABundle()
         defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }

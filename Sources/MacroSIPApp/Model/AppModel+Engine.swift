@@ -48,7 +48,7 @@ extension AppModel {
         }
     }
 
-    private func startEventLoop() {
+    func startEventLoop() {
         eventTask?.cancel()
         let stream = engine.events
         eventTask = Task { @MainActor [weak self] in

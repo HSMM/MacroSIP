@@ -58,6 +58,11 @@ actor MockEngine: SIPEngine {
     private(set) var testTonePlaying = false
     /// Every `sendMessage` call, in order (the self-test reads them).
     private(set) var sentMessages: [(id: MessageID, text: String, user: String, account: AccountID)] = []
+    private(set) var sentMessageURIs: [(id: MessageID, text: String, uri: String, display: String, account: AccountID)] = []
+    private(set) var dialedCalls: [(id: CallID, uri: String, display: String, account: AccountID)] = []
+    private(set) var blindTransfers: [(id: CallID, uri: String, display: String)] = []
+    private(set) var attendedTransfers: [(id: CallID, replacing: CallID)] = []
+    private(set) var subscribedPresenceURIs: [String] = []
     private var pendingMessages: Set<MessageID> = []
     private var testToneTask: Task<Void, Never>?
 
@@ -179,6 +184,7 @@ actor MockEngine: SIPEngine {
         guard let cfg = accounts[account] else { throw EngineError.unknownAccount(account) }
         guard callTable.count < 4 else { throw EngineError.tooManyCalls(limit: 4) }
         let id = nextID()
+        dialedCalls.append((id, dial.uri, dial.display, account))
         let info = CallInfo(
             id: id, accountID: account, direction: .outgoing, state: .calling,
             remote: RemoteParty(displayName: Self.sampleName(for: dial.display), uri: dial.uri, number: dial.display),
@@ -276,6 +282,7 @@ actor MockEngine: SIPEngine {
 
     func blindTransfer(_ id: CallID, to dial: DialString) throws {
         guard callTable[id] != nil else { throw EngineError.noSuchCall(id) }
+        blindTransfers.append((id, dial.uri, dial.display))
         emit(.transferStatus(id, code: 202, final: false))
         Task {
             try? await Task.sleep(for: .milliseconds(600))
@@ -286,6 +293,7 @@ actor MockEngine: SIPEngine {
 
     func attendedTransfer(_ id: CallID, replacing other: CallID) throws {
         guard callTable[id] != nil, callTable[other] != nil else { throw EngineError.noSuchCall(id) }
+        attendedTransfers.append((id, other))
         emit(.transferStatus(id, code: 200, final: true))
         try hangup(id)
         try hangup(other)
@@ -304,6 +312,7 @@ actor MockEngine: SIPEngine {
             throw EngineError.invalidArgument("message of \(size) bytes (at most \(Engine.maxMessageBytes))")
         }
         sentMessages.append((id, text, dial.display, account))
+        sentMessageURIs.append((id, text, dial.uri, dial.display, account))
         pendingMessages.insert(id)
         Task {
             try? await Task.sleep(for: .milliseconds(600))
@@ -475,6 +484,7 @@ actor MockEngine: SIPEngine {
     /// First answer after 0.8 s; then the status flips between available and away every 6 s.
     func subscribePresence(uri: String) throws {
         guard started else { throw EngineError.notStarted }
+        subscribedPresenceURIs.append(uri)
         presenceTasks[uri]?.cancel()
         if let pinned = pinnedPresence[Self.userPart(ofURI: uri)] {
             presenceTasks[uri] = Task {
