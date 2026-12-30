@@ -135,7 +135,7 @@ struct AppModelTests {
         let incomingForUser = Contact(firstName: "Directory", lastName: "Override",
                                       organization: "Engineering",
                                       numbers: [
-                                          PhoneNumber(label: .mobile, value: "375291112233", isDefault: true),
+                                          PhoneNumber(label: .mobile, value: "+375 (29) 111-22-33", isDefault: true),
                                           PhoneNumber(label: .work, value: "102", isDefault: false),
                                       ],
                                       email: "alesia@example.com")
@@ -147,7 +147,7 @@ struct AppModelTests {
                            numbers: [PhoneNumber(label: .work, value: "+375 (29) 777-88-99", isDefault: true)])
         let dup2 = Contact(firstName: "Pavel", lastName: "Two",
                            numbers: [
-                               PhoneNumber(label: .work, value: "375297778899", isDefault: true),
+                               PhoneNumber(label: .work, value: "+375-29-777-88-99", isDefault: true),
                                PhoneNumber(label: .other, value: "305", isDefault: false),
                            ],
                            email: "pavel@example.com")
@@ -233,14 +233,15 @@ struct AppModelTests {
         #expect(!subs.contains { $0.contains("00375") || $0.contains("001005") }, "presence URIs must be unprefixed: \(subs)")
 
         // 2. Ringing BLF quick-key Call Pickup (*8 + ext) and Voicemail must NOT apply dialingPrefix.
-        h.model.setQuickKeyRinging(true, for: blfKey)
+        h.model.handle(.buddyPresence(contactURI: "sip:1005@pbx.example.com", .ringing, note: "Ringing"))
+        #expect(h.model.quickKeyState(blfKey) == .ringing)
         h.model.pressQuickKey(blfKey)
         #expect(await waitApp { await h.mock.dialedCalls.count == 1 })
         let pickupDial = try #require(await h.mock.dialedCalls.last)
         #expect(pickupDial.uri == "sip:*81005@pbx.example.com")
         h.model.hangup(pickupDial.id)
         #expect(await waitApp { h.model.calls.isEmpty })
-        h.model.setQuickKeyRinging(false, for: blfKey)
+        h.model.handle(.buddyPresence(contactURI: "sip:1005@pbx.example.com", .available, note: nil))
 
         h.model.callVoicemail(for: office.id)
         #expect(await waitApp { await h.mock.dialedCalls.count == 2 })

@@ -730,10 +730,10 @@ def build_release(version: str, out_dir: Path, assets: list[Path]) -> dict[str, 
     validate_sbom(sbom, recipe)
 
     sbom_path = out_dir / f"MacroSIP-{version}.cdx.json"
-    sbom_path.write_text(json.dumps(sbom, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    sbom_path.write_bytes((json.dumps(sbom, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
 
     notices_out = out_dir / "THIRD_PARTY_NOTICES.txt"
-    notices_out.write_text(render_notices(recipe), encoding="utf-8", newline="\n")
+    notices_out.write_bytes(render_notices(recipe).encode("utf-8"))
 
     to_hash: dict[str, Path] = {}
     for p in [*assets, sbom_path, notices_out]:
@@ -743,7 +743,7 @@ def build_release(version: str, out_dir: Path, assets: list[Path]) -> dict[str, 
 
     sums_lines = [f"{sha256_file(to_hash[name])}  {name}" for name in sorted(to_hash)]
     sums_path = out_dir / "SHA256SUMS"
-    sums_path.write_text("\n".join(sums_lines) + "\n", encoding="utf-8", newline="\n")
+    sums_path.write_bytes(("\n".join(sums_lines) + "\n").encode("utf-8"))
 
     return {"sbom": sbom_path, "notices": notices_out, "sha256sums": sums_path}
 
@@ -761,7 +761,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.write_notices:
             recipe = load_recipe()
-            NOTICES_PATH.write_text(render_notices(recipe), encoding="utf-8", newline="\n")
+            NOTICES_PATH.write_bytes(render_notices(recipe).encode("utf-8"))
             print(f"wrote {NOTICES_PATH}")
             return 0
         if args.check:
